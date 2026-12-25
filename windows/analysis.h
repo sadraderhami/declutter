@@ -15,7 +15,15 @@ struct Item {
     bool locked = false, old = false, large = false, folder = false, picked = false;
 };
 
+struct StorageEntry {
+    Path name;
+    Bytes size;
+    LONGLONG allocated;
+    DWORD modified;
+    int suggestion;
+};
 struct Review {
+    std::vector<StorageEntry> storage;
     bool indexed=false, fallback=false;
     std::vector<Item> items;
     std::map<unsigned, size_t> remaining;
@@ -198,6 +206,21 @@ inline Review analyze(const Path& root, const std::vector<Rule>& rules, Control&
         [](const Item& a, const Item& b){return a.group > b.group;});
     for (const auto& name : empty)
         review.items.push_back({name,0,0,policy(name.substr(0,name.size()-1),rules) == Access::locked,false,false,true});
+    review.storage.reserve(report.rows.size()+empty.size());
+    for(size_t id=0;id<review.items.size();++id){
+        const auto& item=review.items[id];
+        if(item.folder) review.storage.push_back({item.name,0,0,0,static_cast<int>(id)});
+        else report.rows.at(item.name).suggestion=static_cast<int>(id);
+    }
+    while(!report.rows.empty()){
+        if(control.stop()) return {};
+        auto node=report.rows.extract(report.rows.begin());
+        const auto& r=node.mapped();
+        SYSTEMTIME time{};
+        FileTimeToSystemTime(&r.modified,&time);
+        const DWORD date=time.wYear*10000u+time.wMonth*100u+time.wDay;
+        review.storage.push_back({std::move(node.key()),r.size,r.allocated,date,r.suggestion});
+    }
     review.ms = static_cast<Bytes>(std::chrono::duration_cast<std::chrono::milliseconds>(Clock::now()-start).count());
     return review;
 }

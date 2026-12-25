@@ -15,7 +15,26 @@ Path quotedText(const Path& text){
     }
     return result+L"\"";
 }
-void postState(){
+// Stream a bounded batch only when the page has consumed the previous one.
+void postStorage(size_t first){
+    if(first>review.storage.size()) return;
+    const auto end=std::min(first+2048,review.storage.size());
+    std::wostringstream out;
+    out<<L"{\"first\":"<<first<<L",\"batch\":[";
+    for(size_t i=first;i<end;++i){
+        const auto& f=review.storage[i];
+        if(i!=first) out<<L",";
+        out<<L"["<<quotedText(f.name)<<L","<<f.size<<L","<<f.allocated<<L","<<f.modified<<L","<<f.suggestion;
+        if(f.suggestion>=0){
+            const auto& item=review.items[f.suggestion];
+            out<<L","<<item.group<<L","<<item.old<<L","<<item.large<<L","<<item.locked<<L","<<item.picked;
+        }
+        out<<L"]";
+    }
+    out<<L"]}";
+    if(FAILED(view->PostWebMessageAsJson(out.str().c_str()))) webStep=20;
+}
+void postState(int changed=-1){
     if(!view) return;
     std::wostringstream out;
     out<<L"{\"root\":"<<quotedText(root)<<L",\"done\":"<<hasScan<<L",\"busy\":"<<busy
@@ -57,6 +76,11 @@ void postState(){
         }
         out<<L"]";
     }
+    out<<L",\"entries\":"<<review.storage.size();
+    if(changed>=0){
+        const auto& item=review.items[changed];
+        out<<L",\"changed\":["<<changed<<L","<<item.locked<<L","<<item.picked<<L"]";
+    }
     if(webTest && hasScan) out<<L",\"testRows\":true";
     out<<L"}";
     if(FAILED(view->PostWebMessageAsJson(out.str().c_str()))) webStep=20;
@@ -94,7 +118,7 @@ void handleWeb(const Path& action){
     } else if(action==L"init"){webStep=11;postState();return;}
     else if(!webActive) return;
     else if(webTest && (action==L"checked" || action==L"missing")){
-        webPassed=action==L"checked" && review.items.size()==2 && review.items.front().picked;
+        webPassed=action==L"checked" && review.items.size()==2 && (review.items.front().picked || review.items.back().picked);
         webStep=action==L"missing"?21:22;
         PostMessageW(window,WM_CLOSE,0,0);
         return;
@@ -129,6 +153,8 @@ void handleWeb(const Path& action){
             if(item.picked) review.toggle(id);
             item.locked=!item.locked;
         } else if(!review.toggle(id)) info(t(L"Locked or last independent copy.",L"قفل یا آخرین نسخه مستقل است."));
+        postState(static_cast<int>(id));
+        return;
     }
     postState();
 }

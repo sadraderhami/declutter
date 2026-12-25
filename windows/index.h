@@ -18,6 +18,8 @@ struct Record {
     bool locked;
     FILETIME modified;
     DWORD volume, high, low;
+    LONGLONG allocated=-1;
+    int suggestion=-1;
 };
 struct Report {
     std::map<Path, Record> rows;
@@ -62,7 +64,11 @@ bool inspect(const Path& root, const Path& rel, Report& out, const std::vector<R
         ++out.skipped;
     else {
         const auto size = (static_cast<unsigned long long>(info.nFileSizeHigh) << 32) | info.nFileSizeLow;
-        if (!out.rows.emplace(rel, Record{size, access == Access::locked, info.ftLastWriteTime, info.dwVolumeSerialNumber, info.nFileIndexHigh, info.nFileIndexLow}).second)
+        FILE_STANDARD_INFO details{};
+        const LONGLONG allocated=GetFileInformationByHandleEx(file,FileStandardInfo,&details,sizeof(details))
+            ?details.AllocationSize.QuadPart:-1;
+        if (!out.rows.emplace(rel, Record{size, access == Access::locked, info.ftLastWriteTime,
+            info.dwVolumeSerialNumber, info.nFileIndexHigh, info.nFileIndexLow,allocated}).second)
             out.fail(ERROR_DUP_NAME);
     }
     CloseHandle(file);

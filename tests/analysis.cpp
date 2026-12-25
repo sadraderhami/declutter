@@ -36,6 +36,12 @@ int main() {
     auto quick = analyze(root,fixtureRules,control,false,12,60000);
     std::cout << "::notice::Quick errors, bytes, rows, results: " << quick.errors << " " << quick.read << " " << quick.scanned << " " << quick.items.size() << std::endl;
     CHECK(control.processed>0 && control.stage==Control::Results && control.bytes==0);
+    CHECK(quick.storage.size()==6);
+    for(const auto& file:quick.storage){
+        CHECK(file.allocated>=0 && file.suggestion>=0);
+        CHECK(quick.items[file.suggestion].name==file.name);
+        if(file.name==L"old.txt") CHECK(file.modified==20110313);
+    }
     CHECK(!quick.errors && quick.read==0 && quick.scanned==5 && quick.items.size()==6);
     auto review = analyze(root,fixtureRules,control,true,12,60000);
     CHECK(control.bytes==review.read && control.bytes>0);
