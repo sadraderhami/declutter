@@ -5,6 +5,7 @@ ComPtr<ICoreWebView2Controller> controller;
 ComPtr<ICoreWebView2> view;
 bool webActive=false,webTest=false,webPassed=false,selectedOnly=false,loading=false;
 size_t offset=0;
+int webStep=7;
 constexpr UINT webAction=WM_APP+2;
 Path quotedText(const Path& text){
     Path result=L"\"";
@@ -83,12 +84,13 @@ void handleWeb(const Path& action){
         webBounds();
         controller->put_IsVisible(TRUE);
         if(webTest){
+            webStep=12;
             wchar_t fixture[MAX_PATH]{};
             GetFullPathNameW(L"fixture",MAX_PATH,fixture,nullptr);
             root=Path(fixture)+L"\\";
             start();
         }
-    } else if(action==L"init"){postState();return;}
+    } else if(action==L"init"){webStep=11;postState();return;}
     else if(!webActive) return;
     else if(action==L"selected" || action==L"all"){selectedOnly=action==L"selected";offset=0;}
     else if(action==L"fa"||action==L"en") fa=action==L"fa";
@@ -129,7 +131,8 @@ HRESULT openPage(){
     settings->put_AreHostObjectsAllowed(FALSE);
     settings->put_AreDevToolsEnabled(FALSE);
     settings->put_AreDefaultContextMenusEnabled(FALSE);
-    settings->put_AreBrowserAcceleratorKeysEnabled(FALSE);
+    ComPtr<ICoreWebView2Settings3> accelerator;
+    if(SUCCEEDED(settings.As(&accelerator))) accelerator->put_AreBrowserAcceleratorKeysEnabled(FALSE);
     EventRegistrationToken token{};
     auto nav=Callback<ICoreWebView2NavigationStartingEventHandler>(
         [](ICoreWebView2*,ICoreWebView2NavigationStartingEventArgs* args)->HRESULT{
@@ -173,10 +176,12 @@ void startWeb(){
     auto ready=Callback<ICoreWebView2CreateCoreWebView2EnvironmentCompletedHandler>(
         [](HRESULT hr,ICoreWebView2Environment* env)->HRESULT{
             if(!loading) return S_OK;
+            webStep=hr<0?8:9;
             auto created=Callback<ICoreWebView2CreateCoreWebView2ControllerCompletedHandler>(
                 [](HRESULT result,ICoreWebView2Controller* host)->HRESULT{
                     if(!loading) return S_OK;
                     if(FAILED(result)||!host){webFallback();return S_OK;}
+                    webStep=10;
                     controller=host;
                     controller->put_IsVisible(FALSE);
                     webBounds();

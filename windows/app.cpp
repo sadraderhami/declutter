@@ -391,5 +391,5 @@ int WINAPI wWinMain(HINSTANCE instance,HINSTANCE,PWSTR args,int show){
         else if(msg.message==WM_KEYDOWN && msg.wParam==VK_SPACE && msg.hwnd==widgets[List] && page!=Rules) command(Pick);
         else if(!IsDialogMessageW(mainWindow,&msg)){TranslateMessage(&msg);DispatchMessageW(&msg);}
     }
-    CoUninitialize();return webTest&&!webPassed?7:0;
+    CoUninitialize();return webTest&&!webPassed?webStep:0;
 }
