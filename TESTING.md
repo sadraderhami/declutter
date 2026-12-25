@@ -64,3 +64,9 @@ The read-only-preview workflow builds a separate native Win32 executable with th
 Use PREVIEW.md for manual review. Verify both themes, Persian layout, keyboard, scaling, busy cancel/pause, Shell folder selection and clipboard privacy on disposable Windows 10 and 11 desktops. Keep the portable SDK test tools separate from the preview download. Never attach local reports.
 
 Run `node tests/cleanup.cjs` with the prototype checks. Verify locked categories reject even confirmed requests, rule changes prune selections, and re-enabling review does not restore old picks. The flow test exercises cancellation, cross-browser totals, Advanced developer categories and removal from the simulation.
+
+## Dashboard checks
+
+Run `clang++ -std=c++17 -Wall -Wextra -Werror tests/categories.cpp -o /tmp/declutter-categories && /tmp/declutter-categories` on macOS. Check empty selections, confirmation requirements, invalid indices and rule changes across browsers. The Windows workflow also builds this test with MSVC.
+
+The hidden-window test navigates all six pages, checks sample selection and locking, sorts synthetic applications and returns to a locked scan result. On a disposable desktop verify that Applications starts empty, loads only on request and refreshes without launching an uninstaller. Check missing sizes, Persian labels, keyboard focus and the volume bar. Never publish the real list.

@@ -27,6 +27,10 @@ Choose Smart on C:, start the scan and choose Review. Select a copy and open Pro
 
 All paths, sizes, duplicate matches and coverage are fictional. No device scan occurs. The only file output is an optional sample CSV in Advanced diagnostics.
 
-In the redesigned Mac prototype, open **Protection rules** to inspect built-in exclusions, your session rules and skipped locations. Finish a sample C: scan to see a denied location. The Windows engineering preview still shows only aggregate skip counts and individual result locks.
+In the redesigned Mac prototype, open **Protection rules** to inspect built-in exclusions, your session rules and skipped locations. Finish a sample C: scan to see a denied location. The Windows dashboard shows built-in exclusions and sample rules. Real folder scans show aggregate skip counts and individual result locks.
 
 Try **Browser cleanup** for separate Chrome, Edge, Firefox and Brave samples. In **Protection rules → Categories**, choose Exclude, Lock selection or Allow review. **Temporary files** includes developer caches in Advanced mode. Selections share a single simulated preview. Reload to reset. No browser profile or real cache is accessed.
+
+## Native dashboard
+
+On Windows, open **Applications → List installed apps** for a read-only list of desktop registrations. Sizes are estimates. There is no uninstall action. Browser and temporary file categories are simulations kept separate from real folder scans. See [the walkthrough](PREVIEW.md).

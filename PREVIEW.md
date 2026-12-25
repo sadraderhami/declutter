@@ -9,3 +9,10 @@ This unsigned experimental build is for local test folders. Windows 10 and 11 de
 5. Advanced offers a numeric CSV on the clipboard with no names or paths. Copying replaces clipboard contents. Diagnostics shows the last ten scans in memory. Closing the window clears this session.
 
 The app uses Windows enumeration. Everything is tested separately in CI. No whole drives, network shares, reparse points or long paths. Known protected folders and multiple hard links are skipped. Automatic detection of arbitrary sync locations and aliases is incomplete. Duplicate verification compares the main data stream only. Scan results are a snapshot. No cleanup or recovery operations are included.
+
+## Dashboard walkthrough
+
+- **Overview** shows the selected drive’s usage bar. Results and previews on this page come from the folder scan. **Scan history** keeps up to ten summaries in memory.
+- **Applications** starts empty. Choose **List installed apps** to read local desktop registrations. Sort by name or reported size. Missing sizes appear as Unknown. Registrations may overlap or omit programs. Usage tracking, Store inventory and uninstall commands are unavailable.
+- **Browser cleanup** and **Temporary files** use fictional entries only. Switch browsers with **Next browser**. Advanced mode reveals developer caches. Preview includes picks across all sample lists, including hidden ones. Folder results stay separate.
+- **Protection rules** applies to sample categories only. Select a category and choose a rule. Excluding or locking clears its selections. Allowing review requires confirmation when it reduces protection. Built-in scan exclusions cannot be changed here.
