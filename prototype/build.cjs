@@ -1,7 +1,7 @@
 const fs = require('node:fs')
 const {createHash} = require('node:crypto')
 const read = name => fs.readFileSync(__dirname + '/' + name, 'utf8').replace(/\r\n/g, '\n')
-const script = '\n' + read('model.js') + '\n' + read('ui.js') + '\n'
+const script = '\n' + ['model.js','cleanup.js','review.js'].map(read).join('\n') + '\n' + read('ui.js') + '\n'
 const hash = createHash('sha256').update(script).digest('base64')
 const html = `<!doctype html>
 <!-- Generated with node prototype/build.cjs -->

@@ -19,15 +19,86 @@ const groups=()=>{
  const list=s.groups().filter(g=>!s.hidden.has(g[0].group)&&(!filter||g[0].group==='coast'))
  return sort?list.sort((a,b)=>b[0].size-a[0].size):list
 }
+const glyph={
+ apps:'M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z',
+ shield:'M12 2l9 4v6q0 6-9 10-9-4-9-10V6zM8 12l3 3 5-6',
+ folder:'M2 7V5h7l2 2h11v13H2zM2 10h20',
+ arrow:'M4 12h16m-6-6 6 6-6 6',
+ disk:'M3 14l3-10h12l3 10v6H3zM3 14h18M7 17h1m3 0h1',
+ scan:'M3 9V4h5m8 0h5v5m0 6v5h-5m-8 0H3v-5M6 12h12',
+ info:'M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0M12 11v5m0-9v.2',
+ lock:'M5 10h14v11H5zM8 10V7a4 4 0 0 1 8 0v3m-4 4v3',
+ moon:'M20 15A9 9 0 0 1 9 3a9 9 0 1 0 11 12Z',
+ sun:'M17 12a5 5 0 1 0-10 0 5 5 0 1 0 10 0M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1 1m12 12 1 1M5 19l1-1M18 6l1-1',
+ close:'M6 6l12 12M18 6 6 18'
+}
+const symbol=name=>icon(glyph[name])
+let category=-1,section=0
+const darkMode=()=>theme===2||(!theme&&system.matches)
+const heading=(name,detail)=>'<div>'+title(name)+note(detail)+'</div>'
+const split=body=>'<div class="split">'+body+'</div>'
+const safeguards=()=>[
+ [t('Windows & recovery','ویندوز و بازیابی'),'Windows · System32 · Windows.old · Boot · Recovery · System Volume Information · $Recycle.Bin',t('Operating system and recovery data','داده‌های سیستم‌عامل و بازیابی')],
+ [t('Application installation files','فایل‌های برنامه‌های نصب‌شده'),'Program Files · Program Files (x86) · ProgramData · WindowsApps',t('Removing individual files can break an app. Review installed apps under Applications.','حذف فایل‌های تکی ممکن است برنامه را از کار بیندازد. فهرست برنامه‌های نصب‌شده را در بخش «برنامه‌ها» ببینید.')],
+ [t('Browser profiles','پروفایل مرورگرها'),'Chrome · Firefox · Edge · BraveSoftware · Mozilla · Opera Software · Vivaldi · Chromium',t('Excluded from file scans. Browser cleanup offers separate category previews.','از اسکن فایل‌ها مستثناست. پاک‌سازی مرورگر پیش‌نمایش جداگانه دارد.')],
+ [t('Cloud storage','فضای ابری'),'OneDrive · OneDrive - … · Dropbox · Google Drive · Box · iCloudPhotos · Google Drive File Stream · Google Drive Streaming · DriveFS',t('Avoid downloading online-only files','جلوگیری از دانلود فایل‌های ابری')],
+ [t('Declutter files','فایل‌های برنامه'),'Declutter · DeclutterData',t('The application folder and its local data','پوشه برنامه و داده‌های محلی آن')],
+ [t('Special files & links','فایل‌های خاص و پیوندها'),t('Reparse points, hard links, offline files and ambiguous paths','نقاط بازپردازش، پیوندهای سخت، فایل‌های آفلاین و مسیرهای مبهم'),t('Location or file identity may be uncertain','مسیر یا هویت فایل ممکن است نامشخص باشد')]
+]
 function coverage(){
- return note(t('Sample engine · Included ','موتور نمونه · شامل ')+s.visible().length+t(' · Excluded by rules ',' · مستثنا طبق قوانین ')+(s.scope().length-s.visible().length))+
- (s.root===roots[0]?note(t('Partial coverage · C:\\Private unavailable. System folders excluded.','پوشش ناقص · دسترسی به C:\\Private ممکن نیست. پوشه‌های سیستمی مستثنا هستند.')):'')
+ return '<div class="coverage">'+symbol('shield')+'<span>'+t('Sample files in scope','فایل‌های نمونه در محدوده')+' · '+s.visible().length+'</span>'+button('rules',t('View exclusions','مشاهده استثناها'),'link')+
+ (s.root===roots[0]&&phase==='done'?button('skipped',t('1 unavailable location','۱ مسیر غیرقابل دسترس'),'warn'):'')+'</div>'
+}
+function drive(){
+ const parts=[
+ [t('Personal files','فایل‌های شخصی'),246,[t('Videos','ویدیوها'),t('Photos','عکس‌ها'),t('Documents','اسناد')],[136,74,36]],
+ [t('Apps','برنامه‌ها'),96,[t('Desktop apps','برنامه‌های دسکتاپ'),t('Store apps','برنامه‌های فروشگاه')],[68,28]],
+ [t('System','سیستم'),52,[t('Windows','ویندوز'),t('Reserved','رزروشده')],[38,14]],
+ [t('Free','آزاد'),118]]
+ const focused=category>=0?parts[category]:null
+ const data=focused?focused[2].map((label,i)=>[label,focused[3][i]]):parts
+ const unit=n=>path(n+' GB')
+ return box(split(row('<span class="badge">'+symbol('disk')+'</span>'+title(focused?focused[0]:t('Local disk (C:)','دیسک محلی (C:)')))+
+ (focused?button('backDisk',t('All storage','کل حافظه'),'link'): '<span class="muted">'+t('512 GB capacity','ظرفیت ۵۱۲ گیگابایت')+'</span>'))+
+ '<div class="metric">'+(focused?unit(focused[1]):unit(118))+' <span>'+ (focused?t('total','در مجموع'):t('available','آزاد'))+'</span></div>'+
+ '<div class="bar" aria-hidden="true">'+data.map(([,n],i)=>'<i class="c'+i+'" style="flex:'+n+'"></i>').join('')+'</div>'+
+ '<div class="legend">'+data.map(([label,n],i)=>{
+ const key='<span><i class="c'+i+'"></i>'+label+'</span><b>'+unit(n)+'</b>'
+ return !focused&&i<3?button('disk'+i,key,'key'):'<div class="key">'+key+'</div>'
+ }).join('')+'</div>','drive')
 }
 function home(){
- const start=button('start',t('Start scan','شروع اسکن'),'primary')
- return (tour?box(title(t('Your first scan','اولین اسکن شما'))+note(t('Choose a location, review each suggestion, then preview your picks. Recovery is planned for a later release.','یک مسیر انتخاب کنید، پیشنهادها را بررسی کنید و پیش‌نمایش را ببینید. بازیابی در نسخه‌های بعدی اضافه می‌شود.'))+button('dismiss',t('Got it','متوجه شدم')),'tour'):'')+
- box(row('<div class="ring"><b>77%</b>'+t('used','مصرف‌شده')+'</div><div>'+title(t('Local disk (C:)','دیسک محلی (C:)'))+note(t('394 GB used of 512 GB','۳۹۴ گیگابایت مصرف‌شده از ۵۱۲ گیگابایت'))+t('🔵 Files  ·  🟢 Apps  ·  🟠 System','🔵 فایل‌ها  ·  🟢 برنامه‌ها  ·  🟠 سیستم')+'</div>')+'<hr>'+title(t('Where should we scan?','کجا را اسکن کنیم؟'))+
- row(select('root','Location',roots,roots.indexOf(s.root))+select('kind','Scan',[t('Smart · includes duplicates','هوشمند با فایل‌های تکراری'),t('Quick · size only','سریع بر اساس اندازه')],+s.quick)+start)+coverage())
+ return drive()+box(title(t('Start a scan','شروع اسکن'))+
+ '<div class="picker"><label>'+t('Location','مسیر')+select('root','Location',roots,roots.indexOf(s.root))+'</label><label>'+t('Scan type','نوع اسکن')+
+ select('kind','Scan',[t('Smart · includes duplicates','هوشمند با فایل‌های تکراری'),t('Quick · size only','سریع بر اساس اندازه')],+s.quick)+'</label>'+
+ button('start',symbol('scan')+t('Start scan','شروع اسکن'),'primary')+'</div>'+
+ (advanced?row(select('preset','Performance',[t('Eco','اقتصادی'),t('Balanced','متعادل'),t('Performance','سریع')],preset)+button('openMap',t('Storage map','نقشه حافظه'),'link')):'')+
+ coverage(),'scanbox')+
+ (tour?box(split(row(symbol('info')+'<span>'+t('Review suggestions, then preview your selection. Recovery is planned for a later release.','پیشنهادها را بررسی کنید و پیش‌نمایش انتخاب‌هایتان را ببینید. بازیابی در نسخه‌های بعدی اضافه می‌شود.')+'</span>')+button('dismiss',t('Got it','متوجه شدم'),'link')),'tour'):'')
+}
+let appFilter=0,appSort=0
+function applications(){
+ const types=[t('All applications','همه برنامه‌ها'),t('Desktop apps','برنامه‌های دسکتاپ'),t('Store apps','برنامه‌های فروشگاه')]
+ const entries=[
+  ['Atlas Studio',42,1,'2026-12-20'],['Orbit Maps',24,2,null],
+  ['Canvas Tools',18,1,'2026-05-04'],['Field Notes',4,2,'2026-12-17'],
+  ['Ember Edit',8,1,null]
+ ].filter(([, ,kind])=>!appFilter||kind===appFilter)
+ entries.sort((a,b)=>appSort?a[0].localeCompare(b[0]):b[1]-a[1])
+ const total=entries.reduce((sum,entry)=>sum+entry[1],0)
+ return box(split(title(t('Installed applications','برنامه‌های نصب‌شده'))+path(total+' GB'))+
+ note(t('Sample inventory. Program folders are protected from file cleanup. Uninstalling apps is planned for a later release.','فهرست نمونه است. پوشه‌های برنامه‌ها در برابر پاک‌سازی فایل‌ها محافظت می‌شوند. حذف برنامه‌ها برای نسخه‌های بعدی در نظر گرفته شده است.'))+
+ row(select('appFilter',t('Application type','نوع برنامه'),types,appFilter)+select('appSort',t('Order','ترتیب'),[t('Largest first','بزرگ‌ترین'),t('Name','نام')],appSort))+
+ entries.map(([name,gb,kind,date])=>'<hr>'+split(row('<span class="badge">'+symbol('apps')+'</span><div><b>'+path(name)+'</b><div class="muted">'+types[kind]+' · '+t('Last used ','آخرین استفاده ')+(date?path(date):t('unknown','نامشخص'))+'</div></div>')+'<b>'+path(gb+' GB')+'</b>')).join('')+
+ '<hr>'+button('rules',symbol('shield')+t('View exclusions','مشاهده استثناها'),'link'))
+}
+function storageMap(){
+ const folders=roots.slice(1).map(r=>[r,s.visible().filter(f=>f.path.startsWith(r))]).filter(([,files])=>files.length)
+ return box(title(t('Sample folder sizes','اندازه پوشه‌های نمونه'))+note(t('Choose a folder to inspect the included files.','برای بررسی فایل‌ها یک پوشه انتخاب کنید.'))+
+ (folders.length?'<div class="trees">'+folders.map(([r,files])=>{
+ const mb=files.reduce((a,f)=>a+f.size,0)
+ return '<details style="flex:'+Math.max(mb,1)+'"><summary>'+path(r)+' · '+size(mb)+'</summary>'+files.map(f=>note(path(f.path)+' · '+size(f.size))).join('')+'</details>'
+ }).join('')+'</div>':note(t('No included files','فایلی باقی نمانده است')))+coverage())
 }
 function fileRow(f){
  const block=s.block(f)
@@ -44,22 +115,28 @@ function results(){
  const content=g?title(reason(f)+' · '+(index+1)+' / '+list.length)+note(f.group==='coast'?t('These sample files have identical content. Keep at least one copy.','محتوای این فایل‌های نمونه یکسان است. حداقل یک نسخه نگه دارید.'):f.size?t('Over 800 MB. Size alone does not mean it is unused.','بیش از ۸۰۰ مگابایت. حجم بالا به معنی بلااستفاده بودن نیست.'):t('Zero bytes. Removing this would save no space.','صفر بایت. حذف این فایل فضایی آزاد نمی‌کند.'))+
  (review?g.map(fileRow).join('')+'<hr>':'')+row(button(review?'next':'review',review?t('Next','بعدی'):t('Review','بررسی'),'primary')+button('skip',t('Skip','رد کردن'))+button('hide',t('Never suggest again','دیگر پیشنهاد نده'))):
  title(list.length?t('Review complete','پایان بررسی'):t('No matching suggestions','پیشنهاد منطبق وجود ندارد'))+(list.length?button('again',t('Review again','بررسی دوباره')):'')
- return tools+box(content+coverage())+'<footer>'+button('new',t('New scan','اسکن جدید'))+button('preview',t('Preview','پیش‌نمایش')+' · '+s.picked.size+' · '+size(s.total()),'primary')+'</footer>'
+ return tools+box(content+coverage())+'<footer>'+button('new',t('New scan','اسکن جدید'))+previewAction()+'</footer>'
 }
 function scan(){
  if(phase==='idle')return home()
  if(phase==='done')return results()
- return box(title(t('Scanning ','در حال اسکن ')+path(s.root))+'<progress max="100" value="'+percent+'"></progress>'+note(percent+'%')+row(button('pause',paused?t('Resume','ادامه'):t('Pause','مکث'))+button('cancel',t('Cancel','لغو'))))
+ return box('<div class="scanmotion">'+symbol('scan')+'</div>'+title(t('Scanning ','در حال اسکن ')+path(s.root))+'<progress max="100" value="'+percent+'"></progress>'+note(percent+'%')+row(button('pause',paused?t('Resume','ادامه'):t('Pause','مکث'))+button('cancel',t('Cancel','لغو'))),'running')
 }
 function protectedItems(){
- return box(row(select('target','Path or extension',targets,target)+select('level','Protection',levels(),level)+button('add',t('Add rule','افزودن قانون'),'primary'))+
- note(t('Lock keeps files visible. Full exclusion removes them from review.','قفل، فایل را قابل مشاهده نگه می‌دارد. حفاظت کامل آن را از بررسی خارج می‌کند.'))+
- [...s.rules].map(([k,v],i)=>'<hr>'+row(path(k)+levels()[+(v==='full')]+button('remove'+i,t('Remove','برداشتن')))).join(''))
+ const tabs=[t('Permanent','دائمی'),t('Your rules','قوانین شما')+' · '+s.rules.size,t('Skipped locations','مسیرهای ردشده'),t('Categories','دسته‌ها')]
+ const nav='<div class="tabs">'+tabs.map((name,i)=>button('tab'+i,name,section===i?'chosen':'')).join('')+'</div>'
+ const rules=box(title(t('Add a protection rule','افزودن قانون حفاظت'))+note(t('A lock keeps a file visible but prevents selection. Full exclusion hides matching results.','قفل انتخاب فایل را غیرفعال می‌کند. حفاظت کامل نتیجه را پنهان می‌کند.'))+
+ row(select('target','Path or extension',targets,target)+select('level','Protection',levels(),level)+button('add',t('Add rule','افزودن قانون'),'primary')))+
+ box(title(t('Active rules','قوانین فعال'))+([...s.rules].map(([k,v],i)=>'<hr>'+split('<div>'+path(k)+note(levels()[+(v==='full')])+'</div>'+button('remove'+i,t('Remove','برداشتن')))).join('')||note(t('You haven’t added any rules yet.','هنوز قانونی اضافه نکرده‌اید.'))))
+ const skipped=box(title(t('Access & coverage','دسترسی و پوشش'))+(phase!=='done'?note(t('Finish a scan to see unavailable locations.','برای مشاهده مسیرهای غیرقابل دسترس، اسکن را کامل کنید.'))+button('home',t('Go to scan','رفتن به اسکن')):s.root===roots[0]?'<hr>'+row(symbol('folder')+path('C:\\Private'))+note(t('Access denied. Contents are unknown and were not counted as empty.','دسترسی ممکن نیست. محتوای پوشه نامشخص است و خالی در نظر گرفته نشده است.')):note(t('No access errors in this sample folder.','خطای دسترسی در این پوشه نمونه وجود ندارد.'))))
+ const built=box(split(title(t('Always excluded','همیشه مستثنا'))+symbol('shield'))+note(t('Examples of Windows safeguards. Excluded folders stay closed, so their contents are never listed here.','نمونه‌هایی از حفاظت ویندوز. پوشه‌های مستثنا باز نمی‌شوند و محتوای آن‌ها در اینجا فهرست نمی‌شود.'))+
+ safeguards().map(([name,paths,why])=>'<div class="guard">'+symbol('lock')+'<div><b>'+name+'</b>'+note(why)+'<bdi>'+paths+'</bdi></div></div>').join(''))
+ return nav+[built,rules,skipped,categoryPolicy()][section]
 }
 function preview(){
  const files=s.plan()
- return box(title(t('Simulation only','فقط شبیه‌سازی'))+note(t('Eligible files','فایل‌های مجاز')+' · '+files.length)+files.map(f=>row(reason(f)+path(f.path)+size(f.size))).join('')+'<hr>'+
- title(t('Estimated savings','فضای قابل بازیابی تخمینی')+' · '+size(s.total()))+note(t('Logical size ','حجم منطقی ')+size(s.total())+t(' · Actual change 0 MB. Future actions may fail.',' · تغییر واقعی صفر است. عملیات آینده ممکن است ناموفق باشد.'))+
+ return box(title(t('Simulation only','فقط شبیه‌سازی'))+note(t('Selected items','موارد انتخاب شده')+' · '+combinedCount())+files.map(f=>row(reason(f)+path(f.path)+size(f.size))).join('')+extraPreview()+'<hr>'+
+ title(t('Estimated savings','فضای قابل بازیابی تخمینی')+' · '+size(combinedTotal()))+note(t('Logical size ','حجم منطقی ')+size(combinedTotal())+t(' · Actual change 0 MB. Future actions may fail.',' · تغییر واقعی صفر است. عملیات آینده ممکن است ناموفق باشد.'))+
  s.groups().flat().filter(f=>s.block(f)).map(f=>note(path(f.path)+' · '+(s.block(f)==='lock'?levels()[0]:t('Last copy','آخرین نسخه')))).join('')+coverage()+button('home',t('Back to scan','بازگشت به اسکن')))
 }
 function settings(){
@@ -75,20 +152,25 @@ function render(){
  doc.dir=fa?'rtl':'ltr';doc.lang=fa?'fa':'en'
  doc.classList.toggle('dark',theme===2||(!theme&&system.matches))
  const pages={
- home:[t('Scan','اسکن'),'M3 9V4h5m8 0h5v5m0 6v5h-5m-8 0H3v-5M6 12h12',scan],
- protected:[t('Protected items','موارد محافظت‌شده'),'M12 2l9 4v6q0 6-9 10-9-4-9-10V6zM8 12l3 3 5-6',protectedItems],
+ home:[phase==='idle'?t('Overview','نمای کلی'):t('Scan','اسکن'),'M3 9V4h5m8 0h5v5m0 6v5h-5m-8 0H3v-5M6 12h12',scan],
+ browser:[t('Browser cleanup','پاک‌سازی مرورگر'),'M3 4h18v16H3zM3 9h18M6 6.5h1m2 0h1',browserCleanup],
+ temporary:[t('Temporary files','فایل‌های موقت'),glyph.folder,temporaryCleanup],
+ applications:[t('Applications','برنامه‌ها'),glyph.apps,applications],
+ protected:[t('Protection rules','قوانین حفاظت'),'M12 2l9 4v6q0 6-9 10-9-4-9-10V6zM8 12l3 3 5-6',protectedItems],
+ map:[t('Storage map','نقشه حافظه'),'M3 4h18v16H3zM13 4v16m0-9h8',storageMap],
  history:[t('History','تاریخچه'),'M3 12a9 9 0 1 0 2-6L3 8m0-5v5h5m4-1v6l4 2',()=>box(historyRows.join('')||note(t('No completed scans','اسکنی کامل نشده است')))],
  preview:[advanced?t('Dry run','اجرای آزمایشی'):t('Preview','پیش‌نمایش'),'M3 12Q12-3 21 12Q12 27 3 12M9 12a3 3 0 1 0 6 0a3 3 0 1 0-6 0',preview],
  diagnostics:[t('Diagnostics','عیب‌یابی'),'M2 12h5l3-8 4 16 3-8h5',diagnostics],
  settings:[t('Settings','تنظیمات'),'M3 7h6m4 0h8M3 17h10m4 0h4M9 4h4v6H9zM13 14h4v6h-4z',settings]}
  app.innerHTML='<aside><strong>'+icon('M21 3L12 12M10 10l4 4-3 7H2l2-7zM5 14l7 3M7 17l-1 4')+'Declutter</strong><nav>'+
- Object.entries(pages).filter(([k])=>!(['preview','diagnostics'].includes(k)&&!advanced)).map(([k,[name,d]])=>button('nav-'+k,icon(d)+name,page===k?'active':'',k==='preview'&&phase!=='done')).join('')+'</nav></aside><main><header><small>'+t('Sample data · Read only','داده نمونه · فقط خواندنی')+'</small>'+row(select('mode','Mode',[t('Simple','ساده'),t('Advanced','پیشرفته')],+advanced)+button('lang',fa?'English':'فارسی'))+'</header><h1 tabindex="-1">'+(page==='home'&&phase==='idle'?t('Storage overview','نمای کلی حافظه'):pages[page][0])+'</h1>'+pages[page][2]()+'</main>'
+ Object.entries(pages).filter(([k])=>!(['diagnostics','map'].includes(k)&&!advanced||k==='preview'&&!advanced&&!combinedCount())).map(([k,[name,d]])=>button('nav-'+k,icon(d)+name,page===k?'active':'',k==='preview'&&phase!=='done'&&!combinedCount())).join('')+'</nav><div class="offline">'+symbol('shield')+t('Local session','نشست محلی')+'</div></aside><main><header><small>'+t('Sample data · Read only','داده نمونه · فقط خواندنی')+'</small>'+row(select('mode','Mode',[t('Simple','ساده'),t('Advanced','پیشرفته')],+advanced)+button('lang',fa?'English':'فارسی')+'<button id="appearance" aria-label="'+t('Toggle theme','تغییر پوسته')+'">'+symbol(darkMode()?'sun':'moon')+'</button>')+'</header><h1 tabindex="-1">'+(page==='home'&&phase==='idle'?t('Storage overview','نمای کلی حافظه'):pages[page][0])+'</h1>'+pages[page][2]()+'</main>'
  const el=document.getElementById(focus)
  if(el?.closest('details'))el.closest('details').open=true
  if(el&&!el.disabled)el.focus({preventScroll:true})
  else if(focus)document.querySelector('h1').focus()
 }
 function rule(key,value){
+ section=1
  if(value)s.rules.set(key,value)
  else s.rules.delete(key)
  s.reconcile()
@@ -107,10 +189,23 @@ function tick(){
 }
 app.onchange=({target:el})=>{
  const i=el.selectedIndex
+ pendingItem=null
+ pendingRule=null
+ if(el.id.startsWith('policy-')){
+   const key=el.id.slice(7)
+   if(i>cleanup.policies[key])pendingRule={key,level:i}
+   else cleanup.apply(key,i)
+ }else if(el.id.startsWith('extra')){
+   const id=Number(el.id.slice(5))
+   if(!cleanup.choose(id)&&cleanup.policies[cleanup.entries[id].group]===2)pendingItem=id
+ }
  switch(el.id){
+ case 'browser':browserIndex=i;break
+ case 'appFilter':appFilter=i;break
+ case 'appSort':appSort=i;break
  case 'root':s.root=roots[i];break
  case 'kind':s.quick=!!i;break
- case 'mode':advanced=!!i;if(!advanced){filter=sort=0;if(page==='diagnostics')page='home'}break
+ case 'mode':advanced=!!i;if(!advanced){filter=sort=0;if(page==='diagnostics'||page==='map')page='home'}break
  case 'theme':theme=i;break
  case 'level':level=i;break
  case 'target':target=i;break
@@ -125,9 +220,17 @@ app.onclick=async e=>{
  const el=e.target.closest('button')
  if(!el)return
  const id=el.id
+ if(id==='confirmItem'&&pendingItem!==null)cleanup.choose(pendingItem,true)
+ if(id==='confirmPolicy'&&pendingRule)cleanup.apply(pendingRule.key,pendingRule.level)
+ if(!['appearance','lang'].includes(id)){pendingRule=null;pendingItem=null}
  const n=Number(id.match(/\d+$/)?.[0])
  const f=s.visible().find(x=>x.id===n)
  if(id.startsWith('nav-'))page=id.slice(4)
+ else if(id.startsWith('drop')){if(cleanup.has(n))cleanup.choose(n)}
+ else if(id==='categories'||id.startsWith('manage-')){page='protected';section=3}
+ else if(id.startsWith('tab'))section=n
+ else if(id==='disk1'){page='applications';appFilter=0}
+ else if(id.startsWith('disk'))category=n
  else if(id.startsWith('remove'))rule([...s.rules.keys()][n])
  else if(id.startsWith('lock'))rule(f.path,'lock')
  else if(id.startsWith('exclude'))rule(f.path,'full')
@@ -138,7 +241,13 @@ app.onclick=async e=>{
  return
  }
  else switch(id){
+ case 'advanced':advanced=true;break
  case 'add':rule(targets[target],level?'full':'lock');break
+ case 'rules':page='protected';section=0;break
+ case 'skipped':page='protected';section=2;break
+ case 'backDisk':category=-1;break
+ case 'openMap':page='map';break
+ case 'appearance':theme=darkMode()?1:2;break
  case 'dismiss':tour=false;break
  case 'tour':tour=true;page='home';break
  case 'lang':fa=!fa;break

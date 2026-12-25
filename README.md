@@ -26,3 +26,7 @@ Double-click [index.html](prototype/index.html) in Finder. The page is self-cont
 Choose Smart on C:, start the scan and choose Review. Select a copy and open Properties & protection on another. Switch to Advanced and check Dry run. Change the theme under Settings or switch to فارسی at the top. Reloading resets the session.
 
 All paths, sizes, duplicate matches and coverage are fictional. No device scan occurs. The only file output is an optional sample CSV in Advanced diagnostics.
+
+In the redesigned Mac prototype, open **Protection rules** to inspect built-in exclusions, your session rules and skipped locations. Finish a sample C: scan to see a denied location. The Windows engineering preview still shows only aggregate skip counts and individual result locks.
+
+Try **Browser cleanup** for separate Chrome, Edge, Firefox and Brave samples. In **Protection rules → Categories**, choose Exclude, Lock selection or Allow review. **Temporary files** includes developer caches in Advanced mode. Selections share a single simulated preview. Reload to reset. No browser profile or real cache is accessed.

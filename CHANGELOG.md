@@ -45,3 +45,18 @@ For future entries, record version, date, changes, fixes, safety implications, t
 - Shared the read-only index across the Windows probe and native folder scanner. Added metadata and exact duplicate analysis, manual preview with last-copy guard, English/Persian controls, session diagnostics and masked CSV copy.
 - Initial CI failed the combined Quick assertion. Moving fixtures to the runner temp directory passed without relaxing scope checks. [Windows Server run](https://github.com/sadraderhami/declutter/actions/runs/51827639884) verified analysis, controls and both scanner probes. Extended CI to exercise a hidden-window folder scan and package a seven-day review artifact. See PREVIEW.md for limits.
 - No Windows desktop visual verification or product Everything integration. Remaining work includes stronger scope protections, persistent settings and cache, diagnostic exports, resource presets and release validation.
+
+### 2026-12-25 • Mac design review
+
+- Redesigned the sample dashboard and added storage drill-down, an Advanced folder map and separate views for built-in exclusions, session rules and skipped locations. The Windows preview is unchanged.
+- Rebuilt with node prototype/build.cjs. Node policy and flow tests passed. Reviewed the 1440 × 900 dashboard and 390 × 844 English and RTL Persian protection screens in the in-app browser over loopback. Verified the sample access-denied link. Direct Safari file launch and native Windows redesign remain pending.
+
+### 2026-12-25 • Applications design
+
+- Added a sample read-only Applications inventory to the Mac prototype, accessible from the sidebar or Apps storage segment. Includes type filters, size/name sorting, English and Persian labels and explicit unknown usage. Native inventory remains pending. No uninstall action or change to Windows exclusions.
+- Rebuilt index.html and passed node tests/model.cjs, node tests/flow.cjs and git diff --check.
+
+### 2026-12-25 • Category review prototype
+
+- Added English and Persian browser cleanup, temporary files and Advanced developer caches with synthetic sizes and one simulation. Protection rules now distinguish permanent safeguards, custom rules, unavailable paths and adjustable categories. Renamed the installation protection label.
+- Passed node tests/model.cjs, node tests/cleanup.cjs, node tests/flow.cjs and git diff --check. In-browser checks confirmed initially clear selections, disabled sensitive categories, retained totals across screens and Advanced developer locks. No Windows or profile access changes. Native integration is pending.

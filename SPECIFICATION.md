@@ -19,6 +19,10 @@
 | Updates | Replace the executable offline. Preserve user data. Maintain CHANGELOG.md and an in-app What's New view. |
 | Future cleanup | Recycle Bin with confirmation and History/Undo. Separate permanent removal of verified Declutter items only, with an explicit irreversible warning. See SAFETY.md. |
 
+## Applications
+
+The first beta includes a read-only installed application inventory with reported sizes and reliable last-use dates where available. Show unknown when evidence is missing. Keep program directories excluded from ordinary cleanup. Later uninstall work should use official uninstallers and protect critical components. Review potential leftovers separately.
+
 ## Screen behavior
 
 Simple mode shows storage overview, scope picker, scan progress, one recommendation at a time, review, preview, history and essential settings. Explain why an item was flagged and what the user can do. Skip changes no files. Empty states should say whether nothing matched or the scan was incomplete.
@@ -33,9 +37,15 @@ The original feature inventory is broader than the first beta. Implement the cor
 
 - Quick — metadata for large, old, zero-byte files, truly empty folders, old downloads, installer and archive candidates, screenshots and recognized temporary/cache paths.
 - Smart — Quick plus verified exact duplicates. Include developer candidates only in Advanced mode. Examples include node_modules, .venv, __pycache__, build, dist and package caches. Explain rebuild cost.
-- Deep — potential later checks for extracted archive overlap and broken shortcuts. Never extract, execute, follow network targets or assume a matching folder proves redundancy. Installed application inventory, storage changes over time and Downloads organization were ideas, not committed beta features. Do not infer application usage from installation dates.
+- Deep — potential later checks for extracted archive overlap and broken shortcuts. Never extract, execute, follow network targets or assume a matching folder proves redundancy. Storage changes over time and Downloads organization were ideas, not committed beta features. Do not infer application usage from installation dates.
 - No similar-image detection, neural networks, Space Goal, automatic selection or Smart Score. The user allowed a small local logistic regression for later ordering only. Start with a predictable category order. Use explicit decisions, never treat a skipped item as consent or a deletion label.
 
 ## Resource and reporting details
 
 Eco uses low priority and one analysis worker. Balanced starts around half the logical processors, capped to avoid excessive I/O. Performance adapts to disk and CPU. These are proposed tuning defaults. Measure actual throughput. Provide optional battery-aware behavior. Report engine, scanned, skipped and failed counts, elapsed time, files per second, peak memory and bytes read where measurable. Avoid counting overlapping categories twice. Separate logical size, estimated recoverable bytes and measured free-space change. Empty files rarely yield meaningful space.
+
+## Cleanup category design
+
+Keep browser profiles outside generic file scans. Provide separate manual category review for browser cache, cookies, browsing and download history and site storage. Protect passwords, bookmarks, extensions and raw profiles. Offer temporary-file review and Advanced developer cache review with rebuild costs. Never preselect results.
+
+Prototype defaults for review: sensitive browsing categories and developer caches are locked. Browser caches and inactive temporary files allow manual selection. Confirm reductions in protection, clear disallowed selections immediately and require a separate acknowledgment for sensitive categories. Category controls cannot override system safeguards. Production detection and persistent preferences remain open.
