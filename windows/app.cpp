@@ -16,6 +16,7 @@ enum Id { Header=1, Mode, Language, Theme, Folder, Start, Depth, Age, Pause, Can
 HWND window, widgets[End]{};
 HFONT font;
 HBRUSH paper;
+bool automatic=true;
 bool fa=false, advanced=false, dark=false, smart=false, busy=false, closing=false;
 unsigned age=2;
 constexpr unsigned months[]{3,6,12,24,60};
@@ -33,7 +34,7 @@ int cursor(){ return static_cast<int>(SendMessageW(widgets[List],LB_GETCURSEL,0,
 #include "dashboard.h"
 
 Path counts(const Review& r){
-    return L"Windows  ·  "+to_wstring(r.scanned)+t(L" files",L" فایل")+
+    return Path(r.indexed?L"Everything (indexed files only)  ·  ":r.fallback?L"Windows (fallback)  ·  ":L"Windows  ·  ")+to_wstring(r.scanned)+t(L" files",L" فایل")+
         L"   /   "+to_wstring(r.skipped)+t(L" skipped",L" مستثنا")+
         L"   /   "+to_wstring(r.errors)+t(L" errors",L" خطا")+
         L"   /   "+to_wstring(r.ms)+L" ms"+(r.errors?t(L"   Partial results",L"   نتایج ناقص"):L"");
@@ -146,7 +147,7 @@ void start(){
     SetTimer(window,1,200,nullptr);
     worker=std::thread([rules]{
         auto result=std::make_unique<Review>();
-        try { *result=analyze(root,rules,control,smart,months[age]); }
+        try { *result=analyze(root,rules,control,smart,months[age],100ULL*1024*1024,automatic); }
         catch (...) { result->errors=1; }
         PostMessageW(window,finished,0,reinterpret_cast<LPARAM>(result.release()));
     });

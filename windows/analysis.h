@@ -1,5 +1,5 @@
 #pragma once
-#include "index.h"
+#include "everything.h"
 #include <algorithm>
 #include <array>
 #include <sstream>
@@ -16,6 +16,7 @@ struct Item {
 };
 
 struct Review {
+    bool indexed=false, fallback=false;
     std::vector<Item> items;
     std::map<unsigned, size_t> remaining;
     unsigned skipped = 0, errors = 0;
@@ -118,7 +119,7 @@ inline bool identical(Reader& a, Reader& b, Control& control, Review& review) {
 }
 
 inline Review analyze(const Path& root, const std::vector<Rule>& rules, Control& control,
-                      bool smart, unsigned months, Bytes largeLimit = 100ULL*1024*1024) {
+                      bool smart, unsigned months, Bytes largeLimit = 100ULL*1024*1024, bool automatic=false) {
     const auto start = Clock::now();
     SYSTEMTIME now{};
     GetSystemTime(&now);
@@ -127,8 +128,16 @@ inline Review analyze(const Path& root, const std::vector<Rule>& rules, Control&
     control.stage=Control::Listing;
     control.processed=0;
     control.bytes=0;
-    auto report = enumerate(root, rules, &control, &empty);
     Review review;
+    Report report;
+    if(automatic) review.indexed=everything::query(root,rules,control,report);
+    if(control.cancel) return {};
+    if(!review.indexed){
+        review.fallback=automatic;
+        report={};
+        control.processed=0;
+        report=enumerate(root,rules,&control,&empty);
+    }
     review.scanned = report.rows.size();
     review.skipped = report.skipped;
     review.errors = report.errors;

@@ -70,3 +70,7 @@ For future entries, record version, date, changes, fixes, safety implications, t
 
 - Allow fixed local NTFS drives and folders. Protect the running executable and DeclutterData without excluding all siblings. Retain default protected directories, skip uncertain entries and never elevate.
 - Replaced the unlabeled capacity bar with available space while idle and stage, entry count, elapsed seconds and duplicate read volume while scanning. Reuse validation of pinned parents during enumeration. [Windows CI](https://github.com/sadraderhami/declutter/actions/runs/51847975024) passed root acceptance, exclusion, scan activity, scanner comparison and UI checks. Local C++ policy and category tests and all three Node suites passed. Added a follow-up fixture for executable siblings. Whole-drive desktop performance and coverage remain unverified.
+
+### 2026-12-26 • Indexed scan and shared desktop UI
+
+- Added bounded Unicode IPC with a verified running Everything 1.4.1.1032 x64 instance. Validate indexed files against current paths and metadata, skip protected locations, and fall back to Windows. Index omissions can go undetected and empty directories require Windows traversal. Added a product engine integration test.

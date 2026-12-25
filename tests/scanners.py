@@ -91,6 +91,7 @@ def compare(directory):
         engine, report = run(directory, binary, pid, expected, label)
         assert engine == "windows"
         reports.append(report)
+    subprocess.run([BUILD / "engine.exe"], cwd=directory, timeout=25, check=True)
     settings = ["[Everything]", "app_data=0", "run_as_admin=0", "allow_everything_service=0",
                 "show_in_taskbar=0", "check_for_updates_on_startup=0", "folder_monitor_changes=0",
                 "folder_background_index=0", "folders=" + str(root)]
@@ -109,6 +110,8 @@ def compare(directory):
             time.sleep(0.5)
         else:
             raise RuntimeError("Everything IPC not verified. Fallback cannot satisfy this test.")
+        subprocess.run([BUILD / "engine.exe","indexed"], cwd=directory, timeout=25, check=True)
+        print("::notice::Product engine passed Everything and Windows fallback checks")
         engine, report = run(directory, "indexed.exe", 1, expected, "Wrong owner")
         assert engine == "windows"
         reports.append(report)
