@@ -138,11 +138,27 @@ HRESULT openPage(){
         [](ICoreWebView2*,ICoreWebView2NavigationStartingEventArgs* args)->HRESULT{
             LPWSTR uri=nullptr;
             args->get_Uri(&uri);
-            if(!loading || !uri || wcscmp(uri,L"about:blank")) args->put_Cancel(TRUE);
+            const bool local=uri && (!wcscmp(uri,L"about:blank") || !wcsncmp(uri,L"data:text/html",14));
+            if(!loading || !local){webStep=14;args->put_Cancel(TRUE);}
+            else webStep=15;
             CoTaskMemFree(uri);
             return S_OK;
         });
     if(FAILED(view->add_NavigationStarting(nav.Get(),&token))) return E_FAIL;
+    auto loaded=Callback<ICoreWebView2NavigationCompletedEventHandler>(
+        [](ICoreWebView2* sender,ICoreWebView2NavigationCompletedEventArgs* args)->HRESULT{
+            BOOL success=FALSE;
+            args->get_IsSuccess(&success);
+            if(!success){if(webStep!=14) webStep=16;return S_OK;}
+            if(webTest && loading) sender->ExecuteScript(
+                L"typeof desktop==='undefined'?17:typeof live==='undefined'?18:19",
+                Callback<ICoreWebView2ExecuteScriptCompletedHandler>([](HRESULT,LPCWSTR json)->HRESULT{
+                    if(loading && json && webStep!=11) webStep=_wtoi(json);
+                    return S_OK;
+                }).Get());
+            return S_OK;
+        });
+    if(FAILED(view->add_NavigationCompleted(loaded.Get(),&token))) return E_FAIL;
     auto receive=Callback<ICoreWebView2WebMessageReceivedEventHandler>(
         [](ICoreWebView2*,ICoreWebView2WebMessageReceivedEventArgs* args)->HRESULT{
             LPWSTR value=nullptr;
@@ -161,6 +177,7 @@ HRESULT openPage(){
     if(!html || length<=0) return E_FAIL;
     Path content(length,L'\0');
     if(!MultiByteToWideChar(CP_UTF8,MB_ERR_INVALID_CHARS,html,length,content.data(),length)) return E_FAIL;
+    webStep=13;
     return view->NavigateToString(content.c_str());
 }
 void startWeb(){
