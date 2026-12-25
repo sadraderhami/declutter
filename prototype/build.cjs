@@ -1,7 +1,8 @@
 const fs = require('node:fs')
 const {createHash} = require('node:crypto')
 const read = name => fs.readFileSync(__dirname + '/' + name, 'utf8').replace(/\r\n/g, '\n')
-const script = '\n' + ['model.js','cleanup.js','review.js'].map(read).join('\n') + '\n' + read('ui.js') + '\n'
+const desktop=process.argv[2]==='--desktop'
+const script = (desktop?read('desktop.js'):'const desktop=false')+'\n' + ['model.js','cleanup.js','review.js'].map(read).join('\n') + '\n' + read('ui.js') + '\n'
 const hash = createHash('sha256').update(script).digest('base64')
 const html = `<!doctype html>
 <!-- Generated with node prototype/build.cjs -->
@@ -13,4 +14,4 @@ const html = `<!doctype html>
 <p>The interactive prototype needs JavaScript. Open this file directly in Safari or Chrome instead of a file preview.</p>
 </main></div><script>${script}</script></body></html>
 `
-fs.writeFileSync(__dirname + '/index.html', html)
+fs.writeFileSync(desktop ? process.argv[3] : __dirname + '/index.html', desktop?html.replace('Declutter · Prototype','Declutter'):html)

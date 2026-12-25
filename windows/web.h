@@ -1,0 +1,190 @@
+// Included inside the app namespace, after the native commands.
+using Microsoft::WRL::Callback;
+using Microsoft::WRL::ComPtr;
+ComPtr<ICoreWebView2Controller> controller;
+ComPtr<ICoreWebView2> view;
+bool webActive=false,webTest=false,webPassed=false,selectedOnly=false,loading=false;
+size_t offset=0;
+constexpr UINT webAction=WM_APP+2;
+Path quotedText(const Path& text){
+    Path result=L"\"";
+    for(auto c:text){
+        if(c==L'\\'||c==L'"') result+=L'\\';
+        result+=c<32?L' ':c;
+    }
+    return result+L"\"";
+}
+void postState(){
+    if(!view) return;
+    std::wostringstream out;
+    out<<L"{\"root\":"<<quotedText(root)<<L",\"done\":"<<hasScan<<L",\"busy\":"<<busy
+       <<L",\"paused\":"<<control.paused.load()<<L",\"status\":\"…\",\"indexed\":"<<review.indexed
+       <<L",\"summary\":"<<quotedText(counts(review))<<L",\"selected\":"<<review.selected();
+    wchar_t systemDir[MAX_PATH]{};
+    GetWindowsDirectoryW(systemDir,MAX_PATH);
+    Path disk=(root.empty()?Path(systemDir):root).substr(0,3);
+    ULARGE_INTEGER capacity{},available{};
+    if(GetDiskFreeSpaceExW(disk.c_str(),&available,&capacity,nullptr) && capacity.QuadPart)
+        out<<L",\"disk\":{\"name\":"<<quotedText(disk)<<L",\"free\":"<<available.QuadPart<<L",\"total\":"<<capacity.QuadPart<<L"}";
+    size_t count=0;
+    for(const auto& i:review.items) if(i.picked) ++count;
+    size_t total=selectedOnly?count:review.items.size();
+    if(offset>=total) offset=total?(total-1)/40*40:0;
+    out<<L",\"count\":"<<count<<L",\"total\":"<<total<<L",\"offset\":"<<offset<<L",\"rows\":[";
+    size_t seen=0,seenIndex=0;
+    for(size_t id=selectedOnly?0:offset;id<review.items.size() && seen<40;++id){
+        const auto& i=review.items[id];
+        if(selectedOnly && !i.picked) continue;
+        if(selectedOnly && seenIndex++<offset) continue;
+        if(seen++) out<<L",";
+        out<<L"["<<id<<L","<<quotedText(i.name)<<L","<<i.size<<L","<<i.group<<L","<<i.old<<L","
+           <<i.large<<L","<<i.folder<<L","<<i.locked<<L","<<i.picked<<L"]";
+    }
+    out<<L"],\"history\":[";
+    for(auto i=history.rbegin();i!=history.rend();++i){
+        if(i!=history.rbegin()) out<<L",";
+        out<<quotedText(*i);
+    }
+    out<<L"]";
+    if(apps.loaded){
+        out<<L",\"appErrors\":"<<apps.errors<<L",\"apps\":[";
+        bool comma=false;
+        for(const auto& app:apps.programs){
+            if(comma) out<<L",";
+            comma=true;
+            out<<L"["<<quotedText(app.name)<<L","<<app.kib<<L"]";
+        }
+        out<<L"]";
+    }
+    out<<L"}";
+    view->PostWebMessageAsJson(out.str().c_str());
+}
+void webBounds(){
+    RECT bounds{};
+    GetClientRect(window,&bounds);
+    if(controller) controller->put_Bounds(bounds);
+}
+void webFallback(){
+    loading=false;
+    KillTimer(window,2);
+    if(controller) controller->Close();
+    controller.Reset(); view.Reset();
+    SetWindowTextW(window,L"Declutter · Native fallback (WebView2 unavailable)");
+    if(webTest) PostMessageW(window,WM_CLOSE,0,0);
+    else EnableWindow(window,TRUE);
+}
+void handleWeb(const Path& action){
+    if(!view || closing) return;
+    if(action==L"ready" && loading){
+        loading=false;webActive=true;
+        KillTimer(window,2);
+        for(int id=1;id<End;++id) ShowWindow(widgets[id],SW_HIDE);
+        EnableWindow(window,TRUE);
+        webBounds();
+        controller->put_IsVisible(TRUE);
+        if(webTest){
+            wchar_t fixture[MAX_PATH]{};
+            GetFullPathNameW(L"fixture",MAX_PATH,fixture,nullptr);
+            root=Path(fixture)+L"\\";
+            start();
+        }
+    } else if(action==L"init"){postState();return;}
+    else if(!webActive) return;
+    else if(action==L"selected" || action==L"all"){selectedOnly=action==L"selected";offset=0;}
+    else if(action==L"fa"||action==L"en") fa=action==L"fa";
+    else if(busy){
+        if(action==L"stopNative") control.cancel=true;
+        if(action==L"pauseNative") control.paused=!control.paused;
+    } else if(action==L"chooseNative"){choose();offset=0;}
+    else if((action.size()==6 && action.compare(0,3,L"run")==0 &&
+            (action[3]==L'0'||action[3]==L'1') && (action[4]==L'0'||action[4]==L'1') &&
+            action[5]>=L'0' && action[5]<=L'4')){
+        smart=action[3]==L'1';automatic=action[4]==L'0';age=action[5]-L'0';
+        offset=0;selectedOnly=false;
+        if(!root.empty()) start();
+    } else if(action==L"resetScan"){review={};hasScan=false;offset=0;}
+    else if(action==L"exportNative") copyCsv();
+    else if(action==L"inventory"){apps.load();apps.sort(bySize);}
+    else if(action==L"sortApps"){bySize=!bySize;apps.sort(bySize);}
+    else if(action==L"nextNative") offset+=40;
+    else if(action==L"prevNative" && offset>=40) offset-=40;
+    else {
+        const bool lock=action.rfind(L"guard",0)==0;
+        if(!lock && action.rfind(L"file",0)!=0) return;
+        const Path number=action.substr(lock?5:4);
+        if(number.empty() || number.size()>9 || number.find_first_not_of(L"0123456789")!=Path::npos) return;
+        const size_t id=wcstoul(number.c_str(),nullptr,10);
+        if(id>=review.items.size()) return;
+        auto& item=review.items[id];
+        if(lock){
+            if(item.picked) review.toggle(id);
+            item.locked=!item.locked;
+        } else if(!review.toggle(id)) info(t(L"Locked or last independent copy.",L"قفل یا آخرین نسخه مستقل است."));
+    }
+    postState();
+}
+HRESULT openPage(){
+    ComPtr<ICoreWebView2Settings> settings;
+    if(FAILED(view->get_Settings(&settings))) return E_FAIL;
+    settings->put_AreHostObjectsAllowed(FALSE);
+    settings->put_AreDevToolsEnabled(FALSE);
+    settings->put_AreDefaultContextMenusEnabled(FALSE);
+    settings->put_AreBrowserAcceleratorKeysEnabled(FALSE);
+    EventRegistrationToken token{};
+    auto nav=Callback<ICoreWebView2NavigationStartingEventHandler>(
+        [](ICoreWebView2*,ICoreWebView2NavigationStartingEventArgs* args)->HRESULT{
+            LPWSTR uri=nullptr;
+            args->get_Uri(&uri);
+            if(!loading || !uri || wcscmp(uri,L"about:blank")) args->put_Cancel(TRUE);
+            CoTaskMemFree(uri);
+            return S_OK;
+        });
+    if(FAILED(view->add_NavigationStarting(nav.Get(),&token))) return E_FAIL;
+    auto receive=Callback<ICoreWebView2WebMessageReceivedEventHandler>(
+        [](ICoreWebView2*,ICoreWebView2WebMessageReceivedEventArgs* args)->HRESULT{
+            LPWSTR value=nullptr;
+            if(SUCCEEDED(args->TryGetWebMessageAsString(&value)) && value && wcslen(value)<32){
+                auto action=std::make_unique<Path>(value);
+                if(PostMessageW(window,webAction,0,reinterpret_cast<LPARAM>(action.get()))) action.release();
+            }
+            CoTaskMemFree(value);
+            return S_OK;
+        });
+    if(FAILED(view->add_WebMessageReceived(receive.Get(),&token))) return E_FAIL;
+    auto resource=FindResourceW(nullptr,MAKEINTRESOURCEW(101),RT_RCDATA);
+    if(!resource) return E_FAIL;
+    auto html=static_cast<const char*>(LockResource(LoadResource(nullptr,resource)));
+    auto length=static_cast<int>(SizeofResource(nullptr,resource));
+    if(!html || length<=0) return E_FAIL;
+    Path content(length,L'\0');
+    if(!MultiByteToWideChar(CP_UTF8,MB_ERR_INVALID_CHARS,html,length,content.data(),length)) return E_FAIL;
+    return view->NavigateToString(content.c_str());
+}
+void startWeb(){
+    EnableWindow(window,FALSE);
+    loading=true;
+    SetTimer(window,2,20000,nullptr);
+    wchar_t exe[MAX_PATH]{};
+    DWORD n=GetModuleFileNameW(nullptr,exe,MAX_PATH);
+    if(!n||n>=MAX_PATH){webFallback();return;}
+    Path dir=Path(exe).substr(0,Path(exe).find_last_of(L'\\')+1)+L"DeclutterData";
+    if((!CreateDirectoryW(dir.c_str(),nullptr)&&GetLastError()!=ERROR_ALREADY_EXISTS) ||
+        (GetFileAttributesW(dir.c_str())&unsafe)){webFallback();return;}
+    auto ready=Callback<ICoreWebView2CreateCoreWebView2EnvironmentCompletedHandler>(
+        [](HRESULT hr,ICoreWebView2Environment* env)->HRESULT{
+            if(!loading) return S_OK;
+            auto created=Callback<ICoreWebView2CreateCoreWebView2ControllerCompletedHandler>(
+                [](HRESULT result,ICoreWebView2Controller* host)->HRESULT{
+                    if(!loading) return S_OK;
+                    if(FAILED(result)||!host){webFallback();return S_OK;}
+                    controller=host;
+                    controller->put_IsVisible(FALSE);
+                    webBounds();
+                    if(FAILED(host->get_CoreWebView2(&view))||FAILED(openPage())) webFallback();
+                    return S_OK;
+                });
+            if(FAILED(hr)||!env||FAILED(env->CreateCoreWebView2Controller(window,created.Get()))) webFallback();
+            return S_OK;
+        });
+    if(FAILED(CreateCoreWebView2EnvironmentWithOptions(nullptr,dir.c_str(),nullptr,ready.Get()))) webFallback();
+}

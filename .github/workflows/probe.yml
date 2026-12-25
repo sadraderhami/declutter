@@ -68,7 +68,9 @@ jobs:
         shell: cmd
         run: |
           call "%ProgramFiles%\Microsoft Visual Studio\2022\Enterprise\VC\Auxiliary\Build\vcvars64.bat" || exit /b 1
-          cl /std:c++17 /utf-8 /DUNICODE /D_UNICODE /EHsc /W4 /WX /MT /O2 windows\app.cpp /Fe:Preview.exe /link /SUBSYSTEM:WINDOWS > ui.txt 2>&1 || (type ui.txt & for /f "delims=" %%i in (ui.txt) do @echo ::error::%%i)
+          node prototype/build.cjs --desktop desktop.html || exit /b 1
+          rc /fo desktop.res windows\desktop.rc || exit /b 1
+          cl /std:c++17 /utf-8 /DUNICODE /D_UNICODE /EHsc /W4 /WX /MT /O2 /Iwebsdk windows\app.cpp desktop.res websdk\WebView2LoaderStatic.lib /Fe:Preview.exe /link /SUBSYSTEM:WINDOWS version.lib shlwapi.lib shell32.lib oleaut32.lib advapi32.lib > ui.txt 2>&1 || (type ui.txt & for /f "delims=" %%i in (ui.txt) do @echo ::error::%%i)
           if not exist Preview.exe exit /b 1
       - name: Check Win32 controls and session state
         shell: pwsh
@@ -80,12 +82,15 @@ jobs:
           $p = Start-Process .\Preview.exe -WorkingDirectory $work.FullName -ArgumentList '--ui-test' -PassThru
           if (!$p.WaitForExit(30000) -or $p.ExitCode -ne 0) { throw "UI test failed $($p.ExitCode)" }
           Write-Host "::notice::Read-only Preview.exe size $((Get-Item Preview.exe).Length) bytes"
+          $p = Start-Process .\Preview.exe -WorkingDirectory $work.FullName -ArgumentList '--web-test' -PassThru
+          if (!$p.WaitForExit(45000) -or $p.ExitCode -ne 0) { Write-Host "::error::WebView test failed $($p.ExitCode)"; exit 1 }
+          Write-Host "::notice::WebView2 rendered live fixture rows"
       - name: Prepare isolated preview download
         shell: pwsh
         run: |
           New-Item -ItemType Directory review
           Copy-Item Preview.exe review/Declutter.exe
-          Copy-Item PREVIEW.md review/
+          Copy-Item PREVIEW.md,websdk/LICENSE.txt,websdk/NOTICE.txt review/
           $digest = (Get-FileHash review/Declutter.exe -Algorithm SHA256).Hash
           "$digest  Declutter.exe" | Set-Content -Encoding ascii review/SHA256SUMS.txt
           Write-Host "::notice::Unsigned Declutter.exe SHA-256 $digest"

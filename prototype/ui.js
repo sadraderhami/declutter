@@ -162,8 +162,9 @@ function render(){
  preview:[advanced?t('Dry run','اجرای آزمایشی'):t('Preview','پیش‌نمایش'),'M3 12Q12-3 21 12Q12 27 3 12M9 12a3 3 0 1 0 6 0a3 3 0 1 0-6 0',preview],
  diagnostics:[t('Diagnostics','عیب‌یابی'),'M2 12h5l3-8 4 16 3-8h5',diagnostics],
  settings:[t('Settings','تنظیمات'),'M3 7h6m4 0h8M3 17h10m4 0h4M9 4h4v6H9zM13 14h4v6h-4z',settings]}
+ if(desktop) desktopPages(pages)
  app.innerHTML='<aside><strong>'+icon('M21 3L12 12M10 10l4 4-3 7H2l2-7zM5 14l7 3M7 17l-1 4')+'Declutter</strong><nav>'+
- Object.entries(pages).filter(([k])=>!(['diagnostics','map'].includes(k)&&!advanced||k==='preview'&&!advanced&&!combinedCount())).map(([k,[name,d]])=>button('nav-'+k,icon(d)+name,page===k?'active':'',k==='preview'&&phase!=='done'&&!combinedCount())).join('')+'</nav><div class="offline">'+symbol('shield')+t('Local session','نشست محلی')+'</div></aside><main><header><small>'+t('Sample data · Read only','داده نمونه · فقط خواندنی')+'</small>'+row(select('mode','Mode',[t('Simple','ساده'),t('Advanced','پیشرفته')],+advanced)+button('lang',fa?'English':'فارسی')+'<button id="appearance" aria-label="'+t('Toggle theme','تغییر پوسته')+'">'+symbol(darkMode()?'sun':'moon')+'</button>')+'</header><h1 tabindex="-1">'+(page==='home'&&phase==='idle'?t('Storage overview','نمای کلی حافظه'):pages[page][0])+'</h1>'+pages[page][2]()+'</main>'
+ Object.entries(pages).filter(([k])=>!(['diagnostics','map'].includes(k)&&!advanced||!desktop&&k==='preview'&&!advanced&&!combinedCount())).map(([k,[name,d]])=>button('nav-'+k,icon(d)+name,page===k?'active':'',!desktop&&k==='preview'&&phase!=='done'&&!combinedCount())).join('')+'</nav><div class="offline">'+symbol('shield')+t('Local session','نشست محلی')+'</div></aside><main><header><small>'+(desktop?desktopLabel():t('Sample data · Read only','داده نمونه · فقط خواندنی'))+'</small>'+row(select('mode','Mode',[t('Simple','ساده'),t('Advanced','پیشرفته')],+advanced)+button('lang',fa?'English':'فارسی')+'<button id="appearance" aria-label="'+t('Toggle theme','تغییر پوسته')+'">'+symbol(darkMode()?'sun':'moon')+'</button>')+'</header><h1 tabindex="-1">'+(page==='home'&&phase==='idle'?t('Storage overview','نمای کلی حافظه'):pages[page][0])+'</h1>'+pages[page][2]()+'</main>'
  const el=document.getElementById(focus)
  if(el?.closest('details'))el.closest('details').open=true
  if(el&&!el.disabled)el.focus({preventScroll:true})
@@ -188,6 +189,7 @@ function tick(){
  }
 }
 app.onchange=({target:el})=>{
+ if(desktop&&desktopChange(el))return
  const i=el.selectedIndex
  pendingItem=null
  pendingRule=null
@@ -220,6 +222,7 @@ app.onclick=async e=>{
  const el=e.target.closest('button')
  if(!el)return
  const id=el.id
+ if(desktop&&desktopClick(id))return
  if(id==='confirmItem'&&pendingItem!==null)cleanup.choose(pendingItem,true)
  if(id==='confirmPolicy'&&pendingRule)cleanup.apply(pendingRule.key,pendingRule.level)
  if(!['appearance','lang'].includes(id)){pendingRule=null;pendingItem=null}
@@ -264,5 +267,5 @@ app.onclick=async e=>{
  render()
 }
 system.onchange=render
-setInterval(tick,120)
-render()
+if(desktop) connectDesktop()
+else {setInterval(tick,120);render()}

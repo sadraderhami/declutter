@@ -2,6 +2,8 @@
 #include "scope.h"
 #include <shobjidl.h>
 #include <thread>
+#include <wrl.h>
+#include <WebView2.h>
 #include "categories.h"
 #include "inventory.h"
 #pragma comment(lib,"ole32.lib")
@@ -233,6 +235,8 @@ void command(int id){
     refresh();
 }
 
+#include "web.h"
+
 LRESULT CALLBACK procedure(HWND hwnd,UINT message,WPARAM wp,LPARAM lp){
     switch(message){
     case WM_GETMINMAXINFO: reinterpret_cast<MINMAXINFO*>(lp)->ptMinTrackSize={930,560};return 0;
@@ -256,7 +260,11 @@ LRESULT CALLBACK procedure(HWND hwnd,UINT message,WPARAM wp,LPARAM lp){
         SendMessageW(widgets[List],LB_SETHORIZONTALEXTENT,3500,0);
         SendMessageW(widgets[List],LB_SETITEMHEIGHT,0,34);
         refresh();return 0;
-    case WM_SIZE: if(widgets[List]) layout();return 0;
+    case webAction:{
+        std::unique_ptr<Path> action(reinterpret_cast<Path*>(lp));
+        handleWeb(*action);return 0;
+    }
+    case WM_SIZE: if(webActive) webBounds(); else if(widgets[List]) layout();return 0;
     case WM_DRAWITEM:
         drawButton(*reinterpret_cast<DRAWITEMSTRUCT*>(lp));return TRUE;
     case WM_ERASEBKGND:
@@ -278,7 +286,15 @@ LRESULT CALLBACK procedure(HWND hwnd,UINT message,WPARAM wp,LPARAM lp){
         } else if(HIWORD(wp)==BN_CLICKED) command(LOWORD(wp));
         return 0;
     case WM_TIMER:
-        if(busy) activity();
+        if(wp==2 && loading) webFallback();
+        if(busy){
+            activity();
+            if(webActive){
+                wchar_t text[256]{};
+                GetWindowTextW(widgets[Status],text,256);
+                view->PostWebMessageAsJson((L"{\"tick\":"+quotedText(text)+L"}").c_str());
+            }
+        }
         return 0;
     case finished:{
         std::unique_ptr<Review> result(reinterpret_cast<Review*>(lp));
@@ -288,6 +304,18 @@ LRESULT CALLBACK procedure(HWND hwnd,UINT message,WPARAM wp,LPARAM lp){
             review=std::move(*result);hasScan=true;
             history.push_back(counts(review)+L"   /   "+to_wstring(review.read)+L" B");
             if(history.size()>10) history.erase(history.begin());
+        }
+        if(webActive){
+            postState();
+            if(webTest){
+                view->ExecuteScript(L"document.querySelectorAll('input[id^=file]').length===2",
+                    Callback<ICoreWebView2ExecuteScriptCompletedHandler>([](HRESULT hr,LPCWSTR json)->HRESULT{
+                        webPassed=SUCCEEDED(hr)&&json&&Path(json)==L"true";
+                        PostMessageW(window,WM_CLOSE,0,0);
+                        return S_OK;
+                    }).Get());
+            }
+            return 0;
         }
         refresh();
         if(control.cancel) label(Status,t(L"Scan canceled",L"اسکن لغو شد"));
@@ -299,6 +327,9 @@ LRESULT CALLBACK procedure(HWND hwnd,UINT message,WPARAM wp,LPARAM lp){
         if(busy){closing=true;control.cancel=true;} else DestroyWindow(hwnd);
         return 0;
     case WM_DESTROY:
+        loading=false;
+        if(controller) controller->Close();
+        view.Reset();controller.Reset();
         DeleteObject(font);DeleteObject(headline);DeleteObject(panel);DeleteObject(paper);PostQuitMessage(0);return 0;
     }
     return DefWindowProcW(hwnd,message,wp,lp);
@@ -351,11 +382,14 @@ int WINAPI wWinMain(HINSTANCE instance,HINSTANCE,PWSTR args,int show){
         ok=ok && review.items.size()==1 && review.items.front().locked;
         DestroyWindow(mainWindow);CoUninitialize();return ok?0:4;
     }
-    ShowWindow(mainWindow,show);
+    webTest=Path(args)==L"--web-test";
+    ShowWindow(mainWindow,webTest?SW_HIDE:show);
+    if(Path(args)!=L"--native") startWeb();
     MSG msg{};
     while(GetMessageW(&msg,nullptr,0,0)>0){
-        if(msg.message==WM_KEYDOWN && msg.wParam==VK_SPACE && msg.hwnd==widgets[List] && page!=Rules) command(Pick);
+        if(webActive){TranslateMessage(&msg);DispatchMessageW(&msg);}
+        else if(msg.message==WM_KEYDOWN && msg.wParam==VK_SPACE && msg.hwnd==widgets[List] && page!=Rules) command(Pick);
         else if(!IsDialogMessageW(mainWindow,&msg)){TranslateMessage(&msg);DispatchMessageW(&msg);}
     }
-    CoUninitialize();return 0;
+    CoUninitialize();return webTest&&!webPassed?7:0;
 }
