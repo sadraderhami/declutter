@@ -1,0 +1,32 @@
+#include "../windows/analysis.h"
+#define CHECK(x) do { if (!(x)) { std::cout << "::error::Analysis assertion line " << __LINE__ << std::endl; return 1; } } while(false)
+int main() {
+    using namespace scan;
+    wchar_t dir[1024]{};
+    CHECK(GetFullPathNameW(L"fixture", 1024, dir, nullptr));
+    Path root = Path(dir)+L"\\";
+    CHECK(!supported(L"C:\\"));
+    CHECK(!supported(L"\\\\server\\share\\"));
+    SYSTEMTIME date{};
+    date.wYear=2024; date.wMonth=5; date.wDay=31;
+    auto earlier = threshold(date,3);
+    CHECK(FileTimeToSystemTime(&earlier,&date) && date.wMonth==2 && date.wDay==29);
+    Control control;
+    auto quick = analyze(root,fixtureRules,control,false,12,60000);
+    CHECK(!quick.errors && quick.read==0 && quick.scanned==5 && quick.items.size()==6);
+    auto review = analyze(root,fixtureRules,control,true,12,60000);
+    CHECK(!review.errors && review.remaining.size()==1 && review.items.size()==6);
+    CHECK(review.items[0].group && review.items[1].group && !review.items[2].group);
+    CHECK(review.items[0].large && review.items.back().folder);
+    CHECK(review.selected()==0 && review.toggle(0) && !review.toggle(1));
+    CHECK(review.selected()==70000 && review.toggle(0) && review.toggle(1));
+    for (size_t i=0;i<review.items.size();++i) {
+        const auto& item=review.items[i];
+        if (item.name==L"protected.key") CHECK(item.locked && !review.toggle(i));
+        if (item.name==L"old.txt") CHECK(item.old);
+        CHECK(review.csv().find(item.name)==Path::npos);
+    }
+    control.cancel=true;
+    CHECK(analyze(root,fixtureRules,control,true,12).items.empty());
+    return 0;
+}

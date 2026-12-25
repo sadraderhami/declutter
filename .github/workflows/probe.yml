@@ -33,6 +33,13 @@ jobs:
           "### Windows Server x64 packaging probe" >> $env:GITHUB_STEP_SUMMARY
           "Six synthetic cases passed. Size: $bytes bytes. SHA-256: $digest" >> $env:GITHUB_STEP_SUMMARY
           "Windows 10 and 11 desktop checks remain pending." >> $env:GITHUB_STEP_SUMMARY
+      - name: Test shared scan index and duplicate verification
+        shell: cmd
+        run: |
+          call "%ProgramFiles%\Microsoft Visual Studio\2022\Enterprise\VC\Auxiliary\Build\vcvars64.bat" || exit /b 1
+          cl /std:c++17 /EHsc /W4 /WX /MT /O2 tests\analysis.cpp /Fe:analysis.exe > compiler.txt 2>&1 || (type compiler.txt & for /f "delims=" %%i in (compiler.txt) do @echo ::error::%%i)
+          if not exist analysis.exe exit /b 1
+          python tests\analysis.py || exit /b 1
       - name: Build and test native scanner without SDK
         shell: cmd
         run: |

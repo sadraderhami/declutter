@@ -1,0 +1,183 @@
+#pragma once
+#include "index.h"
+#include <algorithm>
+#include <array>
+#include <sstream>
+#include <bcrypt.h>
+#pragma comment(lib, "bcrypt.lib")
+
+namespace scan {
+using Bytes = unsigned long long;
+struct Item {
+    Path name;
+    Bytes size;
+    unsigned group = 0;
+    bool locked = false, old = false, large = false, folder = false, picked = false;
+};
+
+struct Review {
+    std::vector<Item> items;
+    std::map<unsigned, size_t> remaining;
+    unsigned skipped = 0, errors = 0;
+    Bytes scanned = 0, read = 0, ms = 0;
+    bool toggle(size_t i) {
+        if (i >= items.size()) return false;
+        auto& item = items[i];
+        if (item.locked || (item.group && !item.picked && remaining.at(item.group) <= 1)) return false;
+        if (item.group) {
+            auto& count = remaining.at(item.group);
+            if (item.picked) ++count; else --count;
+        }
+        item.picked = !item.picked;
+        return true;
+    }
+    Bytes selected() const {
+        Bytes sum = 0;
+        for (const auto& i : items) if (i.picked) sum += i.size;
+        return sum;
+    }
+    Path csv() const {
+        std::wostringstream text;
+        text << L"ID,Bytes,Group,Old,Large,EmptyFolder,Locked,Selected\r\n";
+        size_t id = 0;
+        for (const auto& i : items)
+            text << ++id << ',' << i.size << ',' << i.group << ',' << i.old << ',' << i.large
+                 << ',' << i.folder << ',' << i.locked << ',' << i.picked << L"\r\n";
+        return text.str();
+    }
+};
+
+inline FILETIME threshold(SYSTEMTIME now, unsigned months) {
+    const unsigned total = now.wYear*12u + now.wMonth - 1u - months;
+    now.wYear = static_cast<WORD>(total/12);
+    now.wMonth = static_cast<WORD>(total%12+1);
+    FILETIME result{};
+    while (now.wDay && !SystemTimeToFileTime(&now, &result)) --now.wDay;
+    return result;
+}
+
+struct Reader {
+    Parents parents;
+    Handle file;
+    const Record& expected;
+    bool valid() const {
+        BY_HANDLE_FILE_INFORMATION info{};
+        return file && GetFileInformationByHandle(file.get(), &info) &&
+            !(info.dwFileAttributes & (unsafe | FILE_ATTRIBUTE_DIRECTORY | FILE_ATTRIBUTE_ENCRYPTED)) &&
+            info.nNumberOfLinks == 1 && info.dwVolumeSerialNumber == expected.volume &&
+            info.nFileIndexHigh == expected.high && info.nFileIndexLow == expected.low &&
+            (static_cast<Bytes>(info.nFileSizeHigh)<<32 | info.nFileSizeLow) == expected.size &&
+            CompareFileTime(&info.ftLastWriteTime, &expected.modified) == 0;
+    }
+    Reader(const Path& path, const Record& record) : expected(record) {
+        if (!parents.pin(path)) return;
+        file = hold(CreateFileW(path.c_str(), GENERIC_READ, FILE_SHARE_READ, nullptr, OPEN_EXISTING,
+            FILE_FLAG_OPEN_REPARSE_POINT | FILE_FLAG_OPEN_NO_RECALL | FILE_FLAG_SEQUENTIAL_SCAN, nullptr));
+        if (!valid() || !canonical(file.get(), path)) file.reset();
+    }
+    bool block(BYTE* data, DWORD count, Review& review) const {
+        DWORD got = 0;
+        if (!file || !ReadFile(file.get(), data, count, &got, nullptr)) return false;
+        review.read += got;
+        return got == count;
+    }
+};
+
+using Digest = std::array<BYTE,32>;
+inline bool fingerprint(Reader& reader, Bytes length, Digest& digest, Control& control, Review& review) {
+    BCRYPT_ALG_HANDLE algorithm{};
+    BCRYPT_HASH_HANDLE hash{};
+    if (!reader.file || BCryptOpenAlgorithmProvider(&algorithm, BCRYPT_SHA256_ALGORITHM, nullptr, 0) < 0)
+        return false;
+    bool ok = BCryptCreateHash(algorithm, &hash, nullptr, 0, nullptr, 0, 0) >= 0;
+    std::vector<BYTE> buffer(65536);
+    while (ok && length && !control.stop()) {
+        const DWORD n = static_cast<DWORD>(std::min<Bytes>(length, buffer.size()));
+        ok = reader.block(buffer.data(), n, review) && BCryptHashData(hash, buffer.data(), n, 0) >= 0;
+        length -= n;
+    }
+    ok = ok && !length && reader.valid() && BCryptFinishHash(hash, digest.data(), 32, 0) >= 0;
+    if (hash) BCryptDestroyHash(hash);
+    BCryptCloseAlgorithmProvider(algorithm, 0);
+    return ok;
+}
+
+inline bool identical(Reader& a, Reader& b, Control& control, Review& review) {
+    if (a.expected.volume == b.expected.volume && a.expected.high == b.expected.high &&
+        a.expected.low == b.expected.low) return false;
+    std::vector<BYTE> x(65536), y(65536);
+    for (Bytes left = a.expected.size; left; ) {
+        if (control.stop()) return false;
+        DWORD n = static_cast<DWORD>(std::min<Bytes>(left, x.size()));
+        if (!a.block(x.data(), n, review) || !b.block(y.data(), n, review) || memcmp(x.data(), y.data(), n))
+            return false;
+        left -= n;
+    }
+    return a.valid() && b.valid();
+}
+
+inline Review analyze(const Path& root, const std::vector<Rule>& rules, Control& control,
+                      bool smart, unsigned months, Bytes largeLimit = 100ULL*1024*1024) {
+    const auto start = Clock::now();
+    SYSTEMTIME now{};
+    GetSystemTime(&now);
+    const auto cutoff = threshold(now, months);
+    std::set<Path> empty;
+    auto report = enumerate(root, rules, &control, &empty);
+    Review review;
+    review.scanned = report.rows.size();
+    review.skipped = report.skipped;
+    review.errors = report.errors;
+    std::map<Bytes,std::vector<Path>> sizes;
+    std::map<Path,unsigned> groups;
+    if (smart) for (const auto& row : report.rows)
+        if (row.second.size) sizes[row.second.size].push_back(row.first);
+    unsigned group = 0;
+    for (const auto& bucket : sizes) {
+        if (control.stop()) return {};
+        if (bucket.second.size() < 2) continue;
+        auto partition = [&](const std::vector<Path>& paths, Bytes length) {
+            std::map<Digest,std::vector<Path>> sets;
+            for (const auto& name : paths) {
+                if (control.stop()) break;
+                Reader reader(root+name, report.rows.at(name));
+                Digest digest{};
+                if (fingerprint(reader, length, digest, control, review)) sets[digest].push_back(name);
+                else ++review.errors;
+            }
+            return sets;
+        };
+        const auto prefix = std::min<Bytes>(4096, bucket.first);
+        for (const auto& partial : partition(bucket.second, prefix)) {
+            if (partial.second.size() < 2) continue;
+            auto full = prefix == bucket.first ? std::map<Digest,std::vector<Path>>{partial}
+                                               : partition(partial.second, bucket.first);
+            for (const auto& match : full) {
+                if (match.second.size() < 2) continue;
+                const auto& first = match.second.front();
+                ++group;
+                for (size_t j=1; j<match.second.size(); ++j) {
+                    if (control.stop()) return {};
+                    const auto& other = match.second[j];
+                    Reader a(root+first, report.rows.at(first)), b(root+other, report.rows.at(other));
+                    if (!identical(a,b,control,review)) { ++review.errors; continue; }
+                    groups[first] = groups[other] = group;
+                }
+            }
+        }
+    }
+    for (const auto& row : report.rows) {
+        const auto& r = row.second;
+        Item item{row.first, r.size, groups[row.first], r.locked,
+                  CompareFileTime(&r.modified, &cutoff) <= 0, r.size >= largeLimit};
+        if (item.group) ++review.remaining[item.group];
+        if (item.old || item.large || !item.size || item.group) review.items.push_back(item);
+    }
+    std::stable_sort(review.items.begin(), review.items.end(),
+        [](const Item& a, const Item& b){return a.group > b.group;});
+    for (const auto& name : empty)
+        review.items.push_back({name,0,0,policy(name.substr(0,name.size()-1),rules) == Access::locked,false,false,true});
+    review.ms = static_cast<Bytes>(std::chrono::duration_cast<std::chrono::milliseconds>(Clock::now()-start).count());
+    return review;
+}
+}

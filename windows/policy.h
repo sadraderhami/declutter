@@ -12,7 +12,7 @@ struct Rule {
 };
 
 inline Path fold(Path s) {
-    // ASCII fixture policy only. Production must resolve Windows identities.
+    // Built-in protected component names are ASCII.
     for (auto& c : s) if (c >= L'A' && c <= L'Z') c = static_cast<wchar_t>(c + 32);
     return s;
 }
@@ -29,7 +29,9 @@ inline Access policy(const Path& relative, const std::vector<Rule>& rules) {
         L"windows", L"program files", L"program files (x86)", L"programdata",
         L"boot", L"recovery", L"system volume information", L"$recycle.bin",
         L"declutter", L"declutterdata", L"onedrive", L"dropbox", L"google drive",
-        L"icloud drive", L"chrome", L"firefox", L"edge", L"bravesoftware"
+        L"icloud drive", L"chrome", L"firefox", L"edge", L"bravesoftware", L"mozilla", L"opera software", L"vivaldi", L"chromium",
+        L"system32", L"windows.old", L"windowsapps", L"box", L"icloudphotos",
+        L"google drive file stream", L"google drive streaming", L"drivefs"
     };
     size_t start = 0;
     for (;;) {
