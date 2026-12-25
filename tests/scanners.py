@@ -50,12 +50,44 @@ def run(work, binary, pid, expected, label):
     return engine, stats
 
 
+def boundaries(directory, expected):
+    # These paths are created only inside the runner's fresh TemporaryDirectory.
+    root = directory / "fixture"
+    outside = directory / "outside"
+    outside.mkdir()
+    (outside / "outside.txt").touch()
+    junction = root / "junction"
+    subprocess.run(["cmd", "/d", "/c", "mklink", "/J", junction, outside],
+                   check=True, stdout=subprocess.DEVNULL)
+    engine, _ = run(directory, "native.exe", 0, expected, "Junction")
+    assert engine == "windows"
+    denied = root / "unreadable"
+    denied.mkdir()
+    (denied / "hidden.txt").touch()
+    account = subprocess.check_output(["whoami"], text=True).strip()
+
+    def acl(*args):
+        subprocess.run(["icacls", denied, *args], check=True, stdout=subprocess.DEVNULL)
+
+    # Deny only directory listing. Keep ownership and permission editing intact.
+    acl("/deny", account + ":(RD)")
+    try:
+        result = subprocess.run([BUILD / "native.exe", "--fixture"], cwd=directory,
+                                timeout=20, stdout=subprocess.PIPE)
+        header = result.stdout.splitlines()[0].split()
+        if result.returncode != 1 or header[3:5] != [b"1", b"5"] or int(header[1]) != len(expected):
+            raise RuntimeError("Missing partial coverage or unexpected access-denied result")
+    finally:
+        acl("/remove:d", account)
+    print("::notice::Native junction skipped and access denied reported as partial coverage")
+
+
 def compare(directory):
     root = directory / "fixture"
     expected = populate(root)
     before = manifest(root)
     reports = []
-    for binary, pid, label in [("native.exe", 0, "No SDK"), ("indexed.exe", 0, "No IPC")]:
+    for binary, pid, label in [("native.exe", 0, "No SDK"), ("indexed.exe", os.getpid(), "No IPC")]:
         engine, report = run(directory, binary, pid, expected, label)
         assert engine == "windows"
         reports.append(report)
@@ -86,6 +118,7 @@ def compare(directory):
         server.wait(timeout=10)
     if before != manifest(root):
         raise RuntimeError("Fixture changed")
+    boundaries(directory, expected)
     with open(os.environ["GITHUB_STEP_SUMMARY"], "a", encoding="utf-8") as summary:
         for line in reports:
             print("- " + line, file=summary)

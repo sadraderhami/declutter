@@ -33,3 +33,9 @@ For future entries, record version, date, changes, fixes, safety implications, t
 - Added a portable matcher, rejected offline and reparse roots and entries in the fixed fixture probe, and added six isolated CI cases. No user file scanning or cleanup added.
 - Mac checks passed for the C++ matcher, both Node suites, workflow YAML parsing and git diff --check. Exercised the Python harness with a temporary stand-in for all six cases and confirmed it rejects wrong exit codes and extra files.
 - Next run the revised workflow on Windows Server. Native compilation, real fixture results, RAM, desktop compatibility, Everything IPC and scanner fallback remain unverified.
+
+### 2026-12-25 • Read-only scanner feasibility
+
+- [Packaging rerun](https://github.com/sadraderhami/declutter/actions/runs/51820206799) passed including the six cases. [First scanner comparison](https://github.com/sadraderhami/declutter/actions/runs/51825344999) passed on Windows Server 2022. Both engines matched 1,004 expected records and excluded eight entries. Missing IPC and wrong-owner scenarios returned Windows results.
+- That single run measured native enumeration at 36.26 ms, peak working set 3,084,288 bytes, EXE 283,136 bytes. Everything IPC took 106.04 ms, peak scanner working set 6,500,352 bytes, EXE 286,720 bytes excluding dependencies. See TESTING.md for limits. Local C++ policy assertions and archive extraction checks passed.
+- Added separate junction and denied-listing regression cases. No public binary, desktop validation, product scanner or destructive backend. Next verify strict scope and index freshness before exposing user-selected paths.
