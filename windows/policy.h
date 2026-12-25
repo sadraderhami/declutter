@@ -1,0 +1,54 @@
+#pragma once
+#include <string>
+#include <vector>
+
+namespace scan {
+using Path = std::wstring;
+enum class Access { allow, locked, exclude };
+struct Rule {
+    Path value;
+    Access access;
+    bool extension = false;
+};
+
+inline Path fold(Path s) {
+    // ASCII fixture policy only. Production must resolve Windows identities.
+    for (auto& c : s) if (c >= L'A' && c <= L'Z') c = static_cast<wchar_t>(c + 32);
+    return s;
+}
+
+inline bool safeComponent(const Path& name) {
+    return !name.empty() && name.back() != L'.' && name.back() != L' ' &&
+        name.find_first_of(L"\\/:*?\"<>|~") == Path::npos &&
+        name.find_first_of(L"\r\n\t") == Path::npos;
+}
+
+inline Access policy(const Path& relative, const std::vector<Rule>& rules) {
+    const Path key = fold(relative);
+    static const std::vector<Path> blocked = {
+        L"windows", L"program files", L"program files (x86)", L"programdata",
+        L"boot", L"recovery", L"system volume information", L"$recycle.bin",
+        L"declutter", L"declutterdata", L"onedrive", L"dropbox", L"google drive",
+        L"icloud drive", L"chrome", L"firefox", L"edge", L"bravesoftware"
+    };
+    size_t start = 0;
+    for (;;) {
+        const auto end = key.find(L'\\', start);
+        const auto part = key.substr(start, end - start);
+        if (!safeComponent(part) || part.rfind(L"onedrive - ", 0) == 0) return Access::exclude;
+        for (const auto& name : blocked) if (name == part) return Access::exclude;
+        if (end == Path::npos) break;
+        start = end + 1;
+    }
+    Access result = Access::allow;
+    for (const auto& rule : rules) {
+        const auto value = fold(rule.value);
+        const bool match = rule.extension ?
+            (key.size() >= value.size() && key.compare(key.size()-value.size(), value.size(), value) == 0) :
+            (key == value || key.rfind(value + L"\\", 0) == 0);
+        if (match && rule.access == Access::exclude) return Access::exclude;
+        if (match && rule.access == Access::locked) result = Access::locked;
+    }
+    return result;
+}
+}
