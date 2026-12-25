@@ -28,6 +28,11 @@ int main() {
     auto earlier = threshold(date,3);
     CHECK(FileTimeToSystemTime(&earlier,&date) && date.wMonth==2 && date.wDay==29);
     Control control;
+    auto localRules=fixtureRules;
+    protectExecutable(root,root+L"a.bin",localRules);
+    const auto siblings=enumerate(root,localRules);
+    CHECK(!siblings.errors && siblings.rows.size()==4);
+    CHECK(!siblings.rows.count(L"a.bin") && siblings.rows.count(L"b.bin"));
     auto quick = analyze(root,fixtureRules,control,false,12,60000);
     std::cout << "::notice::Quick errors, bytes, rows, results: " << quick.errors << " " << quick.read << " " << quick.scanned << " " << quick.items.size() << std::endl;
     CHECK(control.processed>0 && control.stage==Control::Results && control.bytes==0);

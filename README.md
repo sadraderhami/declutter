@@ -33,4 +33,4 @@ Try **Browser cleanup** for separate Chrome, Edge, Firefox and Brave samples. In
 
 ## Native dashboard
 
-On Windows, open **Applications → List installed apps** for a read-only list of desktop registrations. Sizes are estimates. There is no uninstall action. Browser and temporary file categories are simulations kept separate from real folder scans. See [the walkthrough](PREVIEW.md).
+On Windows, choose **Drive or folder** to scan a fixed local NTFS drive or folder. Start with Quick. Known protected locations are skipped. Open **Applications → List installed apps** for a read-only list of desktop registrations. Sizes are estimates. There is no uninstall action. Browser and temporary file categories are simulations kept separate from real folder scans. See [the walkthrough](PREVIEW.md).

@@ -69,4 +69,4 @@ For future entries, record version, date, changes, fixes, safety implications, t
 ### 2026-12-26 • Drive selection and scan activity
 
 - Allow fixed local NTFS drives and folders. Protect the running executable and DeclutterData without excluding all siblings. Retain default protected directories, skip uncertain entries and never elevate.
-- Replaced the unlabeled capacity bar with available space while idle and stage, entry count, elapsed seconds and duplicate read volume while scanning. Reuse validation of pinned parents during enumeration. Windows CI and real desktop drive checks pending.
+- Replaced the unlabeled capacity bar with available space while idle and stage, entry count, elapsed seconds and duplicate read volume while scanning. Reuse validation of pinned parents during enumeration. [Windows CI](https://github.com/sadraderhami/declutter/actions/runs/51847975024) passed root acceptance, exclusion, scan activity, scanner comparison and UI checks. Local C++ policy and category tests and all three Node suites passed. Added a follow-up fixture for executable siblings. Whole-drive desktop performance and coverage remain unverified.

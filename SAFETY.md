@@ -6,7 +6,7 @@ Do not include any backend capable of moving, deleting, restoring, purging or re
 
 ## Protection rules
 
-- Exclude sensitive system and program directories, boot and recovery data, browser profiles, cloud sync roots, online-only placeholders, Recycle Bin, the app and its data by default. Include Windows, both Program Files directories and ProgramData. Avoid opening cloud files that could trigger downloads. Do not treat all of AppData as junk.
+- Exclude sensitive system and program directories, boot and recovery data, browser profiles, cloud sync roots, online-only placeholders, Recycle Bin, the running executable and DeclutterData by default. A drive containing the app may still be scanned. Include Windows, both Program Files directories and ProgramData. Avoid opening cloud files that could trigger downloads. Do not treat all of AppData as junk.
 - Normalize paths using Windows semantics and directory boundaries. Protect identities across aliases, short names, case variants and hard links. Never follow junctions or reparse points blindly. Incomplete access never proves a folder empty. Unknown safety state means skip.
 - Full protection means prune traversal, no content reads, no retained results. Delete protection allows analysis and locks the row. Apply to scope, index, results, simulation and every future action. Recompute affected groups after a rule edit. Restrict permanent system safeguards separately from editable rules.
 - Count unique physical files for duplicate savings. Hard links share content and may free no blocks. Preserve an independent verified copy. Overlapping categories and selected ancestors must not duplicate totals.
