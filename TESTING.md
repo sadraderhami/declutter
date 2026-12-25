@@ -1,0 +1,42 @@
+# Verification and distribution
+
+## Three environments
+
+1. On the developer's Mac, review the interactive mock and run portable unit tests. A browser mock cannot establish Windows integration.
+2. Use a standard public GitHub Actions Windows x64 runner for deterministic builds, tests and temporary downloads. The runner is Windows Server. It cannot establish ordinary-user desktop behavior on Windows 10 and 11.
+3. Test the exact candidate binary on Windows 10 and 11 x64 in disposable desktop VMs or on willing testers' PCs. The developer need not own a Windows laptop. Use read-only builds for ordinary user feedback. Record OS version, engine, permissions and failures. Never send diagnostics without the tester's agreement.
+
+## Minimum acceptance tests
+
+| Scenario | Expected evidence |
+|---|---|
+| Clean offline launch | One EXE starts without user installation. English, skippable tour, system theme, no unexpected network access or permanent service. Record actual bytes. |
+| Localization and modes | Persian RTL, English LTR, long paths, keyboard, scaling, light/dark and retained selections all work. |
+| Scope and engine | Test Everything running, absent, outdated, denied elevation, missing drive, non-NTFS and fallback. Confirm identical eligible sets on a controlled fixture. Never close the user's own Everything. |
+| Edge paths | Unicode, long paths, nested roots, inaccessible directories, symlink cycles, junctions, hidden files, cloud placeholders, hard links and alternate data streams. No scope escape or unwanted hydration. |
+| Age and emptiness | Check exact date boundaries, 0-byte files and inaccessible children. Never mark an unreadable directory empty. |
+| Duplicates | Different names with identical bytes, equal sizes with different middles, same partial hashes, protected copies, file changes during hashing and simulated hash collisions. Verify bytes. No preselection or loss of last independent copy. |
+| Dry run | Verify before/after fixture manifests and monitor attempted writes. Confirm no destructive code path. Check skipped reasons, partial failures, locked items and no double counting. |
+| Resources | Pause, cancel and resume scans. Record first result and total time, peak RAM, CPU, bytes read, file count and throughput for cold and repeated runs. Compare actual engines on the same dataset. |
+| Storage | Clear cache without losing preferences or history. Replace executable offline, test migration and read-only directory handling. |
+| Privacy | Seed fake names and secrets in error messages. Inspect every file in the default ZIP, CSV and HTML. Confirm detailed export needs consent. Test rotation and crash recovery. |
+| Future writes only | Disposable test volumes, unsupported recycling, interruption, replaced files, last-copy races, Undo conflicts and selective purge with unrelated bin entries. No live personal files. |
+
+## GitHub Actions plan
+
+Use standard windows-2022 or windows-2025 x64. Start with one small build matrix, a timeout well under six hours and read-only repository permissions for tests. Pin dependencies and third-party actions, verify Everything binaries and review licenses. Never expose credentials to untrusted pull requests. Use only synthetic fixtures in public CI. No paid larger runners or paid storage features required for this design.
+
+Keep CI downloads short-lived, for example seven days. Use tagged GitHub Releases for public beta downloads so the recipient can get the EXE without navigating workflow logs. Limit write permissions to the release job. Attach Declutter.exe, SHA256SUMS.txt, third-party notices and release notes. Verify a clean download. Retain source and version-specific license notices. Check current GitHub terms before changing repository visibility.
+
+- [Runner specifications and public pricing](https://docs.github.com/en/actions/reference/runners/github-hosted-runners)
+- [Actions limits](https://docs.github.com/en/actions/reference/limits)
+- [Workflow downloads](https://docs.github.com/en/actions/how-tos/manage-workflow-runs/download-workflow-artifacts)
+- [Release limits](https://docs.github.com/en/repositories/releasing-projects-on-github/about-releases)
+
+## Prototype checks
+
+From the project root run `node tests/model.cjs` and `node tests/flow.cjs` with Node 26. The second uses a stub document and checks generated markup and events, without rendering CSS.
+
+Manual check at 390 × 844 and 1440 × 900 in a current browser. Follow README using Tab, Space and Return. Confirm visible focus, readable paths, no horizontal clipping, Persian mirroring and both themes. In Downloads Smart select one duplicate and verify the second locks. Protect the selection and expect 0 MB. Check cancellation, partial C: coverage and the counts-only CSV.
+
+After editing prototype JS or CSS, run `node prototype/build.cjs` before testing. The flow test checks the embedded script hash, source freshness and startup markup.
