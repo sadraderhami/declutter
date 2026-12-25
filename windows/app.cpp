@@ -77,6 +77,7 @@ void refresh(){
     EnableWindow(widgets[Start],!busy && !root.empty());
     EnableWindow(widgets[Pause],busy); EnableWindow(widgets[Cancel],busy);
     if (!busy) label(Status,history.empty() || root.empty() ? t(L"Windows scanner · Local session only",L"اسکن ویندوز · فقط نشست فعلی") : counts(review));
+    if (busy) label(Status,t(L"Scanning…",L"در حال بررسی…"));
     HWND list=widgets[List];
     SendMessageW(list,WM_SETREDRAW,FALSE,0);
     SendMessageW(list,LB_RESETCONTENT,0,0);
@@ -284,6 +285,17 @@ int WINAPI wWinMain(HINSTANCE instance,HINSTANCE,PWSTR args,int show){
         CW_USEDEFAULT,CW_USEDEFAULT,1000,650,nullptr,nullptr,instance,nullptr);
     if(!mainWindow) return 3;
     if(Path(args)==L"--ui-test"){
+        wchar_t dir[1024]{};
+        DWORD length=GetFullPathNameW(L"fixture",1024,dir,nullptr);
+        if(!length || length>=1024) return 5;
+        root=Path(dir)+L"\\";
+        command(Start);
+        MSG testMessage{};
+        while(busy && GetMessageW(&testMessage,nullptr,0,0)>0)
+            DispatchMessageW(&testMessage);
+        if(history.size()!=1 || review.errors || review.scanned!=2 ||
+           SendMessageW(widgets[List],LB_GETCOUNT,0,0)!=2) return 6;
+        review={};
         review.items.push_back({L"Sample",10});
         refresh();
         SendMessageW(widgets[List],LB_SETCURSEL,0,0);

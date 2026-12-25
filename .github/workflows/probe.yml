@@ -70,6 +70,26 @@ jobs:
       - name: Check Win32 controls and session state
         shell: pwsh
         run: |
-          $p = Start-Process .\Preview.exe -ArgumentList '--ui-test' -PassThru
+          $work = New-Item -ItemType Directory -Path (Join-Path $env:RUNNER_TEMP ([guid]::NewGuid().ToString()))
+          New-Item -ItemType Directory "$work/fixture/empty" -Force
+          New-Item -ItemType File "$work/fixture/zero.txt"
+          Set-Content "$work/fixture/current.txt" "sample"
+          $p = Start-Process .\Preview.exe -WorkingDirectory $work.FullName -ArgumentList '--ui-test' -PassThru
           if (!$p.WaitForExit(30000) -or $p.ExitCode -ne 0) { throw "UI test failed $($p.ExitCode)" }
           Write-Host "::notice::Read-only Preview.exe size $((Get-Item Preview.exe).Length) bytes"
+      - name: Prepare isolated preview download
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory review
+          Copy-Item Preview.exe review/Declutter.exe
+          Copy-Item PREVIEW.md review/
+          $digest = (Get-FileHash review/Declutter.exe -Algorithm SHA256).Hash
+          "$digest  Declutter.exe" | Set-Content -Encoding ascii review/SHA256SUMS.txt
+          Write-Host "::notice::Unsigned Declutter.exe SHA-256 $digest"
+      - name: Retain tested preview for seven days
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: Declutter-Windows-x64-preview
+          path: review/
+          if-no-files-found: error
+          retention-days: 7

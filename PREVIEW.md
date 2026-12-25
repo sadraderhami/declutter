@@ -1,0 +1,11 @@
+# Declutter • Windows x64 engineering preview
+
+This unsigned experimental build is for local test folders. Windows 10 and 11 desktop verification is pending. The checksum checks downloaded bytes and does not authenticate the publisher. No installation, service, administrator privileges or network connection needed.
+
+1. Extract the archive into its own folder. Use a separate disposable NTFS test folder outside the app directory. Avoid cloud sync, private data, other users’ folders and actively changing trees.
+2. Put two identical nonempty files, a zero-byte file and an empty folder in the test folder. Open Declutter.exe. Choose the folder and start a Quick scan. Quick uses metadata. Large means at least 100 MiB. Age uses last modification relative to the UTC scan start. The months button changes the next scan's cutoff. Older files may still be useful.
+3. Click Quick to switch to Smart and scan again. Confirm local content reading. Look for a shared duplicate number. Double-click a result or use Space to toggle selection. At least one verified copy must remain. Locking clears a selection. Locks only apply to the current result set. Rescanning clears them.
+4. Switch to Persian or Advanced and check that your picks remain. Preview shows a simulation, with at most 12 names. No files are moved or deleted. Logical size does not predict free space.
+5. Advanced offers a numeric CSV on the clipboard with no names or paths. Copying replaces clipboard contents. Diagnostics shows the last ten scans in memory. Closing the window clears this session.
+
+The app uses Windows enumeration. Everything is tested separately in CI. No whole drives, network shares, reparse points or long paths. Known protected folders and multiple hard links are skipped. Automatic detection of arbitrary sync locations and aliases is incomplete. Duplicate verification compares the main data stream only. Scan results are a snapshot. No cleanup or recovery operations are included.

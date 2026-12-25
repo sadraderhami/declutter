@@ -2,7 +2,7 @@
 
 A planned portable Windows utility for finding large, old, duplicate and empty files. Start with a drive or folder you choose, review one suggestion at a time and see what a cleanup would change.
 
-**Status — interactive prototype.** No executable is included. The first planned beta is read-only. The project targets Windows 10 and 11 x64 with English and Persian interfaces.
+**Status — read-only engineering preview.** See [Windows preview](PREVIEW.md) for the seven-day Actions artifact and its limits. No executable is committed. The first planned beta is read-only. The project targets Windows 10 and 11 x64 with English and Persian interfaces.
 
 ## Working on the project
 

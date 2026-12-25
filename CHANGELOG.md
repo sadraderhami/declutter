@@ -39,3 +39,9 @@ For future entries, record version, date, changes, fixes, safety implications, t
 - [Packaging rerun](https://github.com/sadraderhami/declutter/actions/runs/51820206799) passed including the six cases. [First scanner comparison](https://github.com/sadraderhami/declutter/actions/runs/51825344999) passed on Windows Server 2022. Both engines matched 1,004 expected records and excluded eight entries. Missing IPC and wrong-owner scenarios returned Windows results.
 - That single run measured native enumeration at 36.26 ms, peak working set 3,084,288 bytes, EXE 283,136 bytes. Everything IPC took 106.04 ms, peak scanner working set 6,500,352 bytes, EXE 286,720 bytes excluding dependencies. See TESTING.md for limits. Local C++ policy assertions and archive extraction checks passed.
 - Added separate junction and denied-listing regression cases. No public binary, desktop validation, product scanner or destructive backend. Next verify strict scope and index freshness before exposing user-selected paths.
+
+### 2026-12-25 • Integrated engineering preview
+
+- Shared the read-only index across the Windows probe and native folder scanner. Added metadata and exact duplicate analysis, manual preview with last-copy guard, English/Persian controls, session diagnostics and masked CSV copy.
+- Initial CI failed the combined Quick assertion. Moving fixtures to the runner temp directory passed without relaxing scope checks. [Windows Server run](https://github.com/sadraderhami/declutter/actions/runs/51827639884) verified analysis, controls and both scanner probes. Extended CI to exercise a hidden-window folder scan and package a seven-day review artifact. See PREVIEW.md for limits.
+- No Windows desktop visual verification or product Everything integration. Remaining work includes stronger scope protections, persistent settings and cache, diagnostic exports, resource presets and release validation.
