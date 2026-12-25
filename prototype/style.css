@@ -148,4 +148,4 @@ main:has(.explorer) header{margin-bottom:18px}
 .mosaic bdi{max-width:94%;flex:none}
 .mosaic button:hover,.mosaic button.outlined{box-shadow:inset 0 0 0 3px #ffdc79;filter:brightness(1.12);z-index:1}
 .explorer>.split{margin-top:8px}
-@media(max-width:1160px){.storageGrid{grid-template-columns:100%}.types{display:flex;align-items:center;gap:18px;white-space:nowrap}.typeLine{display:flex;border:0;padding:0}.typeLine:first-of-type{margin:0}.typeLine span{display:none}.typeLine bdi{max-width:88px}.typeLine{flex:none}}
+@media(max-width:1160px){.storageGrid{grid-template-columns:100%}.types{display:flex;align-items:center;gap:18px;white-space:nowrap}.types>b{flex:none}.typeLine{display:flex;border:0;padding:0}.typeLine:first-of-type{margin:0}.typeLine span{display:none}.typeLine bdi{max-width:88px}.typeLine{flex:none}}

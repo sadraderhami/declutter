@@ -1,7 +1,7 @@
 <!doctype html>
 <!-- Generated with node prototype/build.cjs -->
 <html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-mVYtXAfh1NMjSB6BLYGzP97q8xYXONjClQE3mPu5KT0='; style-src 'unsafe-inline'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-lTemdRJtVv41NjV91r/lmfeImc3PYKvaWggvC3qYjoY='; style-src 'unsafe-inline'">
 <title>Declutter · Prototype</title>
 <style>:root{color-scheme:light;--bg:#f4f6f9;--panel:#fff;--line:#e1e6ea;--ink:#162a35;--muted:#566a75;--accent:#006d60;--soft:#e0f5ee;--input:#f8fafb;--warn:#995209;--rail:#102830;--shadow:0 3px 5px #192c3f04,0 1px 2px #192c3f05}
 :root.dark{color-scheme:dark;--bg:#0c181e;--panel:#15272f;--line:#2a4049;--ink:#eff6f8;--muted:#a6bdc7;--accent:#69dfc7;--soft:#153d38;--input:#112128;--warn:#ffcb85;--rail:#071318}
@@ -153,7 +153,7 @@ main:has(.explorer) header{margin-bottom:18px}
 .mosaic bdi{max-width:94%;flex:none}
 .mosaic button:hover,.mosaic button.outlined{box-shadow:inset 0 0 0 3px #ffdc79;filter:brightness(1.12);z-index:1}
 .explorer>.split{margin-top:8px}
-@media(max-width:1160px){.storageGrid{grid-template-columns:100%}.types{display:flex;align-items:center;gap:18px;white-space:nowrap}.typeLine{display:flex;border:0;padding:0}.typeLine:first-of-type{margin:0}.typeLine span{display:none}.typeLine bdi{max-width:88px}.typeLine{flex:none}}
+@media(max-width:1160px){.storageGrid{grid-template-columns:100%}.types{display:flex;align-items:center;gap:18px;white-space:nowrap}.types>b{flex:none}.typeLine{display:flex;border:0;padding:0}.typeLine:first-of-type{margin:0}.typeLine span{display:none}.typeLine bdi{max-width:88px}.typeLine{flex:none}}
 </style>
 <body><div id="app"><main><h1>Declutter</h1>
 <p>The interactive prototype needs JavaScript. Open this file directly in Safari or Chrome instead of a file preview.</p>
@@ -404,7 +404,9 @@ function storageView(){
  const color=n=>n.children?'#08796e':stats.types.get(n.ext)?.color
  const dot=c=>'<i class="spot" style="background:'+c+'"></i>'
  function rows(folder,depth){
-   const list=ordered(e,folder),limit=e.limits.get(folder.id)||60
+   const order=e.key+e.direction
+   if(folder.order!==order){folder.sorted=ordered(e,folder);folder.order=order}
+   const list=folder.sorted,limit=e.limits.get(folder.id)||60
    return list.slice(0,limit).map(n=>{
      const pct=folder.size?100*n.size/folder.size:0
      const twist=n.children?.length?button('st-fold-'+n.id,e.open.has(n.id)?'▾':'▸','twist'):''
@@ -418,13 +420,13 @@ function storageView(){
        (e.open.has(n.id)?rows(n,depth+1):'')
    }).join('')+(list.length>limit?'<tr><td colspan="5">'+button('st-more-'+folder.id,t('Show more','بیشتر')+' · '+(list.length-limit),'link')+'</td></tr>':'')
  }
- const types=stats.list.map(a=>'<div class="typeLine">'+dot(a.color)+path(a.ext?'.'+escapeLabel(a.ext):t('No extension','بدون پسوند'))+'<span>'+a.count.toLocaleString()+'</span><b>'+storageSize(a.size)+'</b></div>').join('')
+ const types=stats.list.slice(0,e.typeLimit||100).map(a=>'<div class="typeLine">'+dot(a.color)+path(a.ext?'.'+escapeLabel(a.ext):t('No extension','بدون پسوند'))+'<span>'+a.count.toLocaleString()+'</span><b>'+storageSize(a.size)+'</b></div>').join('')
  const selected=e.active
  const detail=selected===focus?'':split(path(escapeLabel(selected.name))+' · '+storageSize(selected.size)+(selected.children?button('st-go-'+selected.id,t('Open folder','باز کردن پوشه'),'link'):''))
  return '<section class="explorer"><div class="crumbs">'+trail.join(' / ')+'</div>'+
  split(title(storageSize(focus.size)+' · '+focus.count.toLocaleString()+t(' files',' فایل'))+note(t('Flagged for review','برای بررسی')+' · '+storageSize(focus.review)))+
  '<div class="storageGrid"><div class="branches"><table><thead><tr>'+head+'</tr></thead><tbody>'+rows(focus,0)+'</tbody></table></div>'+
- '<div class="types"><b>'+t('File types','نوع فایل')+'</b>'+types+'</div></div>'+
+ '<div class="types"><b>'+t('File types','نوع فایل')+'</b>'+types+(stats.list.length>(e.typeLimit||100)?button('st-types-0',t('More','بیشتر'),'link'):'')+'</div></div>'+
  '<div class="mapTitle">'+title(t('Storage map','نقشه حافظه'))+note(t('Double-click a folder to explore it. Size bars show share of parent.','برای ورود به پوشه دوبار کلیک کنید. نوارها سهم از پوشه بالاتر را نشان می‌دهند.'))+'</div>'+
  storageMapTiles(e,stats)+detail+
  '<div class="hint">'+t('Scanned files only · Modified shows the latest file date · Flagged bytes are not guaranteed savings.','فقط فایل‌های اسکن‌شده · تاریخ آخرین تغییر فایل · فضای بازیابی قطعی نیست.')+'</div></section>'
@@ -432,9 +434,14 @@ function storageView(){
 function storageMapTiles(e,stats){
  const tiles=[]
  function group(folder,rect,budget){
-   const list=folder.children.filter(n=>n.size).sort((a,b)=>b.size-a.size)
+   const list=folder.bySize??=folder.children.filter(n=>n.size).sort((a,b)=>b.size-a.size)
    const items=list.slice(0,budget)
-   if(list.length>budget)items.push({name:t('Other','سایر'),size:list.slice(budget).reduce((v,n)=>v+n.size,0),other:true})
+   if(list.length>budget){
+     let chosen=e.active
+     while(chosen && chosen.parent!==folder)chosen=chosen.parent
+     if(chosen?.size && !items.includes(chosen))items[budget-1]=chosen
+     items.push({name:t('Other','سایر'),size:folder.size-items.reduce((v,n)=>v+n.size,0),other:true})
+   }
    for(const r of rectangles(items,rect.w,rect.h,rect.x,rect.y)){
      const {item:n,w,h,x,y}=r
      if(n.children && w*h>170 && w>6 && h>10){
@@ -455,7 +462,8 @@ function storageMapTiles(e,stats){
 function storageClick(id){
  const e=explorer,[,action,key]=id.split('-')
  const n=e.nodes[Number(key)]
- if(action==='sort'){
+ if(action==='types')e.typeLimit=(e.typeLimit||100)+100
+ else if(action==='sort'){
    e.direction=e.key===key?-e.direction:key==='name'?1:-1;e.key=key
  }else if(action==='more')e.limits.set(n.id,(e.limits.get(n.id)||60)+60)
  else if(action==='fold'){

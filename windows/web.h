@@ -135,6 +135,9 @@ void handleWeb(const Path& action){
         smart=action[3]==L'1';automatic=action[4]==L'0';age=action[5]-L'0';
         offset=0;selectedOnly=false;
         if(!root.empty()) start();
+    } else if(hasScan && action.rfind(L"tree",0)==0){
+        postStorage(wcstoul(action.c_str()+4,nullptr,10));
+        return;
     } else if(action==L"resetScan"){review={};hasScan=false;offset=0;}
     else if(action==L"exportNative") copyCsv();
     else if(action==L"inventory"){apps.load();apps.sort(bySize);}

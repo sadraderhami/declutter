@@ -109,7 +109,9 @@ function storageView(){
  const color=n=>n.children?'#08796e':stats.types.get(n.ext)?.color
  const dot=c=>'<i class="spot" style="background:'+c+'"></i>'
  function rows(folder,depth){
-   const list=ordered(e,folder),limit=e.limits.get(folder.id)||60
+   const order=e.key+e.direction
+   if(folder.order!==order){folder.sorted=ordered(e,folder);folder.order=order}
+   const list=folder.sorted,limit=e.limits.get(folder.id)||60
    return list.slice(0,limit).map(n=>{
      const pct=folder.size?100*n.size/folder.size:0
      const twist=n.children?.length?button('st-fold-'+n.id,e.open.has(n.id)?'▾':'▸','twist'):''
@@ -123,13 +125,13 @@ function storageView(){
        (e.open.has(n.id)?rows(n,depth+1):'')
    }).join('')+(list.length>limit?'<tr><td colspan="5">'+button('st-more-'+folder.id,t('Show more','بیشتر')+' · '+(list.length-limit),'link')+'</td></tr>':'')
  }
- const types=stats.list.map(a=>'<div class="typeLine">'+dot(a.color)+path(a.ext?'.'+escapeLabel(a.ext):t('No extension','بدون پسوند'))+'<span>'+a.count.toLocaleString()+'</span><b>'+storageSize(a.size)+'</b></div>').join('')
+ const types=stats.list.slice(0,e.typeLimit||100).map(a=>'<div class="typeLine">'+dot(a.color)+path(a.ext?'.'+escapeLabel(a.ext):t('No extension','بدون پسوند'))+'<span>'+a.count.toLocaleString()+'</span><b>'+storageSize(a.size)+'</b></div>').join('')
  const selected=e.active
  const detail=selected===focus?'':split(path(escapeLabel(selected.name))+' · '+storageSize(selected.size)+(selected.children?button('st-go-'+selected.id,t('Open folder','باز کردن پوشه'),'link'):''))
  return '<section class="explorer"><div class="crumbs">'+trail.join(' / ')+'</div>'+
  split(title(storageSize(focus.size)+' · '+focus.count.toLocaleString()+t(' files',' فایل'))+note(t('Flagged for review','برای بررسی')+' · '+storageSize(focus.review)))+
  '<div class="storageGrid"><div class="branches"><table><thead><tr>'+head+'</tr></thead><tbody>'+rows(focus,0)+'</tbody></table></div>'+
- '<div class="types"><b>'+t('File types','نوع فایل')+'</b>'+types+'</div></div>'+
+ '<div class="types"><b>'+t('File types','نوع فایل')+'</b>'+types+(stats.list.length>(e.typeLimit||100)?button('st-types-0',t('More','بیشتر'),'link'):'')+'</div></div>'+
  '<div class="mapTitle">'+title(t('Storage map','نقشه حافظه'))+note(t('Double-click a folder to explore it. Size bars show share of parent.','برای ورود به پوشه دوبار کلیک کنید. نوارها سهم از پوشه بالاتر را نشان می‌دهند.'))+'</div>'+
  storageMapTiles(e,stats)+detail+
  '<div class="hint">'+t('Scanned files only · Modified shows the latest file date · Flagged bytes are not guaranteed savings.','فقط فایل‌های اسکن‌شده · تاریخ آخرین تغییر فایل · فضای بازیابی قطعی نیست.')+'</div></section>'
@@ -137,9 +139,14 @@ function storageView(){
 function storageMapTiles(e,stats){
  const tiles=[]
  function group(folder,rect,budget){
-   const list=folder.children.filter(n=>n.size).sort((a,b)=>b.size-a.size)
+   const list=folder.bySize??=folder.children.filter(n=>n.size).sort((a,b)=>b.size-a.size)
    const items=list.slice(0,budget)
-   if(list.length>budget)items.push({name:t('Other','سایر'),size:list.slice(budget).reduce((v,n)=>v+n.size,0),other:true})
+   if(list.length>budget){
+     let chosen=e.active
+     while(chosen && chosen.parent!==folder)chosen=chosen.parent
+     if(chosen?.size && !items.includes(chosen))items[budget-1]=chosen
+     items.push({name:t('Other','سایر'),size:folder.size-items.reduce((v,n)=>v+n.size,0),other:true})
+   }
    for(const r of rectangles(items,rect.w,rect.h,rect.x,rect.y)){
      const {item:n,w,h,x,y}=r
      if(n.children && w*h>170 && w>6 && h>10){
@@ -160,7 +167,8 @@ function storageMapTiles(e,stats){
 function storageClick(id){
  const e=explorer,[,action,key]=id.split('-')
  const n=e.nodes[Number(key)]
- if(action==='sort'){
+ if(action==='types')e.typeLimit=(e.typeLimit||100)+100
+ else if(action==='sort'){
    e.direction=e.key===key?-e.direction:key==='name'?1:-1;e.key=key
  }else if(action==='more')e.limits.set(n.id,(e.limits.get(n.id)||60)+60)
  else if(action==='fold'){
