@@ -60,3 +60,8 @@ For future entries, record version, date, changes, fixes, safety implications, t
 
 - Added English and Persian browser cleanup, temporary files and Advanced developer caches with synthetic sizes and one simulation. Protection rules now distinguish permanent safeguards, custom rules, unavailable paths and adjustable categories. Renamed the installation protection label.
 - Passed node tests/model.cjs, node tests/cleanup.cjs, node tests/flow.cjs and git diff --check. In-browser checks confirmed initially clear selections, disabled sensitive categories, retained totals across screens and Advanced developer locks. No Windows or profile access changes. Native integration is pending.
+
+### 2026-12-26 • Native dashboard
+
+- Added sidebar navigation, on-demand desktop application listings, session history and category simulations. No uninstaller or cleanup backend. Category rules only affect samples.
+- Local Clang category tests, Node model, cleanup and flow tests and git diff --check passed. Windows CI and desktop review pending.

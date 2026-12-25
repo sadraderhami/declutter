@@ -2,6 +2,8 @@
 #include "scope.h"
 #include <shobjidl.h>
 #include <thread>
+#include "categories.h"
+#include "inventory.h"
 #pragma comment(lib,"ole32.lib")
 #pragma comment(lib,"user32.lib")
 #pragma comment(lib,"gdi32.lib")
@@ -10,7 +12,7 @@ namespace {
 using namespace scan;
 using std::to_wstring;
 enum Id { Header=1, Mode, Language, Theme, Folder, Start, Depth, Age, Pause, Cancel,
-          Location, Status, List, Pick, Lock, Preview, Export, History, Total, End };
+          Location, Status, List, Pick, Lock, Preview, Export, History, Total, Brand, Overview, Browser, Temporary, Apps, Rules, Past, End };
 HWND window, widgets[End]{};
 HFONT font;
 HBRUSH paper;
@@ -28,25 +30,7 @@ void label(int id,const Path& text){ SetWindowTextW(widgets[id],text.c_str()); }
 void info(const Path& text){ MessageBoxW(window,text.c_str(),L"Declutter",MB_OK|(fa?MB_RTLREADING:0)); }
 int cursor(){ return static_cast<int>(SendMessageW(widgets[List],LB_GETCURSEL,0,0)); }
 
-void layout(){
-    RECT rect{};
-    GetClientRect(window,&rect);
-    int width=rect.right-32, height=rect.bottom;
-    auto place=[&](int id,int x,int y,int w,int h=34){
-        MoveWindow(widgets[id],16+(fa?width-x-w:x),y,w,h,TRUE);
-    };
-    place(Header,0,14,width-378);
-    place(Mode,width-370,12,128); place(Language,width-236,12,112); place(Theme,width-118,12,118);
-    int column=width/6;
-    for(int i=0;i<6;++i) place(Folder+i,column*i,61,column-5);
-    place(Location,0,107,width,26); place(Status,0,138,width,28);
-    place(List,0,170,width,height-278);
-    place(Total,0,height-97,width,30);
-    column=width/(advanced?5:3);
-    for(int i=0;i<5;++i) place(Pick+i,column*i,height-56,column-6,38);
-    ShowWindow(widgets[History],advanced?SW_SHOW:SW_HIDE);
-    ShowWindow(widgets[Export],advanced?SW_SHOW:SW_HIDE);
-}
+#include "dashboard.h"
 
 Path counts(const Review& r){
     return L"Windows  ·  "+to_wstring(r.scanned)+t(L" files",L" فایل")+
@@ -56,7 +40,12 @@ Path counts(const Review& r){
 }
 void refresh(){
     const auto current=cursor();
-    label(Header,t(L"Declutter    /    Read-only preview",L"Declutter    /    فقط خواندنی"));
+    label(Header,heading(page));
+    label(Brand,L"Declutter");
+    for(int id=Overview;id<End;++id){
+        label(id,heading(id)); EnableWindow(widgets[id],!busy);
+        InvalidateRect(widgets[id],nullptr,TRUE);
+    }
     label(Mode,advanced?t(L"Simple mode",L"حالت ساده"):t(L"Advanced",L"پیشرفته"));
     label(Language,fa?L"English":L"فارسی");
     label(Theme,dark?t(L"Light",L"روشن"):t(L"Dark",L"تیره"));
@@ -76,27 +65,30 @@ void refresh(){
     for(int id : {Folder,Depth,Age,Pick,Lock,Preview,Export}) EnableWindow(widgets[id],!busy);
     EnableWindow(widgets[Start],!busy && !root.empty());
     EnableWindow(widgets[Pause],busy); EnableWindow(widgets[Cancel],busy);
-    if (!busy) label(Status,history.empty() || root.empty() ? t(L"Windows scanner · Local session only",L"اسکن ویندوز · فقط نشست فعلی") : counts(review));
+    if (!busy) label(Status,!hasScan || root.empty() ? t(L"Windows scanner · Local session only",L"اسکن ویندوز · فقط نشست فعلی") : counts(review));
     if (busy) label(Status,t(L"Scanning…",L"در حال بررسی…"));
     HWND list=widgets[List];
     SendMessageW(list,WM_SETREDRAW,FALSE,0);
     SendMessageW(list,LB_RESETCONTENT,0,0);
-    unsigned selected=0;
-    for(const auto& i:review.items){
-        Path text=i.locked?t(L"[Locked] ",L"[قفل] "):i.picked?L"[x] ":L"[  ] ";
-        if(i.picked) ++selected;
-        if(i.group) text+=t(L"Duplicate #",L"تکراری ")+to_wstring(i.group)+L"   ";
-        if(i.large) text+=t(L"Large   ",L"حجیم   ");
-        if(i.old) text+=t(L"Old   ",L"قدیمی   ");
-        if(!i.size) text+=i.folder?t(L"Empty folder   ",L"پوشه خالی   "):t(L"Empty file   ",L"فایل خالی   ");
-        text+=to_wstring(i.size)+L" B    "+i.name;
-        SendMessageW(list,LB_ADDSTRING,0,reinterpret_cast<LPARAM>(text.c_str()));
+    if(page!=Overview) otherPages();
+    else {
+        unsigned selected=0;
+        for(const auto& i:review.items){
+            Path text=i.locked?t(L"[Locked] ",L"[قفل] "):i.picked?L"[x] ":L"[  ] ";
+            if(i.picked) ++selected;
+            if(i.group) text+=t(L"Duplicate #",L"تکراری ")+to_wstring(i.group)+L"   ";
+            if(i.large) text+=t(L"Large   ",L"حجیم   ");
+            if(i.old) text+=t(L"Old   ",L"قدیمی   ");
+            if(!i.size) text+=i.folder?t(L"Empty folder   ",L"پوشه خالی   "):t(L"Empty file   ",L"فایل خالی   ");
+            text+=to_wstring(i.size)+L" B    "+i.name;
+            SendMessageW(list,LB_ADDSTRING,0,reinterpret_cast<LPARAM>(text.c_str()));
+        }
+        label(Total,to_wstring(selected)+t(L" selected  ·  ",L" انتخاب شده  ·  ")+to_wstring(review.selected())+
+            t(L" logical bytes  ·  Actual change 0 B",L" بایت منطقی  ·  تغییر واقعی صفر"));
     }
     if(current>=0) SendMessageW(list,LB_SETCURSEL,current,0);
     SendMessageW(list,WM_SETREDRAW,TRUE,0);
     InvalidateRect(list,nullptr,TRUE);
-    label(Total,to_wstring(selected)+t(L" selected  ·  ",L" انتخاب شده  ·  ")+to_wstring(review.selected())+
-        t(L" logical bytes  ·  Actual change 0 B",L" بایت منطقی  ·  تغییر واقعی صفر"));
     layout();
 }
 
@@ -112,7 +104,7 @@ void choose(){
             CoTaskMemFree(name);
             if(candidate.back()!=L'\\') candidate+=L'\\';
             std::vector<Rule> rules;
-            if(scopeRules(candidate,rules)){root=candidate;review={};}
+            if(scopeRules(candidate,rules)){root=candidate;review={};hasScan=false;}
             else info(t(L"Choose a fixed NTFS subfolder outside protected locations and the application folder.",
                         L"یک زیرپوشه محلی NTFS خارج از مسیرهای محافظت‌شده و پوشه برنامه انتخاب کنید."));
         }
@@ -127,7 +119,7 @@ void start(){
     if(smart && MessageBoxW(window,t(L"Read file contents locally for exact duplicate checks? Use only a trusted offline test folder.",
         L"برای تشخیص فایل‌های یکسان، محتوای فایل‌ها خوانده شود؟ فقط از پوشه آزمایشی محلی استفاده کنید.").c_str(),
         L"Declutter",MB_OKCANCEL|MB_DEFBUTTON2)!=IDOK) return;
-    review={}; busy=true; control.cancel=false; control.paused=false; control.processed=0;
+    review={}; hasScan=false; busy=true; control.cancel=false; control.paused=false; control.processed=0;
     SetTimer(window,1,200,nullptr);
     worker=std::thread([rules]{
         auto result=std::make_unique<Review>();
@@ -158,6 +150,10 @@ void copyCsv(){
 void command(int id){
     if(busy && id!=Pause && id!=Cancel && id!=Language && id!=Theme && id!=Mode && id!=History) return;
     const auto index=static_cast<size_t>(cursor());
+    if(id>=Overview && id<End){navigate(id);refresh();return;}
+    if(page!=Overview && id!=Mode && id!=Theme && id!=Language && id!=History){
+        otherCommand(id,index); refresh();return;
+    }
     switch(id){
     case Mode: advanced=!advanced; break;
     case Language:
@@ -169,8 +165,9 @@ void command(int id){
         break;
     case Theme:
         dark=!dark;
+        DeleteObject(panel);panel=CreateSolidBrush(card());
         DeleteObject(paper);
-        paper=CreateSolidBrush(dark?RGB(24,32,48):RGB(244,247,252));
+        paper=CreateSolidBrush(base());
         InvalidateRect(window,nullptr,TRUE);
         break;
     case Folder: choose(); break;
@@ -214,36 +211,46 @@ void command(int id){
 
 LRESULT CALLBACK procedure(HWND hwnd,UINT message,WPARAM wp,LPARAM lp){
     switch(message){
-    case WM_GETMINMAXINFO: reinterpret_cast<MINMAXINFO*>(lp)->ptMinTrackSize={850,485};return 0;
+    case WM_GETMINMAXINFO: reinterpret_cast<MINMAXINFO*>(lp)->ptMinTrackSize={930,560};return 0;
     case WM_CREATE:
         window=hwnd;
         font=CreateFontW(-17,0,0,0,FW_NORMAL,FALSE,FALSE,FALSE,DEFAULT_CHARSET,0,0,CLEARTYPE_QUALITY,0,L"Segoe UI");
-        paper=CreateSolidBrush(RGB(244,247,252));
+        paper=CreateSolidBrush(base());
+        panel=CreateSolidBrush(card());
+        headline=CreateFontW(-25,0,0,0,FW_SEMIBOLD,FALSE,FALSE,FALSE,DEFAULT_CHARSET,0,0,CLEARTYPE_QUALITY,0,L"Segoe UI");
         for(int id=1;id<End;++id){
-            bool caption=id==Header || id==Location || id==Status || id==Total;
+            bool caption=id==Brand || id==Header || id==Location || id==Status || id==Total;
             const auto cls=caption?L"STATIC":id==List?L"LISTBOX":L"BUTTON";
             DWORD flags=caption?SS_NOPREFIX|SS_PATHELLIPSIS:WS_TABSTOP;
-            if(id==List) flags|=LBS_NOTIFY|LBS_NOINTEGRALHEIGHT|WS_VSCROLL|WS_HSCROLL|WS_BORDER;
+            if(id==List) flags|=LBS_NOTIFY|LBS_NOINTEGRALHEIGHT|WS_VSCROLL|WS_HSCROLL;
+            else if(!caption) flags|=BS_OWNERDRAW;
             widgets[id]=CreateWindowExW(0,cls,L"",WS_VISIBLE|WS_CHILD|flags,0,0,0,0,hwnd,
                 reinterpret_cast<HMENU>(static_cast<INT_PTR>(id)),GetModuleHandleW(nullptr),nullptr);
             if(!widgets[id]) return -1;
-            SendMessageW(widgets[id],WM_SETFONT,reinterpret_cast<WPARAM>(font),TRUE);
+            SendMessageW(widgets[id],WM_SETFONT,reinterpret_cast<WPARAM>((id==Brand||id==Header)?headline:font),TRUE);
         }
         SendMessageW(widgets[List],LB_SETHORIZONTALEXTENT,3500,0);
+        SendMessageW(widgets[List],LB_SETITEMHEIGHT,0,34);
         refresh();return 0;
     case WM_SIZE: if(widgets[List]) layout();return 0;
-    case WM_ERASEBKGND:{
-        RECT rect{};GetClientRect(hwnd,&rect);FillRect(reinterpret_cast<HDC>(wp),&rect,paper);return 1;
-    }
+    case WM_DRAWITEM:
+        drawButton(*reinterpret_cast<DRAWITEMSTRUCT*>(lp));return TRUE;
+    case WM_ERASEBKGND:
+        background(reinterpret_cast<HDC>(wp));return 1;
     case WM_CTLCOLORSTATIC: case WM_CTLCOLORLISTBOX:{
         auto dc=reinterpret_cast<HDC>(wp);
-        SetTextColor(dc,dark?RGB(235,241,254):RGB(27,43,72));
-        SetBkColor(dc,dark?RGB(24,32,48):RGB(244,247,252));
-        return reinterpret_cast<LRESULT>(paper);
+        HWND child=reinterpret_cast<HWND>(lp);
+        if(child==widgets[Brand]){
+            SetTextColor(dc,RGB(133,244,215));SetDCBrushColor(dc,RGB(16,40,48));
+            SetBkColor(dc,RGB(16,40,48));return reinterpret_cast<LRESULT>(GetStockObject(DC_BRUSH));
+        }
+        const bool top=child==widgets[Header];
+        SetTextColor(dc,ink());SetBkColor(dc,top?base():card());
+        return reinterpret_cast<LRESULT>(top?paper:panel);
     }
     case WM_COMMAND:
         if(LOWORD(wp)==List){
-            if(HIWORD(wp)==LBN_DBLCLK) command(Pick);
+            if(HIWORD(wp)==LBN_DBLCLK && page!=Rules) command(Pick);
         } else if(HIWORD(wp)==BN_CLICKED) command(LOWORD(wp));
         return 0;
     case WM_TIMER:
@@ -254,7 +261,7 @@ LRESULT CALLBACK procedure(HWND hwnd,UINT message,WPARAM wp,LPARAM lp){
         worker.join();busy=false;control.paused=false;KillTimer(hwnd,1);
         if(closing){DestroyWindow(hwnd);return 0;}
         if(!control.cancel){
-            review=std::move(*result);
+            review=std::move(*result);hasScan=true;
             history.push_back(counts(review)+L"   /   "+to_wstring(review.read)+L" B");
             if(history.size()>10) history.erase(history.begin());
         }
@@ -268,7 +275,7 @@ LRESULT CALLBACK procedure(HWND hwnd,UINT message,WPARAM wp,LPARAM lp){
         if(busy){closing=true;control.cancel=true;} else DestroyWindow(hwnd);
         return 0;
     case WM_DESTROY:
-        DeleteObject(font);DeleteObject(paper);PostQuitMessage(0);return 0;
+        DeleteObject(font);DeleteObject(headline);DeleteObject(panel);DeleteObject(paper);PostQuitMessage(0);return 0;
     }
     return DefWindowProcW(hwnd,message,wp,lp);
 }
@@ -282,7 +289,7 @@ int WINAPI wWinMain(HINSTANCE instance,HINSTANCE,PWSTR args,int show){
     wc.hCursor=LoadCursorW(nullptr,IDC_ARROW);
     if(!RegisterClassW(&wc)) return 2;
     HWND mainWindow=CreateWindowW(wc.lpszClassName,L"Declutter  ·  Experimental",WS_OVERLAPPEDWINDOW|WS_CLIPCHILDREN,
-        CW_USEDEFAULT,CW_USEDEFAULT,1000,650,nullptr,nullptr,instance,nullptr);
+        CW_USEDEFAULT,CW_USEDEFAULT,1120,730,nullptr,nullptr,instance,nullptr);
     if(!mainWindow) return 3;
     if(Path(args)==L"--ui-test"){
         wchar_t dir[1024]{};
@@ -303,12 +310,27 @@ int WINAPI wWinMain(HINSTANCE instance,HINSTANCE,PWSTR args,int show){
         bool ok=review.selected()==10 && fa && advanced && dark && cursor()==0;
         command(Lock);
         ok=ok && !review.selected() && review.items[0].locked;
+        command(Browser);
+        ok=ok && visible.size()==6 && categories.total()==0;
+        SendMessageW(widgets[List],LB_SETCURSEL,0,0);
+        command(Pick);command(Temporary);
+        ok=ok && visible.size()==7 && categories.total()==624;
+        command(Rules);
+        SendMessageW(widgets[List],LB_SETCURSEL,0,0);
+        command(Lock);
+        ok=ok && categories.total()==0 && categories.levels[0]==demo::Locked;
+        command(Apps);
+        apps.programs={{L"Sample A",0},{L"Sample B",1040}};
+        command(Depth);
+        ok=ok && !apps.loaded && apps.programs.front().kib==1040;
+        command(Past);command(Overview);
+        ok=ok && review.items.size()==1 && review.items.front().locked;
         DestroyWindow(mainWindow);CoUninitialize();return ok?0:4;
     }
     ShowWindow(mainWindow,show);
     MSG msg{};
     while(GetMessageW(&msg,nullptr,0,0)>0){
-        if(msg.message==WM_KEYDOWN && msg.wParam==VK_SPACE && msg.hwnd==widgets[List]) command(Pick);
+        if(msg.message==WM_KEYDOWN && msg.wParam==VK_SPACE && msg.hwnd==widgets[List] && page!=Rules) command(Pick);
         else if(!IsDialogMessageW(mainWindow,&msg)){TranslateMessage(&msg);DispatchMessageW(&msg);}
     }
     CoUninitialize();return 0;
