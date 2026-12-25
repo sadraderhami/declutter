@@ -38,6 +38,18 @@ Path counts(const Review& r){
         L"   /   "+to_wstring(r.errors)+t(L" errors",L" خطا")+
         L"   /   "+to_wstring(r.ms)+L" ms"+(r.errors?t(L"   Partial results",L"   نتایج ناقص"):L"");
 }
+ULONGLONG started=0;
+void activity(){
+    const auto stage=control.stage.load();
+    const auto elapsed=(GetTickCount64()-started)/1000;
+    Path phase=stage==Control::Listing?t(L"Scanning",L"اسکن"):
+        stage==Control::Comparing?t(L"Checking duplicates",L"مقایسه فایل‌ها"):t(L"Preparing results",L"آماده‌سازی نتایج");
+    if(control.paused) phase=t(L"Paused",L"مکث");
+    if(control.cancel) phase=t(L"Canceling",L"در حال لغو");
+    Path detail=to_wstring(control.processed.load())+t(L" entries",L" مورد");
+    if(stage==Control::Comparing) detail+=L"   /   "+to_wstring(control.bytes.load()/1024)+t(L" KiB read",L" کیلوبایت خوانده شده");
+    label(Status,phase+L"   /   "+detail+L"   /   "+to_wstring(elapsed)+t(L" s elapsed",L" ثانیه"));
+}
 void refresh(){
     const auto current=cursor();
     label(Header,heading(page));
@@ -49,14 +61,19 @@ void refresh(){
     label(Mode,advanced?t(L"Simple mode",L"حالت ساده"):t(L"Advanced",L"پیشرفته"));
     label(Language,fa?L"English":L"فارسی");
     label(Theme,dark?t(L"Light",L"روشن"):t(L"Dark",L"تیره"));
-    label(Folder,t(L"Choose folder",L"انتخاب پوشه"));
+    label(Folder,t(L"Drive or folder",L"درایو یا پوشه"));
     label(Start,t(L"Start scan",L"شروع اسکن"));
     label(Depth,smart?t(L"Smart",L"هوشمند"):t(L"Quick",L"سریع"));
     label(Age,to_wstring(months[age])+t(L" months",L" ماه"));
     label(Pause,control.paused?t(L"Resume",L"ادامه"):t(L"Pause",L"مکث"));
     label(Cancel,t(L"Cancel",L"لغو"));
-    label(Location,root.empty()?t(L"Choose a local NTFS folder. Smart reads files to verify duplicates.",
-        L"یک پوشه محلی NTFS انتخاب کنید. حالت هوشمند محتوای فایل‌ها را برای مقایسه می‌خواند."):root);
+    label(Location,root.empty()?t(L"Choose a fixed NTFS drive or folder. Quick checks metadata only.",
+        L"یک درایو ثابت NTFS یا پوشه انتخاب کنید. اسکن سریع فقط فراداده را می‌خواند."):root);
+    if(!busy && page==Overview && !root.empty()){
+        ULARGE_INTEGER available{},capacity{};
+        if(GetDiskFreeSpaceExW(root.substr(0,3).c_str(),&available,&capacity,nullptr))
+            label(Location,root+L"    /    "+to_wstring(available.QuadPart>>30)+t(L" GiB available on drive",L" گیگابایت فضای در دسترس درایو"));
+    }
     label(Pick,t(L"Toggle selection",L"تغییر انتخاب"));
     label(Lock,t(L"Lock / unlock",L"قفل / باز کردن"));
     label(Preview,t(L"Preview",L"پیش‌نمایش"));
@@ -66,11 +83,12 @@ void refresh(){
     EnableWindow(widgets[Start],!busy && !root.empty());
     EnableWindow(widgets[Pause],busy); EnableWindow(widgets[Cancel],busy);
     if (!busy) label(Status,!hasScan || root.empty() ? t(L"Windows scanner · Local session only",L"اسکن ویندوز · فقط نشست فعلی") : counts(review));
-    if (busy) label(Status,t(L"Scanning…",L"در حال بررسی…"));
+    if (busy) activity();
     HWND list=widgets[List];
     SendMessageW(list,WM_SETREDRAW,FALSE,0);
     SendMessageW(list,LB_RESETCONTENT,0,0);
-    if(page!=Overview) otherPages();
+    if(busy) label(Total,t(L"Windows scanner  •  Read only  •  Protected locations are skipped",L"اسکن ویندوز • فقط خواندنی • مسیرهای محافظت‌شده رد می‌شوند"));
+    else if(page!=Overview) otherPages();
     else {
         unsigned selected=0;
         for(const auto& i:review.items){
@@ -105,8 +123,11 @@ void choose(){
             if(candidate.back()!=L'\\') candidate+=L'\\';
             std::vector<Rule> rules;
             if(scopeRules(candidate,rules)){root=candidate;review={};hasScan=false;}
-            else info(t(L"Choose a fixed NTFS subfolder outside protected locations and the application folder.",
-                        L"یک زیرپوشه محلی NTFS خارج از مسیرهای محافظت‌شده و پوشه برنامه انتخاب کنید."));
+            else if(!supported(candidate))
+                info(t(L"Choose a local fixed NTFS drive or folder. Network paths, removable drives, aliases and long paths are unsupported.",
+                       L"یک درایو ثابت NTFS یا پوشه محلی انتخاب کنید. مسیر شبکه، درایو قابل حمل، نام مستعار و مسیر طولانی پشتیبانی نمی‌شوند."));
+            else info(t(L"This location or a parent is protected, linked or inaccessible. Choose the drive to scan eligible folders.",
+                        L"این مسیر یا یکی از پوشه‌های بالاتر محافظت‌شده، پیوندی یا غیرقابل دسترسی است. درایو را انتخاب کنید."));
         }
         item->Release();
     }
@@ -116,10 +137,12 @@ void choose(){
 void start(){
     std::vector<Rule> rules;
     if(!scopeRules(root,rules)){info(t(L"Folder unavailable or protected.",L"پوشه در دسترس نیست یا محافظت شده است."));return;}
-    if(smart && MessageBoxW(window,t(L"Read file contents locally for exact duplicate checks? Use only a trusted offline test folder.",
-        L"برای تشخیص فایل‌های یکسان، محتوای فایل‌ها خوانده شود؟ فقط از پوشه آزمایشی محلی استفاده کنید.").c_str(),
+    if(smart && MessageBoxW(window,t(L"Read eligible files across the selected location to verify duplicates? This can take a long time. Use Quick for metadata only.",
+        L"برای یافتن موارد تکراری، محتوای فایل‌های مجاز خوانده شود؟ این کار ممکن است طول بکشد. برای فراداده از اسکن سریع استفاده کنید.").c_str(),
         L"Declutter",MB_OKCANCEL|MB_DEFBUTTON2)!=IDOK) return;
     review={}; hasScan=false; busy=true; control.cancel=false; control.paused=false; control.processed=0;
+    started=GetTickCount64();
+    control.stage=Control::Listing; control.bytes=0;
     SetTimer(window,1,200,nullptr);
     worker=std::thread([rules]{
         auto result=std::make_unique<Review>();
@@ -254,7 +277,7 @@ LRESULT CALLBACK procedure(HWND hwnd,UINT message,WPARAM wp,LPARAM lp){
         } else if(HIWORD(wp)==BN_CLICKED) command(LOWORD(wp));
         return 0;
     case WM_TIMER:
-        if(busy) label(Status,(control.paused?t(L"Paused  ",L"مکث  "):t(L"Scanning  ",L"اسکن  "))+to_wstring(control.processed.load()));
+        if(busy) activity();
         return 0;
     case finished:{
         std::unique_ptr<Review> result(reinterpret_cast<Review*>(lp));

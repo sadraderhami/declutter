@@ -43,16 +43,7 @@ void background(HDC dc){
     fill(dc,sidebar,RGB(16,40,48));
     RECT content{fa?16:rail+16,86,fa?r.right-rail-16:r.right-16,r.bottom-18};
     fill(dc,content,card(),24);
-    if(page==Overview && !root.empty()){
-        ULARGE_INTEGER free{},capacity{};
-        if(GetDiskFreeSpaceExW(root.substr(0,3).c_str(),&free,&capacity,nullptr) && capacity.QuadPart){
-            RECT bar{content.left+18,content.top+50,content.right-18,content.top+58};
-            fill(dc,bar,RGB(197,215,218),8);
-            const LONG used=static_cast<LONG>((bar.right-bar.left)*(1.0-static_cast<double>(free.QuadPart)/static_cast<double>(capacity.QuadPart)));
-            if(fa) bar.left=bar.right-used; else bar.right=bar.left+used;
-            fill(dc,bar,RGB(19,161,138),8);
-        }
-    }
+
 }
 void drawButton(const DRAWITEMSTRUCT& item){
     const int id=static_cast<int>(item.CtlID);

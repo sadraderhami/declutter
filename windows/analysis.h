@@ -75,10 +75,11 @@ struct Reader {
             FILE_FLAG_OPEN_REPARSE_POINT | FILE_FLAG_OPEN_NO_RECALL | FILE_FLAG_SEQUENTIAL_SCAN, nullptr));
         if (!valid() || !canonical(file.get(), path)) file.reset();
     }
-    bool block(BYTE* data, DWORD count, Review& review) const {
+    bool block(BYTE* data, DWORD count, Review& review, Control& control) const {
         DWORD got = 0;
         if (!file || !ReadFile(file.get(), data, count, &got, nullptr)) return false;
         review.read += got;
+        control.bytes=review.read;
         return got == count;
     }
 };
@@ -93,7 +94,7 @@ inline bool fingerprint(Reader& reader, Bytes length, Digest& digest, Control& c
     std::vector<BYTE> buffer(65536);
     while (ok && length && !control.stop()) {
         const DWORD n = static_cast<DWORD>(std::min<Bytes>(length, buffer.size()));
-        ok = reader.block(buffer.data(), n, review) && BCryptHashData(hash, buffer.data(), n, 0) >= 0;
+        ok = reader.block(buffer.data(), n, review, control) && BCryptHashData(hash, buffer.data(), n, 0) >= 0;
         length -= n;
     }
     ok = ok && !length && reader.valid() && BCryptFinishHash(hash, digest.data(), 32, 0) >= 0;
@@ -109,7 +110,7 @@ inline bool identical(Reader& a, Reader& b, Control& control, Review& review) {
     for (Bytes left = a.expected.size; left; ) {
         if (control.stop()) return false;
         DWORD n = static_cast<DWORD>(std::min<Bytes>(left, x.size()));
-        if (!a.block(x.data(), n, review) || !b.block(y.data(), n, review) || memcmp(x.data(), y.data(), n))
+        if (!a.block(x.data(), n, review, control) || !b.block(y.data(), n, review, control) || memcmp(x.data(), y.data(), n))
             return false;
         left -= n;
     }
@@ -123,6 +124,9 @@ inline Review analyze(const Path& root, const std::vector<Rule>& rules, Control&
     GetSystemTime(&now);
     const auto cutoff = threshold(now, months);
     std::set<Path> empty;
+    control.stage=Control::Listing;
+    control.processed=0;
+    control.bytes=0;
     auto report = enumerate(root, rules, &control, &empty);
     Review review;
     review.scanned = report.rows.size();
@@ -130,8 +134,13 @@ inline Review analyze(const Path& root, const std::vector<Rule>& rules, Control&
     review.errors = report.errors;
     std::map<Bytes,std::vector<Path>> sizes;
     std::map<Path,unsigned> groups;
-    if (smart) for (const auto& row : report.rows)
-        if (row.second.size) sizes[row.second.size].push_back(row.first);
+    if (smart) {
+        control.stage=Control::Comparing;
+        for (const auto& row : report.rows) {
+            if (control.stop()) return {};
+            if (row.second.size) sizes[row.second.size].push_back(row.first);
+        }
+    }
     unsigned group = 0;
     for (const auto& bucket : sizes) {
         if (control.stop()) return {};
@@ -166,9 +175,12 @@ inline Review analyze(const Path& root, const std::vector<Rule>& rules, Control&
             }
         }
     }
+    control.stage=Control::Results;
     for (const auto& row : report.rows) {
+        if (control.stop()) return {};
         const auto& r = row.second;
-        Item item{row.first, r.size, groups[row.first], r.locked,
+        const auto match=groups.find(row.first);
+        Item item{row.first, r.size, match==groups.end()?0u:match->second, r.locked,
                   CompareFileTime(&r.modified, &cutoff) <= 0, r.size >= largeLimit};
         if (item.group) ++review.remaining[item.group];
         if (item.old || item.large || !item.size || item.group) review.items.push_back(item);

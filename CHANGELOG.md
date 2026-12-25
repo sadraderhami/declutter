@@ -65,3 +65,8 @@ For future entries, record version, date, changes, fixes, safety implications, t
 
 - Added sidebar navigation, on-demand desktop application listings, session history and category simulations. No uninstaller or cleanup backend. Category rules only affect samples.
 - Local Clang category tests, Node model, cleanup and flow tests and git diff --check passed. [Windows Server CI](https://github.com/sadraderhami/declutter/actions/runs/51845662475) passed scanner comparisons, category checks and hidden-window navigation. The unsigned preview was 386,560 bytes. Next verify the live registry list and visual layout on Windows 10 and 11 desktops.
+
+### 2026-12-26 • Drive selection and scan activity
+
+- Allow fixed local NTFS drives and folders. Protect the running executable and DeclutterData without excluding all siblings. Retain default protected directories, skip uncertain entries and never elevate.
+- Replaced the unlabeled capacity bar with available space while idle and stage, entry count, elapsed seconds and duplicate read volume while scanning. Reuse validation of pinned parents during enumeration. Windows CI and real desktop drive checks pending.

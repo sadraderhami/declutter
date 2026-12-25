@@ -1,11 +1,27 @@
 #include "../windows/analysis.h"
+#include "../windows/scope.h"
 #define CHECK(x) do { if (!(x)) { std::cout << "::error::Analysis assertion line " << __LINE__ << std::endl; return 1; } } while(false)
 int main() {
     using namespace scan;
     wchar_t dir[1024]{};
     CHECK(GetFullPathNameW(L"fixture", 1024, dir, nullptr));
     Path root = Path(dir)+L"\\";
-    CHECK(!supported(L"C:\\"));
+    const Path drive=root.substr(0,3);
+    std::vector<Rule> rules;
+    CHECK(supported(drive) && scopeRules(drive,rules));
+    CHECK(policy(L"Windows\\system32\\file",rules)==Access::exclude);
+    CHECK(policy(L"Program Files\\sample",rules)==Access::exclude);
+    CHECK(policy(L"Users\\Sample\\Documents\\file",rules)==Access::allow);
+    rules.clear();
+    protectExecutable(drive,drive+L"Declutter.exe",rules);
+    CHECK(policy(L"DECLUTTER.EXE",rules)==Access::exclude);
+    CHECK(policy(L"DeclutterData\\state",rules)==Access::exclude);
+    CHECK(policy(L"Downloads\\sample",rules)==Access::allow);
+    protectExecutable(drive,drive+L"Tools\\App.exe",rules);
+    CHECK(policy(L"Tools\\App.exe",rules)==Access::exclude);
+    CHECK(policy(L"Tools\\Other.txt",rules)==Access::allow);
+    CHECK(!scopeRules(drive+L"Windows\\",rules));
+    CHECK(!supported(L"C:"));
     CHECK(!supported(L"\\\\server\\share\\"));
     SYSTEMTIME date{};
     date.wYear=2024; date.wMonth=5; date.wDay=31;
@@ -14,8 +30,10 @@ int main() {
     Control control;
     auto quick = analyze(root,fixtureRules,control,false,12,60000);
     std::cout << "::notice::Quick errors, bytes, rows, results: " << quick.errors << " " << quick.read << " " << quick.scanned << " " << quick.items.size() << std::endl;
+    CHECK(control.processed>0 && control.stage==Control::Results && control.bytes==0);
     CHECK(!quick.errors && quick.read==0 && quick.scanned==5 && quick.items.size()==6);
     auto review = analyze(root,fixtureRules,control,true,12,60000);
+    CHECK(control.bytes==review.read && control.bytes>0);
     CHECK(!review.errors && review.remaining.size()==1 && review.items.size()==6);
     CHECK(review.items[0].group && review.items[1].group && !review.items[2].group);
     CHECK(review.items[0].large && review.items.back().folder);

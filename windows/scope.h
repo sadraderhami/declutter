@@ -6,6 +6,10 @@ inline bool within(const Path& root, const Path& test) {
         test.c_str(), static_cast<int>(root.size()), TRUE) == CSTR_EQUAL;
 }
 
+inline void protectExecutable(const Path& root,const Path& exe,std::vector<Rule>& rules) {
+    if(within(root,exe)) rules.push_back({exe.substr(root.size()),Access::exclude});
+}
+
 // Reject selecting a protected subtree and prune protected descendants of a wider scope.
 inline bool scopeRules(const Path& root, std::vector<Rule>& rules) {
     if (!supported(root)) return false;
@@ -15,7 +19,8 @@ inline bool scopeRules(const Path& root, std::vector<Rule>& rules) {
     DWORD n = GetModuleFileNameW(nullptr,buffer,1024);
     if (!n || n >= 1024) return false;
     const Path exe(buffer);
-    std::vector<Path> denied{exe.substr(0,exe.find_last_of(L'\\')+1)};
+    protectExecutable(root,exe,rules);
+    std::vector<Path> denied;
     for (auto name : {L"OneDrive",L"OneDriveConsumer",L"OneDriveCommercial",L"ProgramFiles",
                       L"ProgramFiles(x86)",L"ProgramData",L"SystemRoot"}) {
         n = GetEnvironmentVariableW(name,buffer,1024);

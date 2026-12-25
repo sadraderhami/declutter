@@ -36,11 +36,12 @@ constexpr DWORD unsafe = FILE_ATTRIBUTE_REPARSE_POINT | FILE_ATTRIBUTE_OFFLINE |
     FILE_ATTRIBUTE_SYSTEM | 0x40000u | 0x400000u; // recall on open/data access
 
 // Both engines supply relative candidates. Recheck parents before any file handle.
-bool inspect(const Path& root, const Path& rel, Report& out, const std::vector<Rule>& rules = fixtureRules) {
+bool inspect(const Path& root, const Path& rel, Report& out, const std::vector<Rule>& rules = fixtureRules, bool pinnedParent = false) {
     const auto access = policy(rel, rules);
     if (access == Access::exclude) { ++out.skipped; return false; }
     DWORD attributes;
-    size_t end = 0;
+    // Native traversal already holds and verifies all ancestors for this directory.
+    size_t end = pinnedParent ? rel.size() : 0;
     do {
         end = rel.find(L'\\', end);
         attributes = GetFileAttributesW((root + rel.substr(0, end)).c_str());
@@ -76,6 +77,9 @@ inline Handle hold(HANDLE handle) {
 
 struct Control {
     std::atomic<bool> cancel{false}, paused{false};
+    enum Stage { Listing, Comparing, Results };
+    std::atomic<Stage> stage{Listing};
+    std::atomic<unsigned long long> bytes{0};
     std::atomic<unsigned> processed{0};
     bool stop() const {
         while (paused && !cancel) Sleep(40);
@@ -85,11 +89,15 @@ struct Control {
 
 // This experiment accepts conventional absolute, local NTFS folders only.
 inline bool supported(const Path& root) {
-    if (root.size() < 4 || root.size() >= MAX_PATH || root.substr(1,2) != L":\\" ||
+    if (root.size() < 3 || root.size() >= MAX_PATH || root.substr(1,2) != L":\\" ||
         root.back() != L'\\' || !iswalpha(root.front())) return false;
     const auto volume = root.substr(0,3);
     wchar_t fs[64]{};
+    // Reject mapped aliases (including SUBST) that could bypass a protected ancestor.
+    wchar_t device[1024]{};
     return GetDriveTypeW(volume.c_str()) == DRIVE_FIXED &&
+        QueryDosDeviceW(volume.substr(0,2).c_str(),device,1024) &&
+        Path(device).rfind(L"\\Device\\HarddiskVolume",0)==0 &&
         GetVolumeInformationW(volume.c_str(), nullptr, 0, nullptr, nullptr, nullptr, fs, 64) &&
         Path(fs) == L"NTFS";
 }
@@ -148,7 +156,7 @@ inline Report enumerate(const Path& root, const std::vector<Rule>& rules = fixtu
             if (control && control->stop()) break;
             const auto rel = parent + name;
             if (root.size()+rel.size() >= MAX_PATH-2) { ++out.skipped; continue; }
-            if (inspect(root, rel, out, rules)) pending.push_back(rel + L"\\");
+            if (inspect(root, rel, out, rules, true)) pending.push_back(rel + L"\\");
             if (control) ++control->processed;
         } while (FindNextFileW(search, &data));
         const DWORD error = GetLastError();
