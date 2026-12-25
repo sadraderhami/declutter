@@ -31,7 +31,7 @@ function desktopHome(){
  return box(split(title(t('Scan results','نتایج اسکن'))+button('resetScan',t('New scan','اسکن جدید')))+
  note(path(safe(live.root)))+note(safe(live.summary))+
  (live.indexed?note(t('Index snapshot · New files may be missing. Use Windows for a full walk including empty folders.','نمایه ممکن است ناقص باشد. برای بررسی پوشه‌های خالی اسکن ویندوز را انتخاب کنید.')):'')+
- (advanced?button('exportNative',t('Copy masked CSV','کپی گزارش بی‌نام'),'link'):'')+fileResults())+
+ (advanced?button('exportNative',t('Copy masked CSV','کپی گزارش بی‌نام'),'link'):''))+(live.entries===undefined?fileResults():storageView())+
  '<footer>'+bytes(live.selected)+button('preview',t('Preview','پیش‌نمایش')+' · '+live.count,'primary')+'</footer>'
 }
 function fileResults(){
@@ -74,15 +74,40 @@ function desktopClick(id){
  }else return false
  return true
 }
+let buffered=0
 function connectDesktop(){
  window.chrome.webview.addEventListener('message',({data})=>{
    if(data.tick){const el=document.getElementById('progress');if(el)el.textContent=data.tick;return}
-   live=data
+   if(data.batch){
+     if(!explorer||data.first!==buffered)return
+     for(const entry of data.batch)explorer.add(entry)
+     buffered+=data.batch.length
+     data=live
+   }else{
+     live=data
+     if(!live.done){explorer=null;buffered=0}
+     if(live.done && !explorer)explorer=storageTree(live.root)
+     if(data.changed){
+       const [id,locked,picked]=data.changed
+       const file=explorer.suggestions.get(id)
+       if(file)Object.assign(file,{locked,picked})
+     }
+   }
+   if(live.done && buffered<live.entries){
+     if(!data.batch && !explorer.requested){
+       explorer.requested=true
+       app.innerHTML='<main>'+box(title(t('Building folder tree','ساخت درخت پوشه‌ها'))+'<progress id="buildTree" max="'+live.entries+'"></progress>')+'</main>'
+     }
+     const progress=document.getElementById('buildTree')
+     if(progress)progress.value=buffered
+     send('tree'+buffered)
+     return
+   }
    render()
    if(data.testRows){
      const checks=document.querySelectorAll('input[id^=file]')
      if(checks.length!==2)send('missing')
-     else if(checks[0].checked)send('checked')
+     else if([...checks].some(c=>c.checked))send('checked')
      else checks[0].click()
    }
    if(!window.declutterReady){window.declutterReady=true;send('ready')}

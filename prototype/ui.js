@@ -93,6 +93,7 @@ function applications(){
  '<hr>'+button('rules',symbol('shield')+t('View exclusions','مشاهده استثناها'),'link'))
 }
 function storageMap(){
+ if(phase==='done')return sampleExplorer()
  const folders=roots.slice(1).map(r=>[r,s.visible().filter(f=>f.path.startsWith(r))]).filter(([,files])=>files.length)
  return box(title(t('Sample folder sizes','اندازه پوشه‌های نمونه'))+note(t('Choose a folder to inspect the included files.','برای بررسی فایل‌ها یک پوشه انتخاب کنید.'))+
  (folders.length?'<div class="trees">'+folders.map(([r,files])=>{
@@ -115,7 +116,7 @@ function results(){
  const content=g?title(reason(f)+' · '+(index+1)+' / '+list.length)+note(f.group==='coast'?t('These sample files have identical content. Keep at least one copy.','محتوای این فایل‌های نمونه یکسان است. حداقل یک نسخه نگه دارید.'):f.size?t('Over 800 MB. Size alone does not mean it is unused.','بیش از ۸۰۰ مگابایت. حجم بالا به معنی بلااستفاده بودن نیست.'):t('Zero bytes. Removing this would save no space.','صفر بایت. حذف این فایل فضایی آزاد نمی‌کند.'))+
  (review?g.map(fileRow).join('')+'<hr>':'')+row(button(review?'next':'review',review?t('Next','بعدی'):t('Review','بررسی'),'primary')+button('skip',t('Skip','رد کردن'))+button('hide',t('Never suggest again','دیگر پیشنهاد نده'))):
  title(list.length?t('Review complete','پایان بررسی'):t('No matching suggestions','پیشنهاد منطبق وجود ندارد'))+(list.length?button('again',t('Review again','بررسی دوباره')):'')
- return tools+box(content+coverage())+'<footer>'+button('new',t('New scan','اسکن جدید'))+previewAction()+'</footer>'
+ return sampleExplorer()+tools+box(content+coverage())+'<footer>'+button('new',t('New scan','اسکن جدید'))+previewAction()+'</footer>'
 }
 function scan(){
  if(phase==='idle')return home()
@@ -189,6 +190,7 @@ function tick(){
  }
 }
 app.onchange=({target:el})=>{
+ if(el.id.startsWith('pickTree')){s.toggle(+el.id.slice(8));render();return}
  if(desktop&&desktopChange(el))return
  const i=el.selectedIndex
  pendingItem=null
@@ -222,6 +224,7 @@ app.onclick=async e=>{
  const el=e.target.closest('button')
  if(!el)return
  const id=el.id
+ if(id.startsWith('st-')){storageClick(id);return}
  if(desktop&&desktopClick(id))return
  if(id==='confirmItem'&&pendingItem!==null)cleanup.choose(pendingItem,true)
  if(id==='confirmPolicy'&&pendingRule)cleanup.apply(pendingRule.key,pendingRule.level)
