@@ -79,6 +79,12 @@ function connectDesktop(){
    if(data.tick){const el=document.getElementById('progress');if(el)el.textContent=data.tick;return}
    live=data
    render()
+   if(data.testRows){
+     const checks=document.querySelectorAll('input[id^=file]')
+     if(checks.length!==2)send('missing')
+     else if(checks[0].checked)send('checked')
+     else checks[0].click()
+   }
    if(!window.declutterReady){window.declutterReady=true;send('ready')}
  })
  send('init')

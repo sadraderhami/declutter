@@ -57,8 +57,9 @@ void postState(){
         }
         out<<L"]";
     }
+    if(webTest && hasScan) out<<L",\"testRows\":true";
     out<<L"}";
-    view->PostWebMessageAsJson(out.str().c_str());
+    if(FAILED(view->PostWebMessageAsJson(out.str().c_str()))) webStep=20;
 }
 void webBounds(){
     RECT bounds{};
@@ -92,6 +93,12 @@ void handleWeb(const Path& action){
         }
     } else if(action==L"init"){webStep=11;postState();return;}
     else if(!webActive) return;
+    else if(webTest && (action==L"checked" || action==L"missing")){
+        webPassed=action==L"checked" && review.items.size()==2 && review.items.front().picked;
+        webStep=action==L"missing"?21:22;
+        PostMessageW(window,WM_CLOSE,0,0);
+        return;
+    }
     else if(action==L"selected" || action==L"all"){selectedOnly=action==L"selected";offset=0;}
     else if(action==L"fa"||action==L"en") fa=action==L"fa";
     else if(busy){
@@ -153,7 +160,7 @@ HRESULT openPage(){
             if(webTest && loading) sender->ExecuteScript(
                 L"typeof desktop==='undefined'?17:typeof live==='undefined'?18:19",
                 Callback<ICoreWebView2ExecuteScriptCompletedHandler>([](HRESULT,LPCWSTR json)->HRESULT{
-                    if(loading && json && webStep!=11) webStep=_wtoi(json);
+                    if(loading && json && webStep!=11 && _wtoi(json)>=17) webStep=_wtoi(json);
                     return S_OK;
                 }).Get());
             return S_OK;

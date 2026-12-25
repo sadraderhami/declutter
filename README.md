@@ -31,6 +31,6 @@ In the redesigned Mac prototype, open **Protection rules** to inspect built-in e
 
 Try **Browser cleanup** for separate Chrome, Edge, Firefox and Brave samples. In **Protection rules → Categories**, choose Exclude, Lock selection or Allow review. **Temporary files** includes developer caches in Advanced mode. Selections share a single simulated preview. Reload to reset. No browser profile or real cache is accessed.
 
-## Native dashboard
+## Windows dashboard
 
-On Windows, choose **Drive or folder** to scan a fixed local NTFS drive or folder. Start with Quick. Known protected locations are skipped. Open **Applications → List installed apps** for a read-only list of desktop registrations. Sizes are estimates. There is no uninstall action. Browser and temporary file categories are simulations kept separate from real folder scans. See [the walkthrough](PREVIEW.md).
+The executable displays the shared HTML dashboard with the existing WebView2 runtime and keeps a native fallback. Auto tries a running verified Everything 1.4.1.1032 x64 index. Select Windows for a full directory walk including empty folders. On Windows, choose **Drive or folder** to scan a fixed local NTFS drive or folder. Start with Quick. Known protected locations are skipped. Open **Applications → List installed apps** for a read-only list of desktop registrations. Sizes are estimates. There is no uninstall action. Browser and temporary file categories are simulations kept separate from real folder scans. See [the walkthrough](PREVIEW.md).

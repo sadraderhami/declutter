@@ -307,14 +307,6 @@ LRESULT CALLBACK procedure(HWND hwnd,UINT message,WPARAM wp,LPARAM lp){
         }
         if(webActive){
             postState();
-            if(webTest){
-                view->ExecuteScript(L"document.querySelectorAll('input[id^=file]').length===2",
-                    Callback<ICoreWebView2ExecuteScriptCompletedHandler>([](HRESULT hr,LPCWSTR json)->HRESULT{
-                        webPassed=SUCCEEDED(hr)&&json&&Path(json)==L"true";
-                        PostMessageW(window,WM_CLOSE,0,0);
-                        return S_OK;
-                    }).Get());
-            }
             return 0;
         }
         refresh();
