@@ -40,3 +40,11 @@ From the project root run `node tests/model.cjs` and `node tests/flow.cjs` with 
 Manual check at 390 × 844 and 1440 × 900 in a current browser. Follow README using Tab, Space and Return. Confirm visible focus, readable paths, no horizontal clipping, Persian mirroring and both themes. In Downloads Smart select one duplicate and verify the second locks. Protect the selection and expect 0 MB. Check cancellation, partial C: coverage and the counts-only CSV.
 
 After editing prototype JS or CSS, run `node prototype/build.cjs` before testing. The flow test checks the embedded script hash, source freshness and startup markup.
+
+## Native packaging probe
+
+On Mac run `clang++ -std=c++17 -Wall -Wextra -Werror tests/fixture.cpp -o /tmp/declutter-fixture && /tmp/declutter-fixture`. This checks only portable matching and completion logic.
+
+On Windows use the compile and link steps from the workflow in an x64 MSVC command prompt. Run `fixture-test.exe` and `python tests/probe.py Declutter.exe` from the project root. Python is a test dependency only. Run the harness only against the trusted probe build.
+
+Each case has a fresh working directory. Expected exit codes are 0 for a three-byte sample, 1 for a missing root, 2 for wrong size, a directory masquerading as the sample or a nested-only match, and 4 for a file in place of the root. Code 3 means incomplete enumeration. Each process has a 15-second timeout. The harness compares names and file contents before and after. It cannot detect transient writes or metadata-only changes. Timing includes process startup. The job summary records size and SHA-256 after success.

@@ -26,3 +26,10 @@ For future entries, record version, date, changes, fixes, safety implications, t
 
 - Bundled CSS and both scripts in index.html with a script hash. Added visible guidance when scripting is unavailable. Original blank screen was not reproduced in a browser.
 - Passed node prototype/build.cjs, node tests/model.cjs and node tests/flow.cjs against the standalone page with a stub DOM. Mac browser check still pending.
+
+### 2026-12-25 • Phase 2 review
+
+- [First Windows run](https://github.com/sadraderhami/declutter/actions/runs/51762866300) failed at bc5ab94. Detailed compiler output unavailable. Explicitly linked User32 for MessageBoxW and Kernel32, separated compile and link steps and updated the checkout pin. The missing library is a suspected cause.
+- Added a portable matcher, rejected offline and reparse roots and entries in the fixed fixture probe, and added six isolated CI cases. No user file scanning or cleanup added.
+- Mac checks passed for the C++ matcher, both Node suites, workflow YAML parsing and git diff --check. Exercised the Python harness with a temporary stand-in for all six cases and confirmed it rejects wrong exit codes and extra files.
+- Next run the revised workflow on Windows Server. Native compilation, real fixture results, RAM, desktop compatibility, Everything IPC and scanner fallback remain unverified.

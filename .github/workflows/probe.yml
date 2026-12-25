@@ -7,23 +7,29 @@ jobs:
     runs-on: windows-2022
     timeout-minutes: 10
     steps:
-      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+      - uses: actions/checkout@08c6903cd8c0fde910a37f88322edcfb5dd907a8
         with:
           persist-credentials: false
-      - shell: cmd
+      - name: Compile x64 probe and fixture tests
+        shell: cmd
         run: |
           call "%ProgramFiles%\Microsoft Visual Studio\2022\Enterprise\VC\Auxiliary\Build\vcvars64.bat" || exit /b 1
-          cl /W4 /WX /MT /O2 windows\probe.cpp /Fe:Declutter.exe /link /SUBSYSTEM:WINDOWS || exit /b 1
-      - shell: pwsh
+          cl /std:c++17 /EHsc /W4 /WX /MT /O2 /c windows\probe.cpp || exit /b 1
+          cl /std:c++17 /EHsc /W4 /WX /MT /O2 tests\fixture.cpp /Fe:fixture-test.exe || exit /b 1
+      - name: Link native Windows executable
+        shell: cmd
         run: |
-          $dir = New-Item -ItemType Directory -Path (Join-Path $env:RUNNER_TEMP ([guid]::NewGuid().ToString()))
-          Set-Location $dir
-          New-Item -ItemType Directory fixture
-          [IO.File]::WriteAllBytes("$dir\fixture\sample.txt", [byte[]](1,2,3))
-          $exe = "$env:GITHUB_WORKSPACE\Declutter.exe"
-          $timer = [Diagnostics.Stopwatch]::StartNew()
-          $process = Start-Process $exe -ArgumentList '--self-test' -WorkingDirectory $dir -Wait -PassThru
-          if ($process.ExitCode -ne 0) { throw 'Fixture probe failed' }
-          $timer.Elapsed
-          (Get-Item $exe).Length
-          Get-FileHash $exe
+          call "%ProgramFiles%\Microsoft Visual Studio\2022\Enterprise\VC\Auxiliary\Build\vcvars64.bat" || exit /b 1
+          link /OUT:Declutter.exe /SUBSYSTEM:WINDOWS /MACHINE:X64 probe.obj kernel32.lib user32.lib || exit /b 1
+      - name: Check fixture matching
+        run: .\fixture-test.exe
+      - name: Check read-only Windows enumeration
+        run: python tests/probe.py Declutter.exe
+      - name: Record packaging evidence
+        shell: pwsh
+        run: |
+          $bytes = (Get-Item Declutter.exe).Length
+          $digest = (Get-FileHash Declutter.exe -Algorithm SHA256).Hash
+          "### Windows Server x64 packaging probe" >> $env:GITHUB_STEP_SUMMARY
+          "Six synthetic cases passed. Size: $bytes bytes. SHA-256: $digest" >> $env:GITHUB_STEP_SUMMARY
+          "Windows 10 and 11 desktop checks remain pending." >> $env:GITHUB_STEP_SUMMARY
