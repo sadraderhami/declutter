@@ -235,6 +235,7 @@ app.onclick=async e=>{
  if(el.dataset?.parent)return storageClick('st-go-'+el.dataset.parent)
  if(el.classList?.contains('typeLine'))return
  if(id.startsWith('st-')){storageClick(id);return}
+ if(id==='density'){app.classList.toggle('roomy');render();return}
  if(!desktop&&designActive())return designAction(id)
  if(desktop&&desktopClick(id))return
  if(id==='confirmItem'&&pendingItem!==null)cleanup.choose(pendingItem,true)

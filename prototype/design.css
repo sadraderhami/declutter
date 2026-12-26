@@ -30,17 +30,8 @@
 .reviewTitle button,#app[data-design] #appearance{padding:4px 10px;font-size:12px;height:31px;border-radius:var(--radius);gap:6px}
 .reviewTitle svg{width:16px;height:16px}
 [data-design] .explorer{margin:0;border-radius:var(--radius)}
-[data-design] .explorerTop{padding:7px 10px}
-[data-design] .explorerTop>span{margin-inline-start:auto;font-weight:550}
-[data-design] :is(.branches td,.branches th,.typeHead,.typeLine){height:var(--row);font-size:var(--label)}
-[data-design] .branches table{min-width:530px}
-[data-design] .branch .node svg{fill:none;stroke:var(--accent);stroke-width:1.7}
-[data-design] .mapTitle{padding:6px 10px;justify-content:space-between}
 [data-design] .mosaic{height:max(252px,calc(100dvh - var(--tablesHeight) - 222px))}
-[data-design] .mosaic .caption{background:#23252d}
-[data-design] .explorer .hint{padding:5px 9px}
 [data-design] :focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
-[data-design] .leaf:focus-visible{outline-color:white}
 [data-design=ledger] .board{display:grid;grid-template-columns:minmax(0,1fr) 224px;gap:20px;align-items:start}
 .ranking{grid-column:2;grid-row:1;padding-top:8px}
 .ranking h2{font-size:16px;margin-bottom:10px}
@@ -50,7 +41,6 @@
 .rank>i{grid-row:2;grid-column:1/-1;background:var(--line);height:5px;border-radius:4px;overflow:hidden}
 .rank i i{display:block;height:100%;background:var(--accent)}
 [data-design=ledger] .leaf{background-image:none;box-shadow:inset 0 0 0 1px var(--panel)}
-[data-design=atlas] .mapTitle{border-top:1px solid var(--line)}
 [data-design=atlas] .mosaic{height:max(290px,calc(100dvh - var(--tablesHeight) - 222px))}
 @media(max-width:1199px){
  [data-design=ledger] .board{display:block}
@@ -65,25 +55,4 @@
  #app[data-design] .reviewTitle h1{font-size:16px}
  .reviewTitle{padding:8px 0}
  [data-design] .mosaic{height:300px}
- [data-design] .explorerTop{gap:4px}
- [data-design] .crumbs{overflow:auto;flex-wrap:nowrap}
- [data-design] .crumb{flex:none}
- [data-design] .horizontal{display:none}
-}
-[data-design] .share i{background:var(--accent)!important}
-[data-design] .crumbs{max-width:100%;overflow-wrap:anywhere}
-[data-design] .crumb{white-space:normal;overflow-wrap:anywhere}
-[data-design] .branches th:first-child{width:34%}
-[data-design] .branches th:last-child{width:20%}
-[data-design].roomy .branches table{min-width:620px}
-[data-design] .mosaic .leaf bdi{background:#101720aa;border-radius:2px;padding-inline:2px}
-[data-design] .mosaic .caption{line-height:1}
-@media(min-width:691px) and (max-width:920px){
- [data-design] .branches table{min-width:385px}
- [data-design] .branches :is(td,th):nth-child(5){display:none}
- [data-design] .branches th:first-child{width:40%}
- [data-design] .branches th:nth-child(4){width:15%}
- [data-design] .types :is(.typeHead,.typeLine){min-width:235px;gap:3px}
- [data-design] .typeHead{grid-template-columns:1fr 43px 66px 44px}
- [data-design] .typeLine{grid-template-columns:10px 1fr 43px 66px 44px}
 }

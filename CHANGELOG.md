@@ -95,3 +95,8 @@ For future entries, record version, date, changes, fixes, safety implications, t
 - Added browser-only Graphite, Ledger and Atlas views with a repeatable 9,238-file drive. Shared explorer colors now follow the scan across folder changes. Honor reduced motion. No scanner or cleanup command changes.
 - Checked layouts and language switching in the Mac browser. Local Node storage, desktop, model, cleanup and flow tests passed. Headless Chrome aborted at launch locally. Added separate Windows Edge layout tests and synthetic screenshot artifacts. Check the workflow result before relying on Windows evidence. Owner selection and visible desktop review remain open.
 - The first Windows layout job failed before uploading images. Reproduced a bundle comparison failure with CRLF sources, normalized line endings in the test and verified both CRLF and LF locally. Split the Windows job into separate checks for diagnosis.
+
+### 2026-12-26 • Atlas selected
+
+- Shared the map-first Atlas layout, violet controls and adjustable row height across Mac sample results and Windows WebView2. Comparison fixtures remain browser-only. No scanner or cleanup changes.
+- Rebuilt both bundles. Local model, cleanup, storage, flow and desktop bridge tests passed. Windows desktop scaling and large-drive validation remain pending.

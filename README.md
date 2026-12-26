@@ -37,4 +37,4 @@ The executable displays the shared HTML dashboard with the existing WebView2 run
 
 After a scan, the Mac sample and Windows WebView2 dashboard share a size-sorted folder explorer, extension colors and a linked storage map. Double-click a folder to explore it. Use the checkboxes to mark suggestions for simulation.
 
-For the Mac design comparison, open **Compare three storage layouts** on the overview. See [Design guide](DESIGN.md). The standalone HTML works offline. These screen choices are browser-only.
+For the Mac design comparison, open **Compare three storage layouts** on the overview. See [Design guide](DESIGN.md). The standalone HTML works offline. Atlas is the default scan layout in the prototype and Windows WebView2 dashboard. The comparison switch is browser-only.

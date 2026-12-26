@@ -85,3 +85,5 @@ The dense map fixture checks 30 extension colors, grouped byte totals, full path
 
 ## Design review
 Run `node prototype/build.cjs`, then `node tests/storage.cjs`. The browser-only fixture has 9,238 files, zero review IDs and no scanned locations. For layout tests use `npm ci --prefix tests/visual --ignore-scripts` then `node tests/visual/check.cjs` from the root with Chrome on Mac or Edge on Windows. The test opens the generated file offline. It checks layout order, stacking, row sizes, page overflow, language, theme, file count, hover, switching, ranking and navigation. It records 18 PNGs at 1440×900, 880×650 and 390×844 with scale factors 1, 1.5 and 2. These are structural regression checks and screenshots for review, not pixel diffs or proof of desktop DPI compatibility.
+
+The flow and desktop bridge fixtures check Atlas map placement. The browser test also returns from comparison mode to run a sample scan, switch to Roomy, operate the divider by keyboard and check for unintended selections.

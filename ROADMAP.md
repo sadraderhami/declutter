@@ -16,4 +16,5 @@ At a stopping point, note the current milestone, commands run, test results, art
 
 ## Storage design review
 - [x] Three interactive alternatives with a common synthetic drive and shared explorer. See DESIGN.md.
-- [ ] Review Graphite, Ledger and Atlas on the Mac. After the owner chooses, carry the style through the dashboard, verify WebView2 parity and check Windows 10/11 desktop scaling.
+- [x] Owner chose Atlas. Share its map-first results between the prototype and WebView2 dashboard.
+- [ ] Check WebView2 parity and scaling on Windows 10 and 11 desktops.

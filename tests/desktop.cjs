@@ -29,6 +29,8 @@ async function run(){
  assert.equal(calls.pop(),'tree1')
  receive({data:{first:1,batch:[['Photos\\Album\\a.jpg',9000,12288,20260102,-1],['Music\\a.mp3',1200,4096,20200101,-1]]}})
  see('File types');see('Storage map');see('2026-01-02')
+ see('data-map-first');see('class="mosaic"');see('class="storageGrid"');see('id="density"')
+ assert.ok(app.innerHTML.indexOf('class="mosaic"')<app.innerHTML.indexOf('class="storageGrid"'))
  await click('st-sort-count')
  await click('st-fold-2')
  see('Album')

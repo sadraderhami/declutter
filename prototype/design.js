@@ -1,7 +1,7 @@
 // Browser-only design review. The fixture never enters the scan or preview model.
 const directions=['graphite','ledger','atlas']
 const designActive=()=>directions.includes(globalThis.location?.hash.slice(1))
-const designLink=()=>'<a class="compareLink" href="#graphite">'+symbol('apps')+t('Compare three storage layouts','مقایسه سه چیدمان حافظه')+'</a>'
+const designLink=()=>'<a class="compareLink" href="#atlas">'+symbol('apps')+t('Compare three storage layouts','مقایسه سه چیدمان حافظه')+'</a>'
 let demoTree,previousTree,previousTheme
 function initDesign(){
  globalThis.addEventListener?.('hashchange',()=>{
@@ -50,7 +50,6 @@ function demoDrive(){
 function designAction(id){
  if(id==='lang')fa=!fa
  else if(id==='appearance')theme=darkMode()?1:2
- else if(id==='density')app.classList.toggle('roomy')
  else return
  render()
 }
@@ -79,21 +78,14 @@ function renderDesign(){
  }).join('')
  const ledger=variant==='ledger'?'<div class="ranking"><h2>'+t('Largest items','بزرگ‌ترین موارد')+'</h2>'+bar+'</div>':''
  const heading=t('Storage explorer','مرور حافظه')
- const controls=button('density',icon('M4 6h16M4 12h16M4 18h16')+ (app.classList.contains('roomy')?t('Compact','فشرده'):t('Roomy','باز')))+
+ const controls=densityButton()+
    button('lang',fa?'English':'فارسی')+button('appearance',symbol(darkMode()?'sun':'moon')).replace('<button','<button aria-label="'+t('Toggle theme','تغییر پوسته')+'"')
  app.innerHTML='<main><div class="reviewBar"><a href="#" class="return">'+symbol('arrow')+'Declutter</a><div class="variants" dir="ltr">'+tabs+'</div><small>'+demo+'</small></div>'+
  '<div class="reviewTitle"><h1>'+symbol('disk')+heading+'</h1><div class="row">'+controls+'</div></div>'+
- '<div class="board">'+ledger+storageView()+'</div></main>'
+ '<div class="board">'+ledger+storageView(variant==='atlas',true)+'</div></main>'
  const sec=app.querySelector('.explorer')
  sec.querySelector('.explorerTop>span:last-child').remove()
  sec.querySelector('.hint').textContent=t('Sizes are simulated. Select a tile to locate its file.','حجم‌ها فرضی است. برای یافتن فایل روی خانه کلیک کنید.')
- if(variant==='atlas'){
-   const grid=sec.querySelector('.storageGrid')
-   sec.insertBefore(sec.querySelector('.mapTitle'),grid)
-   const map=sec.querySelector('.mosaic')
-   if(map)sec.insertBefore(map,grid)
-   sec.insertBefore(sec.querySelector('.horizontal'),grid)
- }
  for(const p of panels)if(p)app.querySelector(p[0]).scrollTo(p[1],p[2])
  document.getElementById(active)?.focus({preventScroll:true})
 }

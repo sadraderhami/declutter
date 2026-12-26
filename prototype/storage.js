@@ -102,7 +102,10 @@ const storageSize=n=>{
  return path(+(n/1024**power).toFixed(2)+' '+['B','KiB','MiB','GiB','TiB','PiB'][power])
 }
 const storageDate=n=>n?String(n).replace(/(\d{4})(\d\d)(\d\d)/,'$1-$2-$3'):'—'
-function storageView(){
+function densityButton(){
+ return button('density',icon('M4 6h16M4 12h16M4 18h16')+(app.classList?.contains('roomy')?t('Compact','فشرده'):t('Roomy','باز')),'link')
+}
+function storageView(mapFirst=true,comparison=false){
  const e=explorer,focus=e.focus
  const trail=[]
  for(let p=focus;p;p=p.parent)trail.unshift(button('st-go-'+p.id,path(escapeLabel(p.name)),'crumb'))
@@ -125,7 +128,7 @@ function storageView(){
        button('st-hit-'+n.id,(n.children?symbol('folder'):dot(color(n)))+path(escapeLabel(n.name)),'node')+
        (mark?'<span class="tag">'+mark+'</span>':'')+
        (desktop&&n.ref>=0?button('guard'+n.ref,symbol('lock'),n.locked?'locked':'guardButton').replace('<button','<button aria-label="'+(n.locked?t('Unlock','باز کردن'):t('Lock','قفل'))+'"'):'')+
-       '</div></td><td>'+storageSize(n.size)+'<div class="share" title="'+pct.toFixed(2)+'%"><i style="width:'+pct+'%;background:'+color(n)+'"></i></div></td><td>'+storageSize(n.allocated)+'</td><td>'+n.count.toLocaleString()+'</td><td>'+path(storageDate(n.modified))+'</td></tr>'+
+       '</div></td><td>'+storageSize(n.size)+'<div class="share" title="'+pct.toFixed(2)+'%"><i style="width:'+pct+'%"></i></div></td><td>'+storageSize(n.allocated)+'</td><td>'+n.count.toLocaleString()+'</td><td>'+path(storageDate(n.modified))+'</td></tr>'+
        (e.open.has(n.id)?rows(n,depth+1):'')
    }).join('')+(list.length>limit?'<tr><td colspan="5">'+button('st-more-'+folder.id,t('Show more','بیشتر')+' · '+(list.length-limit),'link')+'</td></tr>':'')
  }
@@ -138,14 +141,15 @@ function storageView(){
  const selected=e.active
  const detail=selected===focus?'':split(path(escapeLabel(fullName(selected)))+' · '+storageSize(selected.size)+' · '+(selected.parent.size?100*selected.size/selected.parent.size:0).toFixed(2)+'% '+t('of parent','از پوشه بالاتر')+(selected.children?button('st-go-'+selected.id,t('Open folder','باز کردن پوشه'),'link'):''))
  const divider=(axis,label)=>'<div role="separator" tabindex="0" aria-label="'+label+'" aria-orientation="'+axis+'" class="divider '+axis+'"></div>'
- return '<section class="explorer"><div class="explorerTop"><div class="crumbs">'+trail.join(' / ')+'</div>'+
- '<span>'+storageSize(focus.size)+' · '+focus.count.toLocaleString()+t(' files',' فایل')+'</span><span>'+t('Flagged for review','برای بررسی')+' · '+storageSize(focus.review)+'</span></div>'+
- '<div class="storageGrid"><div class="branches"><table><thead><tr>'+head+'</tr></thead><tbody>'+rows(focus,0)+'</tbody></table></div>'+
+ const top='<section class="explorer"'+(mapFirst?' data-map-first':'')+'><div class="explorerTop"><div class="crumbs">'+trail.join(' / ')+'</div>'+
+ '<span>'+storageSize(focus.size)+' · '+focus.count.toLocaleString()+t(' files',' فایل')+'</span><span>'+t('Flagged for review','برای بررسی')+' · '+storageSize(focus.review)+'</span>'+(comparison?'':densityButton())+'</div>'
+ const tables='<div class="storageGrid"><div class="branches"><table><thead><tr>'+head+'</tr></thead><tbody>'+rows(focus,0)+'</tbody></table></div>'+
  divider('vertical',t('Folder panel width','عرض پوشه‌ها'))+
- '<div class="types"><div class="typeHead"><b>'+t('File types','نوع فایل')+'</b><span>%</span><span>'+t('Size','حجم')+'</span><span>'+t('Files','فایل‌ها')+'</span></div>'+types+(stats.list.length>(e.typeLimit||100)?button('st-types-0',t('More','بیشتر'),'link'):'')+'</div></div>'+
- divider('horizontal',t('Table height','ارتفاع جدول'))+
- '<div class="mapTitle">'+title(t('Storage map','نقشه حافظه'))+note(t('Double-click a folder to explore · Hover a file type to highlight','برای ورود دوبار کلیک کنید · برای برجسته کردن نشانگر را روی نوع فایل ببرید'))+'</div>'+
- storageMapTiles(e,stats)+detail+
+ '<div class="types"><div class="typeHead"><b>'+t('File types','نوع فایل')+'</b><span>%</span><span>'+t('Size','حجم')+'</span><span>'+t('Files','فایل‌ها')+'</span></div>'+types+(stats.list.length>(e.typeLimit||100)?button('st-types-0',t('More','بیشتر'),'link'):'')+'</div></div>'
+ const handle=divider('horizontal',t('Table height','ارتفاع جدول'))
+ const map='<div class="mapTitle">'+title(t('Storage map','نقشه حافظه'))+note(t('Double-click a folder to explore · Hover a file type to highlight','برای ورود دوبار کلیک کنید · برای برجسته کردن نشانگر را روی نوع فایل ببرید'))+'</div>'+
+ storageMapTiles(e,stats)
+ return top+(mapFirst?map+handle+tables:tables+handle+map)+detail+
  '<div class="hint">'+t('Scanned files only · Modified shows the latest file date · Flagged bytes are not guaranteed savings.','فقط فایل‌های اسکن‌شده · تاریخ آخرین تغییر فایل · فضای بازیابی قطعی نیست.')+'</div></section>'
 }
 function fullName(n){
@@ -236,7 +240,7 @@ function wireExplorer(){
  app.addEventListener('pointermove',event=>{
    if(!drag)return
    const {axis,rect}=drag
-   resize(axis,axis==='vertical'?100*(fa?rect.right-event.clientX:event.clientX-rect.left)/rect.width:drag.height+(event.clientY-drag.start)*(app.dataset.design==='atlas'?-1:1))
+   resize(axis,axis==='vertical'?100*(fa?rect.right-event.clientX:event.clientX-rect.left)/rect.width:drag.height+(event.clientY-drag.start)*(app.querySelector('[data-map-first]')?-1:1))
  })
  app.addEventListener('lostpointercapture',()=>{drag=null})
  app.addEventListener('keydown',event=>{
@@ -245,7 +249,7 @@ function wireExplorer(){
    const axis=event.target.getAttribute('aria-orientation')
    const grid=app.querySelector('.storageGrid')
    const step=['ArrowRight','ArrowDown'].includes(event.key)?1:-1
-   resize(axis,axis==='vertical'?100*grid.firstElementChild.offsetWidth/grid.offsetWidth+step*(fa?-3:3):app.querySelector('.branches').offsetHeight+step*(app.dataset.design==='atlas'?-14:14))
+   resize(axis,axis==='vertical'?100*grid.firstElementChild.offsetWidth/grid.offsetWidth+step*(fa?-3:3):app.querySelector('.branches').offsetHeight+step*(app.querySelector('[data-map-first]')?-14:14))
  })
  function highlight(event){
    const line=event.target.closest('.typeLine')

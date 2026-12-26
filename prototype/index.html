@@ -1,18 +1,18 @@
 <!doctype html>
 <!-- Generated with node prototype/build.cjs -->
 <html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-m60mKU+qKUNU36YqNgen6UXrFfeCpm635V115zVXCK4='; style-src 'unsafe-inline'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-HyPwZNuz812z6h0Lsb9g3jhYVtm60NMkccLnycFZjS0='; style-src 'unsafe-inline'">
 <title>Declutter · Prototype</title>
-<style>:root{color-scheme:light;--bg:#f4f6f9;--panel:#fff;--line:#e1e6ea;--ink:#162a35;--muted:#566a75;--accent:#006d60;--soft:#e0f5ee;--input:#f8fafb;--warn:#995209;--rail:#102830;--shadow:0 3px 5px #192c3f04,0 1px 2px #192c3f05}
-:root.dark{color-scheme:dark;--bg:#0c181e;--panel:#15272f;--line:#2a4049;--ink:#eff6f8;--muted:#a6bdc7;--accent:#69dfc7;--soft:#153d38;--input:#112128;--warn:#ffcb85;--rail:#071318}
+<style>:root{color-scheme:light;--bg:#f5f6f8;--panel:#fff;--line:#d5d9df;--ink:#181b21;--muted:#515865;--accent:#6742b4;--soft:#ece5ff;--input:#f0f2f5;--warn:#995209;--rail:#1b1929;--shadow:0 3px 5px #192c3f04,0 1px 2px #192c3f05}
+:root.dark{color-scheme:dark;--bg:#101017;--panel:#1b1b27;--line:#363645;--ink:#f1f2f5;--muted:#b1b7c2;--accent:#c7afff;--soft:#383058;--input:#232330;--warn:#ffcb85;--rail:#11111b}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif;font-variant-numeric:tabular-nums}
 #app{display:grid;grid-template-columns:232px minmax(0,1fr);min-height:100vh}
-aside{background:var(--rail);padding:33px 17px;display:flex;flex-direction:column;gap:35px;color:#c3d4d8;position:sticky;top:0;height:100vh;overflow:auto}
+aside{background:var(--rail);padding:33px 17px;display:flex;flex-direction:column;gap:35px;color:#d4d2e1;position:sticky;top:0;height:100vh;overflow:auto}
 strong,.offline,nav button,.row,.split,header,footer,label,small,button,.coverage,.key span,.guard,.tabs,.trees{display:flex;align-items:center;gap:10px}
 strong{font-size:22px;letter-spacing:-.7px;color:white;padding-inline:11px}
 svg{stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;fill:none;width:19px;height:19px;flex:none}
-strong svg{width:35px;height:35px;padding:5px;background:#6ce1c3;color:#102830;border-radius:11px;stroke-width:2}
+strong svg{width:35px;height:35px;padding:5px;background:#c7afff;color:#1b1929;border-radius:11px;stroke-width:2}
 nav{display:grid;gap:7px}
 button,select,a{font:inherit;color:var(--ink);border:1px solid var(--line);background:var(--panel);border-radius:10px;padding:10px 15px;cursor:pointer;text-decoration:none;max-width:100%;transition:background .16s,border-color .16s,transform .16s}
 button{font-weight:550;justify-content:center}
@@ -21,10 +21,10 @@ button:active{transform:translateY(1px)}
 button:disabled{opacity:.5;cursor:default}
 nav button{background:none;justify-content:flex-start;color:inherit;border:0;gap:14px;padding:13px 15px;text-align:start}
 nav button:hover{background:#ffffff0d}
-nav button.active{background:#26454b;color:#88f2d7}
+nav button.active{background:#383058;color:#e2d7ff}
 nav button:last-child{margin-top:17px;position:relative}
 nav button:last-child:before{content:"";position:absolute;top:-12px;height:1px;background:#ffffff1f;width:100%;inset-inline-start:0}
-.offline{margin-top:auto;padding:0 14px;color:#a0b9bf;font-size:13px}
+.offline{margin-top:auto;padding:0 14px;color:#b1b7c2;font-size:13px}
 main{width:min(100%,1030px);padding:29px clamp(25px,5vw,72px) 52px;margin-inline:auto}
 header,footer,.row,.split,.coverage,label,.tabs{flex-wrap:wrap}
 header,.split,footer{justify-content:space-between}
@@ -57,8 +57,8 @@ button.key span:after{content:"›";font-size:15px}
 .picker label{display:grid;font-weight:550;gap:7px;font-size:13px}
 .picker select{width:100%;background:var(--input);font-weight:400;font-size:14px}
 .picker select,.primary{height:46px}
-.primary{background:#007361;color:white;border:0;box-shadow:0 2px 4px #00443818;padding-inline:23px}
-.primary:hover{background:#005e51}
+.primary{background:#6742b4;color:white;border:0;box-shadow:0 2px 4px #33205618;padding-inline:23px}
+.primary:hover{background:#533494}
 .coverage{border-top:1px solid var(--line);padding-top:15px;margin-top:20px;font-size:13px}
 .coverage svg{color:var(--accent)}
 .link,.warn,.tabs button{background:none;color:var(--accent);border:0;padding:5px 3px}
@@ -89,7 +89,7 @@ summary{color:var(--accent);cursor:pointer;margin:10px 0}
 .running .row{justify-content:center}
 .scanmotion{margin:0 auto 18px;width:60px;height:60px;border-radius:20px}
 .scanmotion svg{width:32px;height:32px}
-progress{width:min(400px,90%);height:12px;accent-color:#13a18a;margin-top:22px}
+progress{width:min(400px,90%);height:12px;accent-color:var(--accent);margin-top:22px}
 a{display:inline-block}
 :focus-visible{outline:3px solid #dd921b;outline-offset:3px}
 [dir=rtl] :is(h1,h2,strong){letter-spacing:normal}
@@ -111,7 +111,7 @@ a{display:inline-block}
 @media(min-width:851px){nav button{padding:11px 10px;gap:10px}aside{gap:24px}}
 
 /* Storage explorer */
-#app:has(.explorer){--treeWidth:61%;--tablesHeight:clamp(154px,27vh,350px);--gridline:color-mix(in srgb,var(--ink) 13%,var(--panel));--map:#242931}
+#app:has(.explorer){--treeWidth:62%;--tablesHeight:clamp(148px,23vh,310px);--row:26px;--label:12px;--radius:3px;--gridline:color-mix(in srgb,var(--ink) 13%,var(--panel));--map:#242931}
 main:has(.explorer){width:100%;max-width:none;padding:10px 13px 14px}
 main:has(.explorer) header{margin:0 0 8px}
 main:has(.explorer) header :is(button,select){height:30px;font-size:12px;padding:4px 10px}
@@ -125,7 +125,7 @@ main:has(.summaryStrip) h1{display:none}
 .summaryStrip button,main:has(.explorer) footer .primary{font-size:12px;padding:4px 10px;height:29px;border-radius:5px}
 .explorer{font-size:12px}
 .explorerTop{padding:5px 9px;gap:8px}
-.explorerTop>span:last-child{color:var(--muted);margin-inline-start:auto}
+.explorerTop>span:last-of-type{color:var(--muted);margin-inline-start:auto}
 .crumbs{gap:5px;color:var(--muted)}
 .crumb{background:var(--soft);color:var(--accent);border:0;font-size:12px;padding:2px 7px;border-radius:4px}
 .storageGrid{display:grid;grid-template-columns:minmax(0,var(--treeWidth)) 7px minmax(0,1fr);height:var(--tablesHeight);border-top:1px solid var(--line)}
@@ -165,7 +165,7 @@ main:has(.summaryStrip) h1{display:none}
 .vertical{cursor:col-resize}
 .horizontal{height:7px;cursor:row-resize}
 .mapTitle{padding:4px 8px}
-.mosaic{height:max(265px,calc(100dvh - var(--tablesHeight) - 249px));position:relative;overflow:hidden;background:var(--map);direction:ltr;isolation:isolate}
+.mosaic{height:max(290px,calc(100dvh - var(--tablesHeight) - 249px));position:relative;overflow:hidden;background:var(--map);direction:ltr;isolation:isolate}
 .mosaic button,.frame{position:absolute;border-radius:0;overflow:hidden}
 .mosaic button{padding:0;border:0;font-size:11px;font-weight:500;line-height:1.12;color:white;gap:3px;text-shadow:0 1px 3px #000,0 0 2px #0008;transition:none}
 .mosaic button bdi{max-width:95%;flex:none}
@@ -206,6 +206,45 @@ main:has(.summaryStrip) h1{display:none}
  *,*::before,*::after{transition:none!important;animation:none!important;scroll-behavior:auto!important}
 }
 
+/* Atlas explorer, shared by the dashboard and the comparison views */
+#app.roomy{--row:38px;--label:14px}
+.explorer[data-map-first] .mapTitle{border-top:1px solid var(--line)}
+.explorerTop #density{font-size:12px;padding:2px 6px;gap:5px}
+#density svg{width:16px;height:16px}
+#app .explorerTop{padding:7px 10px}
+#app .explorerTop>span{margin-inline-start:auto;font-weight:550}
+#app :is(.branches td,.branches th,.typeHead,.typeLine){height:var(--row);font-size:var(--label)}
+#app .branches table{min-width:530px}
+#app .branch .node svg{fill:none;stroke:var(--accent);stroke-width:1.7}
+#app .mapTitle{padding:6px 10px;justify-content:space-between}
+#app .mosaic .caption{background:#23252d}
+#app .explorer .hint{padding:5px 9px}
+#app .leaf:focus-visible{outline-color:white}
+.share i{background:var(--accent)}
+#app .explorer{border-radius:var(--radius)}
+#app .crumbs{max-width:100%;overflow-wrap:anywhere}
+#app .crumb{white-space:normal;overflow-wrap:anywhere}
+#app .branches th:first-child{width:34%}
+#app .branches th:last-child{width:20%}
+#app.roomy .branches table{min-width:620px}
+#app .mosaic .leaf bdi{background:#101720aa;border-radius:2px;padding-inline:2px}
+#app .mosaic .caption{line-height:1}
+@media(max-width:690px){
+ #app .explorerTop{gap:4px}
+ #app .crumbs{overflow:auto;flex-wrap:nowrap}
+ #app .crumb{flex:none}
+ #app .horizontal{display:none}
+}
+@media(min-width:691px) and (max-width:920px){
+ #app .branches table{min-width:385px}
+ #app .branches :is(td,th):nth-child(5){display:none}
+ #app .branches th:first-child{width:40%}
+ #app .branches th:nth-child(4){width:15%}
+ #app .types :is(.typeHead,.typeLine){min-width:235px;gap:3px}
+ #app .typeHead{grid-template-columns:1fr 43px 66px 44px}
+ #app .typeLine{grid-template-columns:10px 1fr 43px 66px 44px}
+}
+
 .compareLink{display:inline-flex;gap:8px;align-items:center;padding:6px 0;color:var(--accent);border:0;background:none}
 #app[data-design]{
  --bg:#f5f6f8;--panel:#fff;--input:#f0f2f5;--ink:#181b21;--muted:#515865;--line:#d5d9df;
@@ -238,17 +277,8 @@ main:has(.summaryStrip) h1{display:none}
 .reviewTitle button,#app[data-design] #appearance{padding:4px 10px;font-size:12px;height:31px;border-radius:var(--radius);gap:6px}
 .reviewTitle svg{width:16px;height:16px}
 [data-design] .explorer{margin:0;border-radius:var(--radius)}
-[data-design] .explorerTop{padding:7px 10px}
-[data-design] .explorerTop>span{margin-inline-start:auto;font-weight:550}
-[data-design] :is(.branches td,.branches th,.typeHead,.typeLine){height:var(--row);font-size:var(--label)}
-[data-design] .branches table{min-width:530px}
-[data-design] .branch .node svg{fill:none;stroke:var(--accent);stroke-width:1.7}
-[data-design] .mapTitle{padding:6px 10px;justify-content:space-between}
 [data-design] .mosaic{height:max(252px,calc(100dvh - var(--tablesHeight) - 222px))}
-[data-design] .mosaic .caption{background:#23252d}
-[data-design] .explorer .hint{padding:5px 9px}
 [data-design] :focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
-[data-design] .leaf:focus-visible{outline-color:white}
 [data-design=ledger] .board{display:grid;grid-template-columns:minmax(0,1fr) 224px;gap:20px;align-items:start}
 .ranking{grid-column:2;grid-row:1;padding-top:8px}
 .ranking h2{font-size:16px;margin-bottom:10px}
@@ -258,7 +288,6 @@ main:has(.summaryStrip) h1{display:none}
 .rank>i{grid-row:2;grid-column:1/-1;background:var(--line);height:5px;border-radius:4px;overflow:hidden}
 .rank i i{display:block;height:100%;background:var(--accent)}
 [data-design=ledger] .leaf{background-image:none;box-shadow:inset 0 0 0 1px var(--panel)}
-[data-design=atlas] .mapTitle{border-top:1px solid var(--line)}
 [data-design=atlas] .mosaic{height:max(290px,calc(100dvh - var(--tablesHeight) - 222px))}
 @media(max-width:1199px){
  [data-design=ledger] .board{display:block}
@@ -273,27 +302,6 @@ main:has(.summaryStrip) h1{display:none}
  #app[data-design] .reviewTitle h1{font-size:16px}
  .reviewTitle{padding:8px 0}
  [data-design] .mosaic{height:300px}
- [data-design] .explorerTop{gap:4px}
- [data-design] .crumbs{overflow:auto;flex-wrap:nowrap}
- [data-design] .crumb{flex:none}
- [data-design] .horizontal{display:none}
-}
-[data-design] .share i{background:var(--accent)!important}
-[data-design] .crumbs{max-width:100%;overflow-wrap:anywhere}
-[data-design] .crumb{white-space:normal;overflow-wrap:anywhere}
-[data-design] .branches th:first-child{width:34%}
-[data-design] .branches th:last-child{width:20%}
-[data-design].roomy .branches table{min-width:620px}
-[data-design] .mosaic .leaf bdi{background:#101720aa;border-radius:2px;padding-inline:2px}
-[data-design] .mosaic .caption{line-height:1}
-@media(min-width:691px) and (max-width:920px){
- [data-design] .branches table{min-width:385px}
- [data-design] .branches :is(td,th):nth-child(5){display:none}
- [data-design] .branches th:first-child{width:40%}
- [data-design] .branches th:nth-child(4){width:15%}
- [data-design] .types :is(.typeHead,.typeLine){min-width:235px;gap:3px}
- [data-design] .typeHead{grid-template-columns:1fr 43px 66px 44px}
- [data-design] .typeLine{grid-template-columns:10px 1fr 43px 66px 44px}
 }
 </style>
 <body><div id="app"><main><h1>Declutter</h1>
@@ -538,7 +546,10 @@ const storageSize=n=>{
  return path(+(n/1024**power).toFixed(2)+' '+['B','KiB','MiB','GiB','TiB','PiB'][power])
 }
 const storageDate=n=>n?String(n).replace(/(\d{4})(\d\d)(\d\d)/,'$1-$2-$3'):'—'
-function storageView(){
+function densityButton(){
+ return button('density',icon('M4 6h16M4 12h16M4 18h16')+(app.classList?.contains('roomy')?t('Compact','فشرده'):t('Roomy','باز')),'link')
+}
+function storageView(mapFirst=true,comparison=false){
  const e=explorer,focus=e.focus
  const trail=[]
  for(let p=focus;p;p=p.parent)trail.unshift(button('st-go-'+p.id,path(escapeLabel(p.name)),'crumb'))
@@ -561,7 +572,7 @@ function storageView(){
        button('st-hit-'+n.id,(n.children?symbol('folder'):dot(color(n)))+path(escapeLabel(n.name)),'node')+
        (mark?'<span class="tag">'+mark+'</span>':'')+
        (desktop&&n.ref>=0?button('guard'+n.ref,symbol('lock'),n.locked?'locked':'guardButton').replace('<button','<button aria-label="'+(n.locked?t('Unlock','باز کردن'):t('Lock','قفل'))+'"'):'')+
-       '</div></td><td>'+storageSize(n.size)+'<div class="share" title="'+pct.toFixed(2)+'%"><i style="width:'+pct+'%;background:'+color(n)+'"></i></div></td><td>'+storageSize(n.allocated)+'</td><td>'+n.count.toLocaleString()+'</td><td>'+path(storageDate(n.modified))+'</td></tr>'+
+       '</div></td><td>'+storageSize(n.size)+'<div class="share" title="'+pct.toFixed(2)+'%"><i style="width:'+pct+'%"></i></div></td><td>'+storageSize(n.allocated)+'</td><td>'+n.count.toLocaleString()+'</td><td>'+path(storageDate(n.modified))+'</td></tr>'+
        (e.open.has(n.id)?rows(n,depth+1):'')
    }).join('')+(list.length>limit?'<tr><td colspan="5">'+button('st-more-'+folder.id,t('Show more','بیشتر')+' · '+(list.length-limit),'link')+'</td></tr>':'')
  }
@@ -574,14 +585,15 @@ function storageView(){
  const selected=e.active
  const detail=selected===focus?'':split(path(escapeLabel(fullName(selected)))+' · '+storageSize(selected.size)+' · '+(selected.parent.size?100*selected.size/selected.parent.size:0).toFixed(2)+'% '+t('of parent','از پوشه بالاتر')+(selected.children?button('st-go-'+selected.id,t('Open folder','باز کردن پوشه'),'link'):''))
  const divider=(axis,label)=>'<div role="separator" tabindex="0" aria-label="'+label+'" aria-orientation="'+axis+'" class="divider '+axis+'"></div>'
- return '<section class="explorer"><div class="explorerTop"><div class="crumbs">'+trail.join(' / ')+'</div>'+
- '<span>'+storageSize(focus.size)+' · '+focus.count.toLocaleString()+t(' files',' فایل')+'</span><span>'+t('Flagged for review','برای بررسی')+' · '+storageSize(focus.review)+'</span></div>'+
- '<div class="storageGrid"><div class="branches"><table><thead><tr>'+head+'</tr></thead><tbody>'+rows(focus,0)+'</tbody></table></div>'+
+ const top='<section class="explorer"'+(mapFirst?' data-map-first':'')+'><div class="explorerTop"><div class="crumbs">'+trail.join(' / ')+'</div>'+
+ '<span>'+storageSize(focus.size)+' · '+focus.count.toLocaleString()+t(' files',' فایل')+'</span><span>'+t('Flagged for review','برای بررسی')+' · '+storageSize(focus.review)+'</span>'+(comparison?'':densityButton())+'</div>'
+ const tables='<div class="storageGrid"><div class="branches"><table><thead><tr>'+head+'</tr></thead><tbody>'+rows(focus,0)+'</tbody></table></div>'+
  divider('vertical',t('Folder panel width','عرض پوشه‌ها'))+
- '<div class="types"><div class="typeHead"><b>'+t('File types','نوع فایل')+'</b><span>%</span><span>'+t('Size','حجم')+'</span><span>'+t('Files','فایل‌ها')+'</span></div>'+types+(stats.list.length>(e.typeLimit||100)?button('st-types-0',t('More','بیشتر'),'link'):'')+'</div></div>'+
- divider('horizontal',t('Table height','ارتفاع جدول'))+
- '<div class="mapTitle">'+title(t('Storage map','نقشه حافظه'))+note(t('Double-click a folder to explore · Hover a file type to highlight','برای ورود دوبار کلیک کنید · برای برجسته کردن نشانگر را روی نوع فایل ببرید'))+'</div>'+
- storageMapTiles(e,stats)+detail+
+ '<div class="types"><div class="typeHead"><b>'+t('File types','نوع فایل')+'</b><span>%</span><span>'+t('Size','حجم')+'</span><span>'+t('Files','فایل‌ها')+'</span></div>'+types+(stats.list.length>(e.typeLimit||100)?button('st-types-0',t('More','بیشتر'),'link'):'')+'</div></div>'
+ const handle=divider('horizontal',t('Table height','ارتفاع جدول'))
+ const map='<div class="mapTitle">'+title(t('Storage map','نقشه حافظه'))+note(t('Double-click a folder to explore · Hover a file type to highlight','برای ورود دوبار کلیک کنید · برای برجسته کردن نشانگر را روی نوع فایل ببرید'))+'</div>'+
+ storageMapTiles(e,stats)
+ return top+(mapFirst?map+handle+tables:tables+handle+map)+detail+
  '<div class="hint">'+t('Scanned files only · Modified shows the latest file date · Flagged bytes are not guaranteed savings.','فقط فایل‌های اسکن‌شده · تاریخ آخرین تغییر فایل · فضای بازیابی قطعی نیست.')+'</div></section>'
 }
 function fullName(n){
@@ -672,7 +684,7 @@ function wireExplorer(){
  app.addEventListener('pointermove',event=>{
    if(!drag)return
    const {axis,rect}=drag
-   resize(axis,axis==='vertical'?100*(fa?rect.right-event.clientX:event.clientX-rect.left)/rect.width:drag.height+(event.clientY-drag.start)*(app.dataset.design==='atlas'?-1:1))
+   resize(axis,axis==='vertical'?100*(fa?rect.right-event.clientX:event.clientX-rect.left)/rect.width:drag.height+(event.clientY-drag.start)*(app.querySelector('[data-map-first]')?-1:1))
  })
  app.addEventListener('lostpointercapture',()=>{drag=null})
  app.addEventListener('keydown',event=>{
@@ -681,7 +693,7 @@ function wireExplorer(){
    const axis=event.target.getAttribute('aria-orientation')
    const grid=app.querySelector('.storageGrid')
    const step=['ArrowRight','ArrowDown'].includes(event.key)?1:-1
-   resize(axis,axis==='vertical'?100*grid.firstElementChild.offsetWidth/grid.offsetWidth+step*(fa?-3:3):app.querySelector('.branches').offsetHeight+step*(app.dataset.design==='atlas'?-14:14))
+   resize(axis,axis==='vertical'?100*grid.firstElementChild.offsetWidth/grid.offsetWidth+step*(fa?-3:3):app.querySelector('.branches').offsetHeight+step*(app.querySelector('[data-map-first]')?-14:14))
  })
  function highlight(event){
    const line=event.target.closest('.typeLine')
@@ -731,7 +743,7 @@ if(typeof module!=='undefined')module.exports={storageTree,ordered,breakdown,rec
 // Browser-only design review. The fixture never enters the scan or preview model.
 const directions=['graphite','ledger','atlas']
 const designActive=()=>directions.includes(globalThis.location?.hash.slice(1))
-const designLink=()=>'<a class="compareLink" href="#graphite">'+symbol('apps')+t('Compare three storage layouts','مقایسه سه چیدمان حافظه')+'</a>'
+const designLink=()=>'<a class="compareLink" href="#atlas">'+symbol('apps')+t('Compare three storage layouts','مقایسه سه چیدمان حافظه')+'</a>'
 let demoTree,previousTree,previousTheme
 function initDesign(){
  globalThis.addEventListener?.('hashchange',()=>{
@@ -780,7 +792,6 @@ function demoDrive(){
 function designAction(id){
  if(id==='lang')fa=!fa
  else if(id==='appearance')theme=darkMode()?1:2
- else if(id==='density')app.classList.toggle('roomy')
  else return
  render()
 }
@@ -809,21 +820,14 @@ function renderDesign(){
  }).join('')
  const ledger=variant==='ledger'?'<div class="ranking"><h2>'+t('Largest items','بزرگ‌ترین موارد')+'</h2>'+bar+'</div>':''
  const heading=t('Storage explorer','مرور حافظه')
- const controls=button('density',icon('M4 6h16M4 12h16M4 18h16')+ (app.classList.contains('roomy')?t('Compact','فشرده'):t('Roomy','باز')))+
+ const controls=densityButton()+
    button('lang',fa?'English':'فارسی')+button('appearance',symbol(darkMode()?'sun':'moon')).replace('<button','<button aria-label="'+t('Toggle theme','تغییر پوسته')+'"')
  app.innerHTML='<main><div class="reviewBar"><a href="#" class="return">'+symbol('arrow')+'Declutter</a><div class="variants" dir="ltr">'+tabs+'</div><small>'+demo+'</small></div>'+
  '<div class="reviewTitle"><h1>'+symbol('disk')+heading+'</h1><div class="row">'+controls+'</div></div>'+
- '<div class="board">'+ledger+storageView()+'</div></main>'
+ '<div class="board">'+ledger+storageView(variant==='atlas',true)+'</div></main>'
  const sec=app.querySelector('.explorer')
  sec.querySelector('.explorerTop>span:last-child').remove()
  sec.querySelector('.hint').textContent=t('Sizes are simulated. Select a tile to locate its file.','حجم‌ها فرضی است. برای یافتن فایل روی خانه کلیک کنید.')
- if(variant==='atlas'){
-   const grid=sec.querySelector('.storageGrid')
-   sec.insertBefore(sec.querySelector('.mapTitle'),grid)
-   const map=sec.querySelector('.mosaic')
-   if(map)sec.insertBefore(map,grid)
-   sec.insertBefore(sec.querySelector('.horizontal'),grid)
- }
  for(const p of panels)if(p)app.querySelector(p[0]).scrollTo(p[1],p[2])
  document.getElementById(active)?.focus({preventScroll:true})
 }
@@ -1065,6 +1069,7 @@ app.onclick=async e=>{
  if(el.dataset?.parent)return storageClick('st-go-'+el.dataset.parent)
  if(el.classList?.contains('typeLine'))return
  if(id.startsWith('st-')){storageClick(id);return}
+ if(id==='density'){app.classList.toggle('roomy');render();return}
  if(!desktop&&designActive())return designAction(id)
  if(desktop&&desktopClick(id))return
  if(id==='confirmItem'&&pendingItem!==null)cleanup.choose(pendingItem,true)

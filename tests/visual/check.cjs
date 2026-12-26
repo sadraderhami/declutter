@@ -57,7 +57,15 @@ async function test(){
   await page.locator('.split .link').click()
   assert.equal(await page.locator('.crumb').count(),2)
   await page.locator('.return').click()
-  await page.waitForSelector('#start')
+  await page.click('#start')
+  await page.waitForSelector('.explorer[data-map-first] .mosaic')
+  const top=async selector=>(await page.locator(selector).boundingBox()).y
+  assert.ok(await top('.mosaic')<await top('.storageGrid'))
+  await page.click('#density')
+  assert.equal(await page.locator('.branches tbody tr').first().evaluate(el=>el.offsetHeight),38)
+  await page.locator('.horizontal').press('ArrowDown')
+  assert.ok(await page.evaluate(()=>document.querySelector('#app').style.getPropertyValue('--tablesHeight').endsWith('px')))
+  assert.equal(await page.locator('.explorer input:checked').count(),0)
   assert.deepEqual(errors,[])
  }finally{await browser.close()}
 }

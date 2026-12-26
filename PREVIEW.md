@@ -6,6 +6,8 @@ This unsigned experimental build is for fixed local NTFS drives and folders. Win
 
 The executable embeds the dashboard and uses the existing WebView2 runtime. Extract into a writable local folder. The runtime stores its profile under DeclutterData beside the executable. Declutter does not install a browser. If startup fails, the title identifies the native fallback. Use the --native switch to open that version deliberately.
 
+Atlas shows the storage map above the folder and file type tables. Choose Roomy for larger rows. Drag the horizontal divider or focus it and press the up or down arrow. The native fallback keeps its list view.
+
 **Auto** checks for a running Everything 1.4.1.1032 x64 process matching the tested executable. It sends the selected root to that local instance and queries its existing index. Declutter does not start Everything, install its service or rebuild the index. If the process is absent, different or fails validation, results say **Windows (fallback)**. Everything results include indexed files only. Missing files and user index exclusions may be invisible. For a directory walk including empty folders choose **Windows** in the dashboard.
 
 ## First scan

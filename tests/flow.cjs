@@ -82,6 +82,8 @@ async function flow(){
  await click('home')
  await click('start')
  for(let i=0;i<25;i++)context.tick()
+ see('data-map-first');see('class="mosaic"');see('class="storageGrid"');see('id="density"')
+ assert.ok(app.innerHTML.indexOf('class="mosaic"')<app.innerHTML.indexOf('class="storageGrid"'))
  await click('skipped')
  see('Access denied')
  await click('tab1')
