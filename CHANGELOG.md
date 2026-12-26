@@ -81,3 +81,5 @@ For future entries, record version, date, changes, fixes, safety implications, t
 ### 2026-12-26 • Storage explorer
 
 - Preserve metadata for all eligible files independently of cleanup suggestions. Query allocation from the open metadata handle, retain UTC dates and stream 2,048 rows per request to the local dashboard. Missing allocation stays unknown. No additional file-content reads or deletion actions.
+- Added expandable, size-sorted results with file counts, parent shares, allocation, latest modification, matching extension colors and a linked treemap. Folder navigation is independent of simulation picks. Added accessible controls and retained table scroll positions.
+- [Windows CI](https://github.com/sadraderhami/declutter/actions/runs/51853952344) passed after wiring the storage batch handler. Verified Mac sample drill-down, highlighting and narrow-screen layout. All five Node suites and Clang category and policy checks passed locally. A synthetic 380,000-file tree test verified totals. Real Windows drive memory, performance and layout at high DPI remain to be checked.

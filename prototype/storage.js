@@ -114,20 +114,20 @@ function storageView(){
    const list=folder.sorted,limit=e.limits.get(folder.id)||60
    return list.slice(0,limit).map(n=>{
      const pct=folder.size?100*n.size/folder.size:0
-     const twist=n.children?.length?button('st-fold-'+n.id,e.open.has(n.id)?'▾':'▸','twist'):''
+     const twist=n.children?.length?button('st-fold-'+n.id,e.open.has(n.id)?'▾':'▸','twist').replace('<button','<button aria-expanded="'+e.open.has(n.id)+'" aria-label="'+t('Expand or collapse folder','باز یا بسته کردن پوشه')+'"'):''
      const check=n.ref<0?'':'<input type="checkbox" aria-label="'+t('Include in preview','افزودن به پیش‌نمایش')+'" id="'+(desktop?'file':'pickTree')+n.ref+'" '+(n.picked?'checked ':'')+(n.locked?'disabled':'')+'>'
      const mark=n.ref<0?'':n.group?'#'+n.group:n.large?t('Large','حجیم'):n.old?t('Old','قدیمی'):t('Empty','خالی')
      return '<tr class="'+(e.active===n?'focused':'')+'"><td><div class="branch" style="padding-inline-start:'+Math.min(130,depth*16)+'px">'+twist+check+
        button('st-hit-'+n.id,(n.children?symbol('folder'):dot(color(n)))+path(escapeLabel(n.name)),'node')+
        (mark?'<span class="tag">'+mark+'</span>':'')+
-       (desktop&&n.ref>=0?button('guard'+n.ref,symbol('lock'),n.locked?'locked':'guardButton'):'')+
+       (desktop&&n.ref>=0?button('guard'+n.ref,symbol('lock'),n.locked?'locked':'guardButton').replace('<button','<button aria-label="'+(n.locked?t('Unlock','باز کردن'):t('Lock','قفل'))+'"'):'')+
        '</div></td><td>'+storageSize(n.size)+'<div class="share" title="'+pct.toFixed(2)+'%"><i style="width:'+pct+'%;background:'+color(n)+'"></i></div></td><td>'+storageSize(n.allocated)+'</td><td>'+n.count.toLocaleString()+'</td><td>'+path(storageDate(n.modified))+'</td></tr>'+
        (e.open.has(n.id)?rows(n,depth+1):'')
    }).join('')+(list.length>limit?'<tr><td colspan="5">'+button('st-more-'+folder.id,t('Show more','بیشتر')+' · '+(list.length-limit),'link')+'</td></tr>':'')
  }
  const types=stats.list.slice(0,e.typeLimit||100).map(a=>'<div class="typeLine">'+dot(a.color)+path(a.ext?'.'+escapeLabel(a.ext):t('No extension','بدون پسوند'))+'<span>'+a.count.toLocaleString()+'</span><b>'+storageSize(a.size)+'</b></div>').join('')
  const selected=e.active
- const detail=selected===focus?'':split(path(escapeLabel(selected.name))+' · '+storageSize(selected.size)+(selected.children?button('st-go-'+selected.id,t('Open folder','باز کردن پوشه'),'link'):''))
+ const detail=selected===focus?'':split(path(escapeLabel(selected.name))+' · '+storageSize(selected.size)+' · '+(selected.parent.size?100*selected.size/selected.parent.size:0).toFixed(2)+'% '+t('of parent','از پوشه بالاتر')+(selected.children?button('st-go-'+selected.id,t('Open folder','باز کردن پوشه'),'link'):''))
  return '<section class="explorer"><div class="crumbs">'+trail.join(' / ')+'</div>'+
  split(title(storageSize(focus.size)+' · '+focus.count.toLocaleString()+t(' files',' فایل'))+note(t('Flagged for review','برای بررسی')+' · '+storageSize(focus.review)))+
  '<div class="storageGrid"><div class="branches"><table><thead><tr>'+head+'</tr></thead><tbody>'+rows(focus,0)+'</tbody></table></div>'+
@@ -188,10 +188,11 @@ function storageClick(id){
      }
    }
  }
- const panel=app.querySelector?.('.branches'),scroll=panel?.scrollTop
  render()
- const next=app.querySelector?.('.branches')
- if(next && scroll && action!=='go')next.scrollTop=scroll
+ if(action==='go'||action==='sort'){
+   const panel=app.querySelector?.('.branches')
+   if(panel)panel.scrollTop=0
+ }
  if(action==='tile')app.querySelector?.('.focused')?.scrollIntoView({block:'nearest'})
 }
 if(typeof module!=='undefined')module.exports={storageTree,ordered,breakdown,rectangles}

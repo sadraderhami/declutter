@@ -149,6 +149,10 @@ function diagnostics(){
 }
 function render(){
  const focus=document.activeElement.id
+ const positions=['.branches','.types'].map(selector=>{
+   const el=app.querySelector?.(selector)
+   return el?[selector,el.scrollLeft,el.scrollTop]:null
+ })
  const doc=document.documentElement
  doc.dir=fa?'rtl':'ltr';doc.lang=fa?'fa':'en'
  doc.classList.toggle('dark',theme===2||(!theme&&system.matches))
@@ -169,7 +173,10 @@ function render(){
  const el=document.getElementById(focus)
  if(el?.closest('details'))el.closest('details').open=true
  if(el&&!el.disabled)el.focus({preventScroll:true})
- else if(focus)document.querySelector('h1').focus()
+ else if(focus)document.querySelector('h1').focus({preventScroll:true})
+ for(const position of positions){
+   if(position)app.querySelector(position[0])?.scrollTo(position[1],position[2])
+ }
 }
 function rule(key,value){
  section=1

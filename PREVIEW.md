@@ -28,3 +28,9 @@ Choose **Drive or folder**, select a fixed NTFS drive under **This PC**, then us
 - **Applications** starts empty. Choose **List / refresh** to read local desktop registrations. Sort by name or reported size. Missing sizes appear as Unknown. Registrations may overlap or omit programs. Usage tracking, Store inventory and uninstall commands are unavailable.
 - **Browser cleanup** and **Temporary files** use fictional entries only. Switch browsers using the browser menu. Advanced mode reveals developer caches. Preview includes picks across all sample lists, including hidden ones. Folder results stay separate.
 - **Protection rules** applies to sample categories only. Select a category and choose a rule. Excluding or locking clears its selections. Allowing review requires confirmation when it reduces protection. Built-in scan exclusions cannot be changed here.
+
+## Exploring scan results
+
+In the WebView2 dashboard, the initial table shows the largest entries first. Use the disclosure arrows to expand folders, click a column to sort, or double-click a folder in the tree or map to enter it. The breadcrumb goes back up. Select a colored tile to locate its row. Highlighting never checks a box. Checkboxes apply only to review suggestions. Use Preview to inspect your picks.
+
+Sizes cover eligible scanned files. Exclusions, access errors and gaps in the Everything index can make totals incomplete. Bars show each entry’s share of its parent. Allocated is the allocation reported by Windows, with a dash for unknown. Folder dates use the newest included file modification date in UTC. The map uses logical bytes, groups smaller entries as Other and omits zero-byte entries. File colors match the extension list. Folder headers use dark teal. Flagged bytes are the total size of suggestions and can include multiple copies of the same file.
