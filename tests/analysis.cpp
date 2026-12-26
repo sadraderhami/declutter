@@ -26,14 +26,14 @@ int main() {
     {
         portable::Store prefs;
         prefs.open(data);
-        CHECK(prefs.writable && prefs.state.set("1122"));
+        CHECK(prefs.firstVisit && prefs.writable && prefs.state.set("1122"));
         prefs.state.add({1,10,2,0,54,100});
         CHECK(prefs.save());
     }
     {
         portable::Store prefs;
         prefs.open(data);
-        CHECK(prefs.writable && prefs.state.options=="1122" && prefs.state.history.size()==1);
+        CHECK(!prefs.firstVisit && prefs.writable && prefs.state.options=="1122" && prefs.state.history.size()==1);
         prefs.state.history.clear();
         CHECK(prefs.save());
     }

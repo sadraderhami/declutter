@@ -10,7 +10,7 @@ template<class Data> struct FileStore {
     Data state;
     scan::Handle directory;
     scan::Path path;
-    bool writable=false;
+    bool writable=false,firstVisit=false;
     void open(const scan::Path& dir) {
         directory=scan::hold(CreateFileW(dir.c_str(),FILE_READ_ATTRIBUTES,FILE_SHARE_READ|FILE_SHARE_WRITE,
             nullptr,OPEN_EXISTING,FILE_FLAG_BACKUP_SEMANTICS|FILE_FLAG_OPEN_REPARSE_POINT,nullptr));
@@ -23,6 +23,7 @@ template<class Data> struct FileStore {
             FILE_FLAG_OPEN_REPARSE_POINT|FILE_FLAG_OPEN_NO_RECALL,nullptr));
         if(!file){
             writable=GetLastError()==ERROR_FILE_NOT_FOUND;
+            firstVisit=writable;
             return;
         }
         if(!GetFileInformationByHandle(file.get(),&info) || info.nNumberOfLinks!=1 ||
@@ -45,6 +46,7 @@ template<class Data> struct FileStore {
                 written==data.size() && FlushFileBuffers(file.get());
         file.reset();
         if(ok) ok=MoveFileExW(pending.c_str(),path.c_str(),MOVEFILE_REPLACE_EXISTING|MOVEFILE_WRITE_THROUGH)!=FALSE;
+        if(ok) firstVisit=false;
         writable=ok;
         return ok;
     }

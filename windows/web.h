@@ -88,7 +88,7 @@ void postState(int changed=-1){
     out<<L"],\"cacheAvailable\":"<<scanCache.writable<<L",\"cacheEnabled\":"<<scanCache.state.enabled
        <<L",\"reused\":"<<review.reused;
     const auto& options=store.state.options;
-    out<<L",\"preferences\":\""<<Path(options.begin(),options.end())<<L"\",\"portable\":"<<store.writable
+    out<<L",\"preferences\":\""<<Path(options.begin(),options.end())<<L"\",\"portable\":"<<store.writable<<L",\"firstVisit\":"<<store.firstVisit
        <<L",\"files\":"<<review.scanned<<L",\"ms\":"<<review.ms<<L",\"read\":"<<review.read
        <<L",\"errors\":"<<review.errors<<L",\"skipped\":"<<review.skipped<<L",\"history\":[";
     for(auto i=history.rbegin();i!=history.rend();++i){

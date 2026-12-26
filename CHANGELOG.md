@@ -151,3 +151,8 @@ For future entries, record version, date, changes, fixes, safety implications, t
 
 - [Windows Server 52014445250](https://github.com/sadraderhami/declutter/actions/runs/52014445250) passed the cold and repeated scan checks. The repeated scan read fewer bytes and retained a full byte comparison of both copies.
 - Added a separate manual metadata check for standard browser disk caches and top-level temporary files. Restrict measurement to specific Local AppData locations, skip links and return only aggregate counts. The demo remains separate. Local bridge and guided checks passed. Added synthetic Windows fixtures for known locations, exclusions, missing data, cancellation and unchanged manifests.
+
+### 2026-12-27 • Desktop handoff
+
+- Both jobs in [run 52014711633](https://github.com/sadraderhami/declutter/actions/runs/52014711633) passed, including synthetic cache and Temp folder checks. Added a dismissible bilingual first-scan guide and a What’s New section. Updated the walkthrough to distinguish persistent dashboard summaries from the native session.
+- Release gates include desktop validation, outstanding scanner coverage and resource checks, and licensing. No public beta release has been made.

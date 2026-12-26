@@ -10,7 +10,7 @@ const script=html.split('<script>')[1].split('</script>')[0]
 assert.ok(html.includes("script-src 'sha256-"+require('node:crypto').createHash('sha256').update(script).digest('base64')+"'"))
 vm.runInContext(script,context)
 assert.equal(calls.pop(),'init')
-const state={preferences:'0011',portable:true,cacheAvailable:true,cacheEnabled:false,root:'F:\\',disk:{name:'F:\\',free:1024,total:4096},rows:[],history:[],selected:0,count:0,total:0}
+const state={preferences:'0011',firstVisit:true,portable:true,cacheAvailable:true,cacheEnabled:false,root:'F:\\',disk:{name:'F:\\',free:1024,total:4096},rows:[],history:[],selected:0,count:0,total:0}
 const update=()=>receive({data:state})
 const see=x=>assert.ok(app.innerHTML.includes(x),x)
 const click=async id=>{see('id="'+id+'"');await app.onclick({target:{closest:()=>({id})}})}
@@ -18,7 +18,10 @@ async function run(){
  update()
  assert.equal(calls.pop(),'ready')
  assert.equal(vm.runInContext('theme',context),1)
- await click('nav-settings');update();see('Scan resources');see('DeclutterData')
+ see('Quick checks file details')
+ await click('dismissGuide')
+ assert.ok(!app.innerHTML.includes('id="dismissGuide"'))
+ await click('nav-settings');update();see('Scan resources');see('DeclutterData');see('What’s new')
  see('Enable cache');await click('enableCache');assert.equal(calls.pop(),'enableCache')
  state.cacheEnabled=true;update();see('Disable and clear');await click('clearCache');assert.equal(calls.pop(),'clearCache')
  app.onchange({target:{id:'preset',selectedIndex:0}})

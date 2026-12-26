@@ -44,7 +44,7 @@ The Windows harness and UI now share index.h. The original SDK harness remains i
 
 analysis.h derives flags once per relative path, records identity and modification time, groups nonempty sizes, filters on the first 4 KiB and full SHA-256 via Windows CNG, then compares bytes using independent handles and rechecks metadata. The Czkawka core README describes a Rust scanning library. This experiment uses the existing C++ index and guarded handles to avoid a second traversal and Rust packaging until candidate injection and dependency review are resolved. It does not claim equivalence or bundle Czkawka.
 
-app.cpp uses the Win32 message loop, one worker and cooperative pause/cancel. A scan produces an in-memory review. Simple and Advanced share selections, transient locks and a numeric clipboard report. The last ten aggregate summaries are session-only. No durable settings, path logs, cache or diagnostic ZIP are written.
+app.cpp uses the Win32 message loop, one worker and cooperative pause/cancel. A scan produces an in-memory review. Simple and Advanced share selections, transient locks and a numeric clipboard report. In the native fallback, the last ten aggregate summaries are session-only. The dashboard has additional portable storage and reporting features described below.
 
 ## Embedded dashboard and scanner selection
 

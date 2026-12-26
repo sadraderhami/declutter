@@ -19,7 +19,12 @@ function desktopDrive(){
  '<div class="bar"><i class="c0" style="flex:'+(d.total-d.free)+'"></i><i class="c3" style="flex:'+d.free+'"></i></div>'+
  '<div class="legend">'+[t('Used','مصرف شده'),t('Available','آزاد')].map((name,i)=>'<div class="key"><span><i class="c'+(i?3:0)+'"></i>'+name+'</span><b>'+bytes(i?d.free:d.total-d.free)+'</b></div>').join('')+'</div>','drive')
 }
-let guided=null,step=0
+let guided=null,step=0,showGuide=false
+function scanGuide(){
+ return box(split(title(t('Your first scan','اولین اسکن'))+button('dismissGuide',t('Dismiss','بستن'),'link'))+
+   note(t('Quick checks file details. Smart also reads files to compare exact copies.','اسکن سریع مشخصات فایل را بررسی می‌کند. اسکن هوشمند محتوا را هم برای تشخیص نسخه‌های یکسان می‌خواند.'))+
+   note(t('Review suggestions, then check only the items you want to preview. This version cannot delete or restore files.','پیشنهادها را بررسی کنید و فقط موارد دلخواه را برای پیش‌نمایش علامت بزنید. این نسخه امکان حذف یا بازیابی فایل ندارد.')),'tour')
+}
 const kindLabel=k=>['',t('Temporary file','فایل موقت'),t('Installer','نصاب'),t('Archive','بایگانی'),t('Screenshot','تصویر صفحه')][k]||''
 function reviewGroups(){
  const groups=[],copies=new Map()
@@ -62,7 +67,7 @@ function desktopHome(){
  button('runNative',symbol('scan')+t('Start scan','شروع اسکن'),live.root?'primary':'',!live.root||live.measuring>=0)+'</div>'+
  row(t('Flag files older than','علامت‌گذاری فایل‌های قدیمی‌تر از')+select('cutoff',t('Flag files older than','علامت‌گذاری فایل‌های قدیمی‌تر از'),[3,6,12,24,60].map(n=>n+t(' months',' ماه')),ageIndex))+
  '<div class="coverage">'+symbol('shield')+t('Protected locations are skipped.','مسیرهای محافظت‌شده رد می‌شوند.')+button('rules',t('View exclusions','مشاهده استثناها'),'link')+'</div>')
- if(!live.done)return (live.measuring>=0?note(t('A size check is running. Wait for it to finish or cancel it.','بررسی حجم در حال اجراست. تا پایان آن صبر کنید یا آن را لغو کنید.'))+button('cancelMeasurement',t('Cancel size check','لغو بررسی حجم')):'')+(live.canceled?note(t('Scan canceled. No files changed.','اسکن لغو شد. فایلی تغییر نکرد.')):'')+desktopDrive()+picker
+ if(!live.done)return (live.measuring>=0?note(t('A size check is running. Wait for it to finish or cancel it.','بررسی حجم در حال اجراست. تا پایان آن صبر کنید یا آن را لغو کنید.'))+button('cancelMeasurement',t('Cancel size check','لغو بررسی حجم')):'')+(live.canceled?note(t('Scan canceled. No files changed.','اسکن لغو شد. فایلی تغییر نکرد.')):'')+(showGuide?scanGuide()+picker+desktopDrive():desktopDrive()+picker)
  return box(split(title(t('Scan results','نتایج اسکن'))+
  (explorer?.suggestions.size?button('reviewScan',t('Review suggestions','بررسی پیشنهادها')):'')+button('resetScan',t('New scan','اسکن جدید')))+
  note(path(safe(live.root)))+note(safe(live.summary))+
@@ -145,7 +150,11 @@ function desktopPages(p){
        'اختیاری است. شناسه، تاریخ، اندازه و اثر انگشت فایل در DeclutterData ذخیره می‌شود تا اسکن بعدی سریع‌تر باشد. اثر انگشت می‌تواند فایل شناخته‌شده را مشخص کند. نسخه‌ها همچنان بایت‌به‌بایت مقایسه می‌شوند.'))+
      (!live.cacheAvailable?note(t('Disk cache unavailable.','کش دیسک در دسترس نیست.')):
        row(button('enableCache',live.cacheEnabled?t('Disable and clear','غیرفعال و پاک کردن'):t('Enable cache','فعال کردن کش'),'',live.busy)+
-         (live.cacheEnabled?button('clearCache',t('Clear cache','پاک کردن کش'),'link',live.busy):''))))
+         (live.cacheEnabled?button('clearCache',t('Clear cache','پاک کردن کش'),'link',live.busy):''))))+
+   box(title(t('What’s new','تازه‌ها'))+
+     note(t('Review exact copies together, measure cache sizes and save masked reports from Advanced results.','نسخه‌های یکسان را کنار هم ببینید، حجم کش را اندازه بگیرید و از نتایج پیشرفته گزارش بی‌نام ذخیره کنید.'))+
+     (!live.done&&!live.busy?button('showGuide',t('Show first scan guide','نمایش راهنمای اسکن اول'),'link'):''))
+
 }
 function desktopChange(el){
  if(el.id==='scanType')kind=el.selectedIndex
@@ -156,6 +165,8 @@ function desktopChange(el){
  return true
 }
 function desktopClick(id){
+ if(id==='dismissGuide'){showGuide=false;savePreferences();render();return true}
+ if(id==='showGuide'){showGuide=true;page='home';send('all');return true}
  if(id==='deviceView'||id==='sampleView'){deviceView=id==='deviceView';render();return true}
  if(id==='measureNow'){send('measure'+(page==='browser'?browserIndex:4));return true}
  if(id==='cancelMeasurement'){send(id);return true}
@@ -186,6 +197,8 @@ function connectDesktop(){
      buffered+=data.batch.length
      data=live
    }else{
+     if(!live)showGuide=!!data.firstVisit
+     if(data.done)showGuide=false
      if(!live && /^[01][01][012][012]$/.test(data.preferences)){
        const [language,mode,appearance,resource]=Array.from(data.preferences,Number)
        fa=!!language;advanced=!!mode;theme=appearance;preset=resource

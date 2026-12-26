@@ -27,3 +27,5 @@ At a stopping point, note the current milestone, commands run, test results, art
 - [x] Add display preferences, clearable count-only history and single-worker priority settings.
 - [x] Add masked HTML and CSV reports and an aggregate diagnostics ZIP.
 - [ ] Validate native Save dialogs and offline upgrades on Windows 10 and 11. Extend diagnostic coverage and verify resource limits.
+- [x] Provide a bilingual first-scan guide, a What’s New summary and separate on-demand measurements for standard cache and temporary file folders.
+- [ ] Confirm Windows 10 and 11 x64 results, review third-party notices and settle original-code license and attribution before a public beta tag.
