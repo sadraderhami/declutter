@@ -1,4 +1,4 @@
-constexpr int rail=210;
+constexpr int navHeight=52;
 int page=Overview, browser=0;
 demo::Categories categories;
 inventory::Catalog apps;
@@ -39,9 +39,8 @@ void fill(HDC dc,RECT area,COLORREF color,int radius=0){
 void background(HDC dc){
     RECT r{};GetClientRect(window,&r);
     fill(dc,r,base());
-    RECT sidebar{fa?r.right-rail:0,0,fa?r.right:rail,r.bottom};
-    fill(dc,sidebar,RGB(16,40,48));
-    RECT content{fa?16:rail+16,86,fa?r.right-rail-16:r.right-16,r.bottom-18};
+    fill(dc,{0,0,r.right,navHeight},RGB(16,40,48));
+    RECT content{16,navHeight+56,r.right-16,r.bottom-18};
     fill(dc,content,card(),24);
 
 }
@@ -62,9 +61,10 @@ void drawButton(const DRAWITEMSTRUCT& item){
         active?RGB(137,245,214):primary || (item.itemState&ODS_SELECTED)?RGB(255,255,255):nav?RGB(211,230,232):ink());
     wchar_t text[256]{};
     GetWindowTextW(item.hwndItem,text,256);
-    InflateRect(&r,nav?-14:-4,0);
-    DrawTextW(dc,text,-1,&r,DT_VCENTER|DT_SINGLELINE|DT_NOPREFIX|DT_END_ELLIPSIS|
-        (fa?DT_RTLREADING:0)|(nav?(fa?DT_RIGHT:DT_LEFT):DT_CENTER));
+    if(active) fill(dc,{r.left+12,r.bottom-3,r.right-12,r.bottom},RGB(137,245,214));
+    InflateRect(&r,-4,0);
+    DrawTextW(dc,text,-1,&r,DT_VCENTER|DT_SINGLELINE|DT_NOPREFIX|DT_END_ELLIPSIS|DT_CENTER|
+        (fa?DT_RTLREADING:0));
     if(item.itemState&ODS_FOCUS){InflateRect(&r,0,-4);DrawFocusRect(dc,&r);}
     SelectObject(dc,old);
 }
@@ -72,16 +72,17 @@ void drawButton(const DRAWITEMSTRUCT& item){
 void layout(){
     RECT rect{};
     GetClientRect(window,&rect);
-    int width=rect.right-rail-68, height=rect.bottom;
+    int width=rect.right-68, height=rect.bottom;
     auto place=[&](int id,int x,int y,int w,int h=38){
-        const int left=rail+34+x;
+        const int left=34+x;
         MoveWindow(widgets[id],fa?rect.right-left-w:left,y,w,h,TRUE);
     };
-    for(int id=Overview;id<End;++id)place(id,14-rail-34,94+(id-Overview)*50,rail-28,44);
-    place(Brand,24-rail-34,26,rail-40,40);
-    place(Header,0,25,width-340,46);
-    place(Mode,width-330,25,126);place(Language,width-196,25,94);place(Theme,width-94,25,94);
-    place(Location,0,102,width,28);
+    const int tabWidth=(rect.right-16)/(End-Overview);
+    for(int id=Overview;id<End;++id)place(id,10-34+(id-Overview)*tabWidth,6,tabWidth-4,navHeight-12);
+    place(Brand,0,navHeight+10,132,38);
+    place(Header,144,navHeight+10,width-484,38);
+    place(Mode,width-330,navHeight+9,126);place(Language,width-196,navHeight+9,94);place(Theme,width-94,navHeight+9,94);
+    place(Location,0,120,width,28);
     place(Status,0,155,width,27);
     const bool home=page==Overview, sample=page==Browser||page==Temporary;
     bool shown[End]{};

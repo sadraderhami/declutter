@@ -293,11 +293,7 @@ LRESULT CALLBACK procedure(HWND hwnd,UINT message,WPARAM wp,LPARAM lp){
     case WM_CTLCOLORSTATIC: case WM_CTLCOLORLISTBOX:{
         auto dc=reinterpret_cast<HDC>(wp);
         HWND child=reinterpret_cast<HWND>(lp);
-        if(child==widgets[Brand]){
-            SetTextColor(dc,RGB(133,244,215));SetDCBrushColor(dc,RGB(16,40,48));
-            SetBkColor(dc,RGB(16,40,48));return reinterpret_cast<LRESULT>(GetStockObject(DC_BRUSH));
-        }
-        const bool top=child==widgets[Header];
+        const bool top=child==widgets[Header] || child==widgets[Brand];
         SetTextColor(dc,ink());SetBkColor(dc,top?base():card());
         return reinterpret_cast<LRESULT>(top?paper:panel);
     }
@@ -374,6 +370,23 @@ int WINAPI wWinMain(HINSTANCE instance,HINSTANCE,PWSTR args,int show){
         CW_USEDEFAULT,CW_USEDEFAULT,1120,730,nullptr,nullptr,instance,nullptr);
     if(!mainWindow) return 3;
     if(Path(args)==L"--ui-test"){
+        // Hidden windows still expose child geometry in screen coordinates.
+        for(int direction=0;direction<2;++direction){
+            if(fa!=(direction==1)) return 7;
+            for(int target=Overview;target<End;++target){
+                command(target);
+                RECT header{},previous{};
+                if(page!=target || !GetWindowRect(widgets[Header],&header)) return 7;
+                for(int id=Overview;id<End;++id){
+                    RECT tab{};
+                    if(!GetWindowRect(widgets[id],&tab) || IsRectEmpty(&tab) || tab.bottom>header.top) return 7;
+                    if(id!=Overview && (tab.top!=previous.top || (fa?tab.right>previous.left:tab.left<previous.right))) return 7;
+                    previous=tab;
+                }
+            }
+            command(Language);
+        }
+        command(Overview);
         wchar_t dir[1024]{};
         DWORD length=GetFullPathNameW(L"fixture",1024,dir,nullptr);
         if(!length || length>=1024) return 5;
