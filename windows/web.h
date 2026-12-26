@@ -48,6 +48,7 @@ void postState(int changed=-1){
         out<<L",\"disk\":{\"name\":"<<quotedText(disk)<<L",\"free\":"<<available.QuadPart<<L",\"total\":"<<capacity.QuadPart<<L"}";
     size_t count=0;
     for(const auto& i:review.items) if(i.picked) ++count;
+    out<<L",\"noFlags\":"<<review.items.empty();
     size_t total=selectedOnly?count:review.items.size();
     if(offset>=total) offset=total?(total-1)/40*40:0;
     out<<L",\"count\":"<<count<<L",\"total\":"<<total<<L",\"offset\":"<<offset<<L",\"rows\":[";

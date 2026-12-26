@@ -20,3 +20,4 @@ At a stopping point, note the current milestone, commands run, test results, art
 - [ ] Check WebView2 parity and scaling on Windows 10 and 11 desktops.
 - [x] Add a repeatable walkthrough for all eight dashboard tabs and a fictional desktop gallery for Mac review.
 - [ ] Review the Windows captures alongside desktop DPI, file picker, keyboard and screen reader tests.
+- [x] Reviewed the first 18 WebView2 screenshots and corrected the sample-only preview.

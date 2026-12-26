@@ -7,7 +7,7 @@ function bytes(n){
  const i=n?Math.min(4,Math.floor(Math.log2(n)/10)):0
  return path(+(n/1024**i).toFixed(2)+' '+['B','KiB','MiB','GiB','TiB'][i])
 }
-const desktopLabel=()=>['browser','temporary'].includes(page)?t('Sample data · Simulation','داده نمونه · شبیه‌سازی'):t('On this device · Read only','روی این دستگاه · فقط خواندنی')
+const desktopLabel=()=>['browser','temporary'].includes(page)||(page==='preview'&&!live.count&&cleanup.plan().length)?t('Sample data · Simulation','داده نمونه · شبیه‌سازی'):t('On this device · Read only','روی این دستگاه · فقط خواندنی')
 function desktopDrive(){
  const d=live.disk
  if(!d)return ''
@@ -54,10 +54,19 @@ function desktopPages(p){
  note(t('Sample categories only','فقط دسته‌های نمونه'))+categoryPolicy()
  p.history[2]=()=>box(title(t('This session','این نشست'))+note(t('The last 10 scan summaries disappear when you close Declutter.','۱۰ خلاصه آخر با بستن برنامه پاک می‌شوند.'))+
  (live.history.length?live.history.map(x=>'<hr>'+note(safe(x))).join(''):note(t('No completed scans yet.','هنوز اسکنی کامل نشده است.'))+button('home',t('Go to overview','نمای کلی'),'link')))
- p.preview[2]=()=>box(title(t('Simulation · No changes','شبیه‌سازی · بدون تغییر'))+(live.count?note(live.count+t(' selected · ',' انتخاب شده · ')+bytes(live.selected))+fileResults():
- note(live.done?t('Nothing selected. Check files in the folder table to preview them.','چیزی انتخاب نشده است. فایل‌ها را در جدول پوشه‌ها انتخاب کنید.'):live.busy?t('Scan in progress. You can choose files when it finishes.','پس از پایان اسکن می‌توانید فایل‌ها را انتخاب کنید.'):t('Scan a drive or folder to preview your file choices.','برای پیش‌نمایش فایل‌ها ابتدا یک درایو یا پوشه را اسکن کنید.')))+
- button('home',live.done?t('Back to results','بازگشت به نتایج'):t('Go to overview','نمای کلی')))+
- (cleanup.plan().length?box(title(t('Separate samples','نمونه‌های جداگانه'))+extraPreview()+size(cleanup.total())):'')
+ p.preview[2]=()=>{
+   const samples=cleanup.plan().length
+   const back=button('home',live.done?t('Back to results','بازگشت به نتایج'):t('Go to overview','نمای کلی'))
+   const sampleList=samples?box(split(title(t('Sample selections','انتخاب‌های نمونه'))+size(cleanup.total()))+
+     note(t('Simulation only. No files will change.','فقط شبیه‌سازی است. هیچ فایلی تغییر نمی‌کند.'))+extraPreview()):''
+   if(samples&&!live.count)return sampleList+back
+   const empty=live.busy?t('Scan in progress. You can choose files when it finishes.','پس از پایان اسکن می‌توانید فایل‌ها را انتخاب کنید.'):
+     !live.done?t('Scan a drive or folder to preview your file choices.','برای پیش‌نمایش فایل‌ها ابتدا یک درایو یا پوشه را اسکن کنید.'):
+     live.noFlags?t('No files were flagged in the scanned locations.','در مسیرهای اسکن‌شده فایلی برای بررسی پیدا نشد.'):
+     t('Nothing selected. Check files in the folder table to preview them.','چیزی انتخاب نشده است. فایل‌ها را در جدول پوشه‌ها انتخاب کنید.')
+   return box(title(t('Simulation · No changes','شبیه‌سازی · بدون تغییر'))+
+     (live.count?note(live.count+t(' selected · ',' انتخاب شده · ')+bytes(live.selected))+fileResults():note(empty))+back)+sampleList
+ }
  p.settings[2]=()=>box(title(t('Appearance','ظاهر'))+select('theme','Theme',[t('System','سیستم'),t('Light','روشن'),t('Dark','تیره')],theme)+note(t('Your theme resets to System when you close Declutter.','با بستن برنامه، پوسته به تنظیم سیستم برمی‌گردد.')))
 }
 function desktopChange(el){

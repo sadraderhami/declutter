@@ -105,3 +105,4 @@ For future entries, record version, date, changes, fixes, safety implications, t
 
 - Reviewed all eight tabs with synthetic desktop messages. Clarified preview, inventory, history, theme reset, scan location and cancellation. Rule links now focus their corresponding controls. Reduced vertical spacing on short screens.
 - Added a local gallery and a Windows WebView2 tab walkthrough. Local model, cleanup, storage, flow and bridge checks passed. Real Windows desktop DPI, assistive technology and large scans still need verification.
+- Windows Server 2022 run 51967652372 passed. Reviewed 18 WebView2 captures, including both language sets, a policy prompt and a sample preview. The preview put an unrelated empty file list above sample selections. Fixed the order and source label, added distinct empty states and local tests for mixed selections, pause and cancellation. The bridge tests passed locally.
