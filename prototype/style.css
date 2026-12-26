@@ -197,3 +197,6 @@ main:has(.summaryStrip) h1{display:none}
  .mosaic{height:315px}
  .mapTitle p{display:none}
 }
+@media(prefers-reduced-motion:reduce){
+ *,*::before,*::after{transition:none!important;animation:none!important;scroll-behavior:auto!important}
+}

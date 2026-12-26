@@ -88,3 +88,9 @@ For future entries, record version, date, changes, fixes, safety implications, t
 
 - Reworked the results screen around resizable folder and extension tables, smaller rows and a larger shaded treemap. Replaced heavy folder fills with outlines and narrow labels. Added full-path tooltips, extension highlighting and proportional color bands for small grouped files. Group highlights never select files for simulation.
 - Local storage, desktop, model, cleanup and flow tests passed. Added dense layout tests for 3,000 files across 30 types. Windows verification pending.
+
+### 2026-12-26 • Storage design review
+
+- [Previous compact build](https://github.com/sadraderhami/declutter/actions/runs/51907982930) passed Windows Server CI.
+- Added browser-only Graphite, Ledger and Atlas views with a repeatable 9,238-file drive. Shared explorer colors now follow the scan across folder changes. Honor reduced motion. No scanner or cleanup command changes.
+- Checked layouts and language switching in the Mac browser. Local Node storage, desktop, model, cleanup and flow tests passed. Headless Chrome aborted at launch locally. Added separate Windows Edge layout tests and synthetic screenshot artifacts. Check the workflow result before relying on Windows evidence. Owner selection and visible desktop review remain open.

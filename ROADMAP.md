@@ -13,3 +13,7 @@ Phase 1 is available as a standalone HTML file. Desktop and mobile browser spot 
 ## Maintaining continuity
 
 At a stopping point, note the current milestone, commands run, test results, artifacts, limitations and next concrete task in CHANGELOG.md or a short linked development note. Use small commits. No need to ask for approval at each phase. Keep remote publication and release status explicit.
+
+## Storage design review
+- [x] Three interactive alternatives with a common synthetic drive and shared explorer. See DESIGN.md.
+- [ ] Review Graphite, Ledger and Atlas on the Mac. After the owner chooses, carry the style through the dashboard, verify WebView2 parity and check Windows 10/11 desktop scaling.

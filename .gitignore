@@ -17,3 +17,7 @@ target/
 bin/
 obj/
 dist/
+
+# Local design reference material
+.design-tools/
+visual-results/

@@ -68,7 +68,7 @@ function drive(){
  }).join('')+'</div>','drive')
 }
 function home(){
- return drive()+box(title(t('Start a scan','شروع اسکن'))+
+ return (desktop?'':designLink())+drive()+box(title(t('Start a scan','شروع اسکن'))+
  '<div class="picker"><label>'+t('Location','مسیر')+select('root','Location',roots,roots.indexOf(s.root))+'</label><label>'+t('Scan type','نوع اسکن')+
  select('kind','Scan',[t('Smart · includes duplicates','هوشمند با فایل‌های تکراری'),t('Quick · size only','سریع بر اساس اندازه')],+s.quick)+'</label>'+
  button('start',symbol('scan')+t('Start scan','شروع اسکن'),'primary')+'</div>'+
@@ -148,6 +148,7 @@ function diagnostics(){
  return box(title(t('Sample performance preset','تنظیم کارایی نمونه'))+select('preset','Performance',[t('Eco','اقتصادی'),t('Balanced','متعادل'),t('Performance','سریع')],preset)+coverage()+note(t('No device metrics or logs collected. Report contains counts only.','هیچ اطلاعات سیستمی ثبت نمی‌شود. گزارش فقط شامل شمارش است.'))+'<a download="sample.csv" href="data:text/csv,'+encodeURIComponent(data)+'">'+t('Export sample CSV','خروجی نمونه CSV')+'</a>')
 }
 function render(){
+ if(!desktop&&designActive())return renderDesign()
  const focus=document.activeElement.id
  const positions=['.branches','.types'].map(selector=>{
    const el=app.querySelector?.(selector)
@@ -234,6 +235,7 @@ app.onclick=async e=>{
  if(el.dataset?.parent)return storageClick('st-go-'+el.dataset.parent)
  if(el.classList?.contains('typeLine'))return
  if(id.startsWith('st-')){storageClick(id);return}
+ if(!desktop&&designActive())return designAction(id)
  if(desktop&&desktopClick(id))return
  if(id==='confirmItem'&&pendingItem!==null)cleanup.choose(pendingItem,true)
  if(id==='confirmPolicy'&&pendingRule)cleanup.apply(pendingRule.key,pendingRule.level)
@@ -281,4 +283,4 @@ app.onclick=async e=>{
 if(app.addEventListener)wireExplorer()
 system.onchange=render
 if(desktop) connectDesktop()
-else {setInterval(tick,120);render()}
+else {initDesign();setInterval(tick,120);render()}

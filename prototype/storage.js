@@ -45,7 +45,7 @@ function ordered(tree,node){
    return direction*(key==='name'?a.name.localeCompare(b.name):a[key]-b[key])||a.name.localeCompare(b.name)
  })
 }
-function breakdown(folder){
+function breakdown(folder,palette){
  const types=new Map()
  const visit=n=>{
    if(n.children){for(const c of n.children)visit(c);return}
@@ -57,7 +57,7 @@ function breakdown(folder){
  const list=[...types.values()].sort((a,b)=>b.size-a.size)
  list.forEach((type,i)=>{
    type.index=i
-   type.color=type.ext?(swatches[i]||'hsl('+((i*137.508)%360).toFixed(2)+' 68% 53%)'):'#8995a5'
+   type.color=palette?.get(type.ext)?.color ?? (type.ext?(swatches[i]||'hsl('+((i*137.508)%360).toFixed(2)+' 68% 53%)'):'#8995a5')
  })
  return {list,types}
 }
@@ -108,7 +108,8 @@ function storageView(){
  for(let p=focus;p;p=p.parent)trail.unshift(button('st-go-'+p.id,path(escapeLabel(p.name)),'crumb'))
  const columns=[['name',t('Name','نام')],['size',t('Size','حجم')],['allocated',t('Allocated','تخصیص‌یافته')],['count',t('Files','فایل‌ها')],['modified',t('Modified','تغییر')]]
  const head=columns.map(([key,label])=>'<th aria-sort="'+(key===e.key?(e.direction===1?'ascending':'descending'):'none')+'">'+button('st-sort-'+key,label+(key===e.key?(e.direction===1?' ↑':' ↓'):''))+'</th>').join('')
- const stats=e.stats??=breakdown(focus)
+ if(!e.palette)e.palette=breakdown(e.base)
+ const stats=e.stats??=focus===e.base?e.palette:breakdown(focus,e.palette.types)
  const color=n=>n.children?'#08796e':stats.types.get(n.ext)?.color
  const dot=c=>'<i class="spot" style="background:'+c+'"></i>'
  function rows(folder,depth){
@@ -229,13 +230,13 @@ function wireExplorer(){
    const el=event.target.closest('.divider')
    if(!el)return
    event.preventDefault()
-   drag={axis:el.getAttribute('aria-orientation'),rect:app.querySelector('.storageGrid').getBoundingClientRect()}
+   drag={axis:el.getAttribute('aria-orientation'),rect:app.querySelector('.storageGrid').getBoundingClientRect(),start:event.clientY,height:app.querySelector('.branches').offsetHeight}
    el.setPointerCapture(event.pointerId)
  })
  app.addEventListener('pointermove',event=>{
    if(!drag)return
    const {axis,rect}=drag
-   resize(axis,axis==='vertical'?100*(fa?rect.right-event.clientX:event.clientX-rect.left)/rect.width:event.clientY-rect.top-(innerWidth<=690?app.querySelector('.types').offsetHeight:0))
+   resize(axis,axis==='vertical'?100*(fa?rect.right-event.clientX:event.clientX-rect.left)/rect.width:drag.height+(event.clientY-drag.start)*(app.dataset.design==='atlas'?-1:1))
  })
  app.addEventListener('lostpointercapture',()=>{drag=null})
  app.addEventListener('keydown',event=>{
@@ -244,7 +245,7 @@ function wireExplorer(){
    const axis=event.target.getAttribute('aria-orientation')
    const grid=app.querySelector('.storageGrid')
    const step=['ArrowRight','ArrowDown'].includes(event.key)?1:-1
-   resize(axis,axis==='vertical'?100*grid.firstElementChild.offsetWidth/grid.offsetWidth+step*(fa?-3:3):grid.offsetHeight+step*14)
+   resize(axis,axis==='vertical'?100*grid.firstElementChild.offsetWidth/grid.offsetWidth+step*(fa?-3:3):app.querySelector('.branches').offsetHeight+step*(app.dataset.design==='atlas'?-14:14))
  })
  function highlight(event){
    const line=event.target.closest('.typeLine')
@@ -258,7 +259,8 @@ function wireExplorer(){
  for(const event of ['pointerover','pointerout','focusin','focusout'])app.addEventListener(event,highlight)
 }
 function storageClick(id){
- const e=explorer,[,action,key]=id.split('-')
+ const e=explorer,[,op,key]=id.split('-')
+ const action=op==='rank'?'tile':op
  const n=e.nodes[Number(key)]
  if(action==='types')e.typeLimit=(e.typeLimit||100)+100
  else if(action==='sort'){

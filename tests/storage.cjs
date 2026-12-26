@@ -44,3 +44,13 @@ assert.equal(leaves.reduce((sum,tile)=>sum+tile.item.size,0),dense.base.size)
 assert.ok(leaves.some(tile=>tile.item.mixed?.length>1))
 for(const {item} of leaves)if(item.mixed)assert.equal(item.size,item.mixed.reduce((sum,part)=>sum+part.size,0))
 console.log('Dense map checks passed')
+
+const rootColors=breakdown(tree.base).types
+assert.equal(breakdown(large,rootColors).types.get('txt').color,rootColors.get('txt').color)
+const fs=require('node:fs'),vm=require('node:vm')
+const fixture=vm.runInNewContext(fs.readFileSync('prototype/design.js','utf8')+'\ndemoDrive()',{storageTree})
+assert.equal(fixture.base.count,9238)
+assert.equal(fixture.suggestions.size,0)
+assert.equal(fixture.base.review,0)
+assert.ok(breakdown(fixture.base).types.size>20)
+console.log('Design fixture passed')
