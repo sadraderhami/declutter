@@ -3,12 +3,15 @@
 #include "portable.h"
 #include "save_new.h"
 #include <shobjidl.h>
+#include <shlobj.h>
+#include "measure.h"
 #include <thread>
 #include <wrl.h>
 #include <WebView2.h>
 #include "categories.h"
 #include "inventory.h"
 #pragma comment(lib,"ole32.lib")
+#pragma comment(lib,"uuid.lib")
 #pragma comment(lib,"user32.lib")
 #pragma comment(lib,"gdi32.lib")
 
@@ -314,6 +317,16 @@ LRESULT CALLBACK procedure(HWND hwnd,UINT message,WPARAM wp,LPARAM lp){
             }
         }
         return 0;
+    case measurementFinished:{
+        measurementThread.join();
+        if(!cancelMeasurement) {
+            measurements[measuring]=pendingMeasurement;
+            measured[measuring]=true;
+        }
+        measuring=-1;
+        if(closing)DestroyWindow(hwnd);else postState();
+        return 0;
+    }
     case finished:{
         std::unique_ptr<Review> result(reinterpret_cast<Review*>(lp));
         worker.join();busy=false;control.paused=false;KillTimer(hwnd,1);
@@ -337,6 +350,7 @@ LRESULT CALLBACK procedure(HWND hwnd,UINT message,WPARAM wp,LPARAM lp){
         return 0;
     }
     case WM_CLOSE:
+        if(measuring>=0){closing=true;cancelMeasurement=true;return 0;}
         if(busy){closing=true;control.cancel=true;} else DestroyWindow(hwnd);
         return 0;
     case WM_DESTROY:

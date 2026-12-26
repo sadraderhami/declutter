@@ -20,7 +20,7 @@ Atlas shows the storage map above the folder and file type tables. Choose Roomy 
 
 Network shares, removable drives, mapped aliases, reparse points and long paths are unsupported. Known protected folders and multiple hard links are skipped. Automatic detection of arbitrary sync locations and aliases is incomplete. Duplicate verification compares the main data stream only. Scan results are a snapshot. No cleanup or recovery operations are included.
 
-Review also highlights .tmp and .temp files, installers, archives and likely screenshots from the selected scan. These are filename hints. Declutter does not check whether a temporary file is in use, inspect archive contents or recommend deletion based on a name. Browser and temporary-file sample tabs remain fictional.
+Review also highlights .tmp and .temp files, installers, archives and likely screenshots from the selected scan. These are filename hints. Declutter does not check whether a temporary file is in use, inspect archive contents or recommend deletion based on a name. The sample simulations remain fictional. Choose **Check sizes on this device** for a separate metadata-only view.
 
 ## Resource settings
 
@@ -36,7 +36,7 @@ Choose **Drive or folder**, select a fixed NTFS drive under **This PC**, then us
 
 - **Overview** shows available drive space when idle. During a scan it shows elapsed time and entries checked. The entry count includes directories and skipped entries. During duplicate checks watch KiB read instead. Results show matches only. **Scan history** keeps up to ten summaries in memory.
 - **Applications** starts empty. Choose **List / refresh** to read local desktop registrations. Sort by name or reported size. Missing sizes appear as Unknown. Registrations may overlap or omit programs. Usage tracking, Store inventory and uninstall commands are unavailable.
-- **Browser cleanup** and **Temporary files** use fictional entries only. Switch browsers using the browser menu. Advanced mode reveals developer caches. Preview includes picks across all sample lists, including hidden ones. Folder results stay separate.
+- **Browser cleanup** and **Temporary files** start with fictional entries. Choose **Check sizes on this device** and press Measure to count direct files in the Default profile disk cache for Chrome, Edge or Brave, Firefox local cache2 entries, or .tmp and .temp files directly in Local AppData’s Temp folder. Other profiles, custom locations and nested folders may be omitted. Only metadata is read. Measured items cannot be selected or combined with simulation data. Switch back to sample simulation to try category choices. Switch browsers using the browser menu. Advanced mode reveals developer caches. Preview includes picks across all sample lists, including hidden ones. Folder results stay separate.
 - **Protection rules** applies to sample categories only. Select a category and choose a rule. Excluding or locking clears its selections. Allowing review requires confirmation when it reduces protection. Built-in scan exclusions cannot be changed here.
 
 ## Exploring scan results

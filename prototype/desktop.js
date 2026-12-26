@@ -10,7 +10,7 @@ function bytes(n){
  const i=n?Math.min(4,Math.floor(Math.log2(n)/10)):0
  return path(+(n/1024**i).toFixed(2)+' '+['B','KiB','MiB','GiB','TiB'][i])
 }
-const desktopLabel=()=>['browser','temporary'].includes(page)||(page==='preview'&&!live.count&&cleanup.plan().length)?t('Sample data · Simulation','داده نمونه · شبیه‌سازی'):t('On this device · Read only','روی این دستگاه · فقط خواندنی')
+const desktopLabel=()=>(!deviceView&&['browser','temporary'].includes(page))||(page==='preview'&&!live.count&&cleanup.plan().length)?t('Sample data · Simulation','داده نمونه · شبیه‌سازی'):t('On this device · Read only','روی این دستگاه · فقط خواندنی')
 function desktopDrive(){
  const d=live.disk
  if(!d)return ''
@@ -59,10 +59,10 @@ function desktopHome(){
  note(path(safe(live.root||t('To start scanning, choose a folder or drive on a fixed NTFS volume.','برای شروع اسکن، یک درایو ثابت با فرمت NTFS یا پوشه‌ای روی آن انتخاب کنید.'))))+
  '<div class="picker"><label>'+t('Scan type','نوع اسکن')+select('scanType',t('Scan type','نوع اسکن'),[t('Quick','سریع'),t('Smart · duplicates','هوشمند · تکراری')],kind)+'</label><label>'+
  t('Scanner','اسکنر')+select('engine',t('Scanner','اسکنر'),[t('Auto · Everything first','خودکار · اول Everything'),t('Windows · include empty folders','ویندوز · شامل پوشه خالی')],engine)+'</label>'+
- button('runNative',symbol('scan')+t('Start scan','شروع اسکن'),live.root?'primary':'',!live.root)+'</div>'+
+ button('runNative',symbol('scan')+t('Start scan','شروع اسکن'),live.root?'primary':'',!live.root||live.measuring>=0)+'</div>'+
  row(t('Flag files older than','علامت‌گذاری فایل‌های قدیمی‌تر از')+select('cutoff',t('Flag files older than','علامت‌گذاری فایل‌های قدیمی‌تر از'),[3,6,12,24,60].map(n=>n+t(' months',' ماه')),ageIndex))+
  '<div class="coverage">'+symbol('shield')+t('Protected locations are skipped.','مسیرهای محافظت‌شده رد می‌شوند.')+button('rules',t('View exclusions','مشاهده استثناها'),'link')+'</div>')
- if(!live.done)return (live.canceled?note(t('Scan canceled. No files changed.','اسکن لغو شد. فایلی تغییر نکرد.')):'')+desktopDrive()+picker
+ if(!live.done)return (live.measuring>=0?note(t('A size check is running. Wait for it to finish or cancel it.','بررسی حجم در حال اجراست. تا پایان آن صبر کنید یا آن را لغو کنید.'))+button('cancelMeasurement',t('Cancel size check','لغو بررسی حجم')):'')+(live.canceled?note(t('Scan canceled. No files changed.','اسکن لغو شد. فایلی تغییر نکرد.')):'')+desktopDrive()+picker
  return box(split(title(t('Scan results','نتایج اسکن'))+
  (explorer?.suggestions.size?button('reviewScan',t('Review suggestions','بررسی پیشنهادها')):'')+button('resetScan',t('New scan','اسکن جدید')))+
  note(path(safe(live.root)))+note(safe(live.summary))+
@@ -86,7 +86,29 @@ function fileResults(){
  return (list||note(t('No matches in scanned files.','موردی در فایل‌های اسکن‌شده یافت نشد.')))+
  (live.total>40?split(button('prevNative',t('Previous','قبلی'),'',!live.offset)+(live.offset+1)+'–'+(live.offset+live.rows.length)+' / '+live.total+button('nextNative',t('Next','بعدی'),'',live.offset+40>=live.total)):'')
 }
+let deviceView=false
+function measurementPanel(browser){
+ const id=browser?browserIndex:4
+ if(!deviceView)return row(button('deviceView',t('Check sizes on this device','بررسی حجم روی این دستگاه'),'link'))+(browser?browserCleanup():temporaryCleanup())
+ const result=live.measurements?.[id]
+ const running=live.measuring>=0
+ const scope=!browser?t('Only .tmp and .temp files directly in your local Temp folder. Files may still be in use.','فقط فایل‌های ‎.tmp و ‎.temp در پوشه موقت محلی شما. ممکن است هنوز استفاده شوند.'):
+   id===2?t('Firefox disk cache entries in local profiles.','فقط داده‌های کش دیسک در نمایه‌های محلی فایرفاکس.'):
+   t('Disk cache files in the Default profile only. Other profiles and cache locations are omitted.','فقط کش دیسک نمایه Default بررسی می‌شود. سایر نمایه‌ها و محل‌های کش در نظر گرفته نمی‌شوند.')
+ const status=!result?'':!result[0]?note(t('No accessible cache folder found. Size unknown.','پوشه در دسترس نیست. حجم نامشخص است.')):
+   title(bytes(result[2]))+note(result[1]+t(' files',' فایل')+' · '+result[3]+t(' skipped',' رد شده'))+
+   note(t('Logical size only. No files are selected for cleanup.','فقط حجم منطقی است. هیچ فایلی برای پاک‌سازی انتخاب نشده است.'))
+ return split((browser?select('browser',t('Browser','مرورگر'),cleanup.browsers,browserIndex):'')+
+   button('sampleView',t('View sample simulation','نمایش شبیه‌سازی نمونه'),'link'))+
+   box(title(browser?t('Browser disk cache','کش دیسک مرورگر'):t('Local temporary files','فایل‌های موقت محلی'))+
+   note(scope)+note(t('Checks file metadata only. No file contents, cookies or browsing history are read.','فقط مشخصات فایل بررسی می‌شود. محتوا، کوکی‌ها و تاریخچه مرور خوانده نمی‌شوند.'))+
+   (running?row(note(t('Measuring…','در حال اندازه‌گیری…'))+button('cancelMeasurement',t('Cancel','لغو'))):
+   status+button('measureNow',browser?t('Measure cache','محاسبه حجم کش'):t('Measure temporary files','محاسبه حجم فایل‌های موقت'),'primary',live.busy))+
+   (live.busy?note(t('Wait for the scan to finish.','منتظر پایان اسکن بمانید.')):''))
+}
 function desktopPages(p){
+ p.browser[2]=()=>measurementPanel(true)
+ p.temporary[2]=()=>measurementPanel(false)
  delete p.map;delete p.diagnostics
  p.home[2]=desktopHome
  p.applications[2]=()=>box(split(title(t('Desktop applications','برنامه‌های دسکتاپ'))+button('inventory',live.apps?t('Refresh list','به‌روزرسانی فهرست'):t('List installed apps','نمایش برنامه‌های نصب‌شده'),'primary'))+
@@ -134,6 +156,9 @@ function desktopChange(el){
  return true
 }
 function desktopClick(id){
+ if(id==='deviceView'||id==='sampleView'){deviceView=id==='deviceView';render();return true}
+ if(id==='measureNow'){send('measure'+(page==='browser'?browserIndex:4));return true}
+ if(id==='cancelMeasurement'){send(id);return true}
  if(['reviewScan','backAtlas','prevScan','skipScan'].includes(id)){
    if(id==='reviewScan'){guided=reviewGroups();step=0}
    if(id==='prevScan')step=Math.max(0,step-1)

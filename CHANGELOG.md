@@ -146,3 +146,8 @@ For future entries, record version, date, changes, fixes, safety implications, t
 
 - [Guided review Windows run](https://github.com/sadraderhami/declutter/actions/runs/52014184487) passed both jobs. Added a separate opt-in cache under DeclutterData for up to 16,384 fingerprints, with explicit clearing and no stored paths. A cache hit still requires matching handle metadata. Byte comparison remains mandatory. Corrupt data disables reuse.
 - Added portable serialization, corruption and invalidation checks and a Windows cold/warm comparison. Cache settings are available in WebView2. Windows 10/11 validation remains outstanding.
+
+### 2026-12-27 • Local cache measurements
+
+- [Windows Server 52014445250](https://github.com/sadraderhami/declutter/actions/runs/52014445250) passed the cold and repeated scan checks. The repeated scan read fewer bytes and retained a full byte comparison of both copies.
+- Added a separate manual metadata check for standard browser disk caches and top-level temporary files. Restrict measurement to specific Local AppData locations, skip links and return only aggregate counts. The demo remains separate. Local bridge and guided checks passed. Added synthetic Windows fixtures for known locations, exclusions, missing data, cancellation and unchanged manifests.

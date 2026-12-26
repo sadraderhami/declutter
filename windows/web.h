@@ -34,6 +34,30 @@ void postStorage(size_t first){
     out<<L"]}";
     if(FAILED(view->PostWebMessageAsJson(out.str().c_str()))) webStep=20;
 }
+constexpr UINT measurementFinished=WM_APP+3;
+std::thread measurementThread;
+std::atomic<bool> cancelMeasurement{false};
+int measuring=-1;
+measure::Result measurements[5]{},pendingMeasurement{};
+bool measured[5]{};
+void beginMeasurement(int index){
+    PWSTR folder=nullptr;
+    if(FAILED(SHGetKnownFolderPath(FOLDERID_LocalAppData,KF_FLAG_DONT_VERIFY,nullptr,&folder))){
+        measured[index]=true;measurements[index]={};return;
+    }
+    const Path local=Path(folder)+L"\\";
+    CoTaskMemFree(folder);
+    cancelMeasurement=false;
+    measuring=index;
+    try{
+        measurementThread=std::thread([local,index]{
+            try{pendingMeasurement=measure::check(local,static_cast<unsigned>(index),cancelMeasurement);}
+            catch(...){pendingMeasurement={};}
+            PostMessageW(window,measurementFinished,0,0);
+        });
+    }catch(...){measuring=-1;measured[index]=true;measurements[index]={};}
+}
+
 void postState(int changed=-1){
     if(!view) return;
     std::wostringstream out;
@@ -70,6 +94,14 @@ void postState(int changed=-1){
     for(auto i=history.rbegin();i!=history.rend();++i){
         if(i!=history.rbegin()) out<<L",";
         out<<quotedText(*i);
+    }
+    out<<L"]";
+    out<<L",\"measuring\":"<<measuring<<L",\"measurements\":[";
+    for(int i=0;i<5;++i){
+        if(i)out<<L",";
+        const auto& result=measurements[i];
+        if(!measured[i])out<<L"null";
+        else out<<L"["<<result.available<<L","<<result.files<<L","<<result.bytes<<L","<<result.skipped<<L"]";
     }
     out<<L"]";
     if(apps.loaded){
@@ -146,6 +178,9 @@ void handleWeb(const Path& action){
     else if(busy){
         if(action==L"stopNative") control.cancel=true;
         if(action==L"pauseNative") control.paused=!control.paused;
+    } else if(action==L"cancelMeasurement"){cancelMeasurement=true;}
+    else if(action.size()==8 && action.rfind(L"measure",0)==0 && action[7]>=L'0' && action[7]<=L'4'){
+        if(measuring<0)beginMeasurement(action[7]-L'0');
     } else if(action==L"enableCache" || action==L"clearCache"){
         if(!scanCache.writable) return;
         if(action==L"enableCache") scanCache.state.enabled=!scanCache.state.enabled;
@@ -158,7 +193,7 @@ void handleWeb(const Path& action){
             action[5]>=L'0' && action[5]<=L'4')){
         smart=action[3]==L'1';automatic=action[4]==L'0';age=action[5]-L'0';
         offset=0;selectedOnly=false;
-        if(!root.empty()) start();
+        if(!root.empty() && measuring<0) start();
     } else if(hasScan && action.rfind(L"tree",0)==0){
         postStorage(wcstoul(action.c_str()+4,nullptr,10));
         return;

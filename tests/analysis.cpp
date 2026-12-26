@@ -2,6 +2,7 @@
 #include "../windows/scope.h"
 #include "../windows/portable.h"
 #include "../windows/save_new.h"
+#include "../windows/measure.h"
 #define CHECK(x) do { if (!(x)) { std::cout << "::error::Analysis assertion line " << __LINE__ << std::endl; return 1; } } while(false)
 int main() {
     using namespace scan;
@@ -9,7 +10,18 @@ int main() {
     CHECK(GetFullPathNameW(L"fixture", 1024, dir, nullptr));
     Path root = Path(dir)+L"\\";
     const Path drive=root.substr(0,3);
-    const Path data=root.substr(0,root.size()-8)+L"DeclutterData";
+    const Path work=root.substr(0,root.size()-8);
+    const Path data=work+L"DeclutterData";
+    const auto local=work+L"Local\\";
+    std::atomic<bool> stop{false};
+    const auto chrome=measure::check(local,0,stop);
+    CHECK(chrome.available && chrome.files==1 && chrome.bytes==3 && chrome.skipped==1);
+    CHECK(!measure::check(local,1,stop).available);
+    CHECK(measure::check(local,2,stop).bytes==7);
+    CHECK(measure::check(local,4,stop).bytes==4);
+    CHECK(!measure::check(local,9,stop).available);
+    stop=true;
+    CHECK(!measure::check(local,0,stop).available);
     CHECK(CreateDirectoryW(data.c_str(),nullptr));
     {
         portable::Store prefs;
