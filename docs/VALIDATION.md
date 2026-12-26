@@ -16,3 +16,7 @@ Main and origin/main matched b8ccce1. [Windows Server baseline](https://github.c
 For local checks run `node prototype/build.cjs`, `node prototype/build.cjs --desktop visual-results/next.html`, `node tests/storage.cjs`, `node tests/desktop.cjs visual-results/next.html` and `node tests/visual/check.cjs`. Install test dependencies with `npm ci --prefix tests/visual --ignore-scripts` if needed.
 
 Keep physical cold and warm drive tests, Windows 10 and 11 DPI, Narrator and NVDA checks open until directly observed. Never substitute a hosted Windows Server result for these checks.
+
+## Native benchmark added
+
+The Windows workflow now compiles tests/scale.cpp and runs tests/scale.py. Verify its notices for Quick, Smart and Repeat, including bytes read, errors and peak working set. The fixture has 12,000 eligible files, one excluded file and one duplicate pair. Timings exclude test data creation. Next, reproduce expensive table and guided review rendering and run accessibility audits.

@@ -66,6 +66,10 @@ jobs:
           call "%ProgramFiles%\Microsoft Visual Studio\2022\Enterprise\VC\Auxiliary\Build\vcvars64.bat" || exit /b 1
           cl /std:c++17 /EHsc /W4 /WX /MT /O2 /I. /DWITH_EVERYTHING windows\scanner.cpp /Fe:indexed.exe /link Everything64.lib user32.lib psapi.lib || exit /b 1
           cl /std:c++17 /EHsc /W4 /WX /MT /O2 tests\engine.cpp /Fe:engine.exe || exit /b 1
+          cl /std:c++17 /EHsc /W4 /WX /MT /O2 tests\scale.cpp /Fe:scale.exe /link psapi.lib > scale-build.txt 2>&1 || (type scale-build.txt & for /f "delims=" %%i in (scale-build.txt) do @echo ::error::%%i)
+          if not exist scale.exe exit /b 1
+      - name: Benchmark Quick, Smart and repeated scans on synthetic NTFS files
+        run: python tests/scale.py
       - name: Compare scanners, check permissions and measure resources
         run: python tests/scanners.py
       - name: Compile native read-only interface
