@@ -1,11 +1,12 @@
 const vm=require('node:vm'),fs=require('node:fs'),assert=require('node:assert/strict')
 const app={},root={classList:{toggle:(k,v)=>root[k]=v}}
 const context=vm.createContext({document:{querySelector:()=>app,activeElement:{},documentElement:root,getElementById:()=>null},matchMedia:()=>({}),setInterval:()=>{}})
-const html=fs.readFileSync('prototype/index.html','utf8')
+const read=name=>fs.readFileSync('prototype/'+name,'utf8').replace(/\r\n/g,'\n')
+const html=read('index.html')
 const script=html.split('<script>')[1].split('</script>')[0]
 assert.ok(html.includes("script-src 'sha256-"+require('node:crypto').createHash('sha256').update(script).digest('base64')+"'"))
 assert.ok(!html.includes('<script src='))
-for(const name of ['model.js','cleanup.js','review.js','ui.js','style.css'])assert.ok(html.includes(fs.readFileSync('prototype/'+name,'utf8')))
+for(const name of ['model.js','cleanup.js','review.js','storage.js','design.js','ui.js','style.css','design.css'])assert.ok(html.includes(read(name)))
 vm.runInContext(script,context)
 assert.ok(app.innerHTML.includes('Storage overview'))
 const see=x=>assert.ok(app.innerHTML.includes(x),x)
