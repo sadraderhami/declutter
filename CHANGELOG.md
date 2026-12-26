@@ -136,3 +136,8 @@ For future entries, record version, date, changes, fixes, safety implications, t
 
 - The initial MSVC build rejected implicit narrowing in the validated settings command. Converted the four validated digits explicitly.
 - Added user-initiated HTML, CSV and diagnostics ZIP exports using new files only. Synthetic local render and ZIP integrity checks passed. No names or paths enter these formats. The ZIP is an aggregate preview without event logs or crash records. Windows save-dialog validation remains pending.
+
+### 2026-12-27 • Guided review
+
+- Windows Server [52013714225](https://github.com/sadraderhami/declutter/actions/runs/52013714225) passed the preferences checks. The first export build flagged a ZIP integer width warning. After the correction [52013969453](https://github.com/sadraderhami/declutter/actions/runs/52013969453) passed both Windows jobs, including refusal to overwrite a fixture, stream rejection and independent archive checks.
+- Added manual guided review of real scan suggestions. Group exact copies, show full paths and dates, preserve the last copy, and return to Atlas without losing selections. Added conservative name hints for temporary files, installers, archives and likely screenshots. No active-file or browser detection claims. Local policy, bridge, flow, storage, guided review and 880×650 synthetic English and Persian Chrome checks passed.

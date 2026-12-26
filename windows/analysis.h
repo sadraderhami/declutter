@@ -14,6 +14,7 @@ struct Item {
     Bytes size;
     unsigned group = 0;
     bool locked = false, old = false, large = false, folder = false, picked = false;
+    unsigned kind = 0;
 };
 
 struct StorageEntry {
@@ -196,7 +197,8 @@ inline Review analyze(const Path& root, const std::vector<Rule>& rules, Control&
         Item item{row.first, r.size, match==groups.end()?0u:match->second, r.locked,
                   CompareFileTime(&r.modified, &cutoff) <= 0, r.size >= largeLimit};
         if (item.group) ++review.remaining[item.group];
-        if (item.old || item.large || !item.size || item.group) review.items.push_back(item);
+        item.kind=candidateKind(row.first);
+        if (item.old || item.large || !item.size || item.group || item.kind) review.items.push_back(item);
     }
     std::stable_sort(review.items.begin(), review.items.end(),
         [](const Item& a, const Item& b){return a.group > b.group;});

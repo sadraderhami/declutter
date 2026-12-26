@@ -27,7 +27,7 @@ void postStorage(size_t first){
         out<<L"["<<quotedText(f.name)<<L","<<f.size<<L","<<f.allocated<<L","<<f.modified<<L","<<f.suggestion;
         if(f.suggestion>=0){
             const auto& item=review.items[f.suggestion];
-            out<<L","<<item.group<<L","<<item.old<<L","<<item.large<<L","<<item.locked<<L","<<item.picked;
+            out<<L","<<item.group<<L","<<item.old<<L","<<item.large<<L","<<item.locked<<L","<<item.picked<<L","<<item.kind;
         }
         out<<L"]";
     }
@@ -59,7 +59,7 @@ void postState(int changed=-1){
         if(selectedOnly && seenIndex++<offset) continue;
         if(seen++) out<<L",";
         out<<L"["<<id<<L","<<quotedText(i.name)<<L","<<i.size<<L","<<i.group<<L","<<i.old<<L","
-           <<i.large<<L","<<i.folder<<L","<<i.locked<<L","<<i.picked<<L"]";
+           <<i.large<<L","<<i.folder<<L","<<i.locked<<L","<<i.picked<<L","<<i.kind<<L"]";
     }
     const auto& options=store.state.options;
     out<<L"],\"preferences\":\""<<Path(options.begin(),options.end())<<L"\",\"portable\":"<<store.writable

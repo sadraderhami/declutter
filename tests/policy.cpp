@@ -14,5 +14,11 @@ int main() {
         assert(policy(path, rules) == Access::allow);
     assert(policy(L"private2\\a", rules) == Access::allow);
     assert(policy(L"folder\\a.KEY", rules) == Access::locked);
+    assert(candidateKind(L"Cache\\foo.TMP")==1);
+    assert(candidateKind(L"one\\setup.MSI")==2);
+    assert(candidateKind(L"one\\test.7Z")==3);
+    assert(candidateKind(L"Pictures\\Screenshots\\img.png")==4);
+    assert(!candidateKind(L"backup.zip.txt"));
+    assert(!candidateKind(L"Documents\\regular.png"));
     assert(policy(L"AppData\\ordinary", rules) == Access::allow);
 }

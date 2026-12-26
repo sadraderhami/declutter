@@ -11,7 +11,7 @@ function storageTree(label){
    return node
  }
  const base=make(label,null,true)
- function add([relative,size,allocated,modified,ref,group,old,large,locked,picked]){
+ function add([relative,size,allocated,modified,ref,group,old,large,locked,picked,kind=0]){
    const parts=relative.split('\\')
    const name=parts.pop()
    let parent=base
@@ -25,7 +25,7 @@ function storageTree(label){
      node.ext=dot>0?name.slice(dot+1).toLowerCase():''
    }
    if(ref>=0){
-     Object.assign(node,{ref,group,old,large,locked,picked})
+     Object.assign(node,{ref,group,old,large,locked,picked,kind})
      suggestions.set(ref,node)
    }
    for(let p=node;p;p=p.parent){
@@ -124,7 +124,7 @@ function storageView(mapFirst=true,comparison=false){
      const itemLabel=' · '+escapeLabel(n.name).replaceAll('"','&quot;')
      const twist=n.children?.length?button('st-fold-'+n.id,e.open.has(n.id)?'▾':'▸','twist').replace('<button','<button aria-expanded="'+e.open.has(n.id)+'" aria-label="'+t('Expand or collapse folder','باز یا بسته کردن پوشه')+itemLabel+'"'):''
      const check=n.ref<0?'':'<input type="checkbox" aria-label="'+t('Include in preview','افزودن به پیش‌نمایش')+itemLabel+'" id="'+(desktop?'file':'pickTree')+n.ref+'" '+(n.picked?'checked ':'')+(n.locked?'disabled':'')+'>'
-     const mark=n.ref<0?'':n.group?'#'+n.group:n.large?t('Large','حجیم'):n.old?t('Old','قدیمی'):t('Empty','خالی')
+     const mark=n.ref<0?'':n.group?'#'+n.group:n.large?t('Large','حجیم'):n.old?t('Old','قدیمی'):n.kind?kindLabel(n.kind):t('Empty','خالی')
      return '<tr class="'+(e.active===n?'focused':'')+'"><td><div class="branch" style="padding-inline-start:'+Math.min(130,depth*16)+'px">'+twist+check+
        button('st-hit-'+n.id,(n.children?symbol('folder'):dot(color(n)))+path(escapeLabel(n.name)),'node')+
        (mark?'<span class="tag">'+mark+'</span>':'')+

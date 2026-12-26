@@ -17,6 +17,21 @@ inline Path fold(Path s) {
     return s;
 }
 
+// Descriptive hints only. These never select a result or relax a protection.
+inline unsigned candidateKind(const Path& relative) {
+    const auto dot=relative.find_last_of(L'.');
+    if(dot==Path::npos) return 0;
+    const auto ext=fold(relative.substr(dot));
+    if(ext==L".tmp" || ext==L".temp") return 1;
+    if(ext==L".msi" || ext==L".msix" || ext==L".msixbundle") return 2;
+    if(ext==L".zip" || ext==L".7z" || ext==L".rar" || ext==L".tar" || ext==L".gz") return 3;
+    if(ext==L".png" || ext==L".jpg" || ext==L".jpeg"){
+        const auto path=L"\\"+fold(relative);
+        if(path.find(L"\\screenshots\\")!=Path::npos || path.find(L"\\screenshot ")!=Path::npos) return 4;
+    }
+    return 0;
+}
+
 inline bool safeComponent(const Path& name) {
     // DOS device names also resolve with an extension or spaces before the dot.
     for (wchar_t c : name) if (c < 32) return false;

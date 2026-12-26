@@ -19,7 +19,39 @@ function desktopDrive(){
  '<div class="bar"><i class="c0" style="flex:'+(d.total-d.free)+'"></i><i class="c3" style="flex:'+d.free+'"></i></div>'+
  '<div class="legend">'+[t('Used','مصرف شده'),t('Available','آزاد')].map((name,i)=>'<div class="key"><span><i class="c'+(i?3:0)+'"></i>'+name+'</span><b>'+bytes(i?d.free:d.total-d.free)+'</b></div>').join('')+'</div>','drive')
 }
+let guided=null,step=0
+const kindLabel=k=>['',t('Temporary file','فایل موقت'),t('Installer','نصاب'),t('Archive','بایگانی'),t('Screenshot','تصویر صفحه')][k]||''
+function reviewGroups(){
+ const groups=[],copies=new Map()
+ for(const file of explorer.suggestions.values()){
+   if(!file.group){groups.push([file]);continue}
+   if(!copies.has(file.group))copies.set(file.group,[])
+   copies.get(file.group).push(file)
+ }
+ return [...copies.values(),...groups]
+}
+function guidedReview(){
+ const files=guided[step],first=files[0]
+ const last=files.filter(f=>!f.picked).length<=1
+ const heading=first.group?t('Exact duplicates','نسخه‌های یکسان'):kindLabel(first.kind)||
+   (first.children?t('Empty folder','پوشه خالی'):!first.size?t('Empty file','فایل خالی'):first.large?t('Large file','فایل حجیم'):t('Old file','فایل قدیمی'))
+ const explanation=first.group?t('The contents matched byte for byte. Keep at least one independent copy.','محتوا بایت‌به‌بایت یکسان است. حداقل یک نسخه مستقل نگه دارید.'):
+   first.kind===1?t('The extension suggests a temporary file. It may still be in use.','پسوند فایل نشان می‌دهد که احتمالاً موقت است. ممکن است هنوز در حال استفاده باشد.'):
+   t('Check whether you still need this item. Nothing is selected automatically.','نیاز به این مورد را بررسی کنید. چیزی به‌صورت خودکار انتخاب نمی‌شود.')
+ return box(split(title(heading)+button('backAtlas',t('Back to map','بازگشت به نقشه'),'link'))+
+   note(explanation)+files.map(f=>{
+     const disabled=f.locked||(first.group&&last&&!f.picked)
+     const name=fullName(f)
+     return '<div class="candidate"><label><input type="checkbox" id="file'+f.ref+'" '+(f.picked?'checked ':'')+(disabled?'disabled':'')+'><span>'+
+       path(safe(name))+'<span class="hint">'+t('Modified','تاریخ تغییر')+' · '+path(storageDate(f.modified))+'</span></span>'+
+       '<span class="amount">'+bytes(f.size)+'</span></label>'+
+       button('guard'+f.ref,symbol('lock')+(f.locked?t('Unlock','باز کردن'):t('Lock','قفل')),'link')+'</div>'
+   }).join('')+'<hr>'+split(button('prevScan',t('Previous','قبلی'),'',!step)+path((step+1)+' / '+guided.length)+
+     button('skipScan',step+1===guided.length?t('Finish review','پایان بررسی'):t('Skip to next','مورد بعدی'))))+
+   '<footer>'+bytes(live.selected)+button('preview',t('Preview','پیش‌نمایش')+' · '+live.count,'primary')+'</footer>'
+}
 function desktopHome(){
+ if(guided&&live.done)return guidedReview()
  if(live.busy)return box(title(live.paused?t('Scan paused','اسکن متوقف است'):t('Scanning','در حال اسکن'))+'<div class="scanmotion">'+symbol('scan')+'</div>'+title(path(safe(live.root)))+
  (live.paused?'':'<progress aria-label="'+t('Scanning','در حال اسکن')+'"></progress>')+'<p id="progress" role="status">'+safe(live.status)+'</p>'+
  row(button('pauseNative',live.paused?t('Resume','ادامه'):t('Pause','مکث'))+button('stopNative',t('Cancel','لغو'))),'running')
@@ -31,7 +63,8 @@ function desktopHome(){
  row(t('Flag files older than','علامت‌گذاری فایل‌های قدیمی‌تر از')+select('cutoff',t('Flag files older than','علامت‌گذاری فایل‌های قدیمی‌تر از'),[3,6,12,24,60].map(n=>n+t(' months',' ماه')),ageIndex))+
  '<div class="coverage">'+symbol('shield')+t('Protected locations are skipped.','مسیرهای محافظت‌شده رد می‌شوند.')+button('rules',t('View exclusions','مشاهده استثناها'),'link')+'</div>')
  if(!live.done)return (live.canceled?note(t('Scan canceled. No files changed.','اسکن لغو شد. فایلی تغییر نکرد.')):'')+desktopDrive()+picker
- return box(split(title(t('Scan results','نتایج اسکن'))+button('resetScan',t('New scan','اسکن جدید')))+
+ return box(split(title(t('Scan results','نتایج اسکن'))+
+ (explorer?.suggestions.size?button('reviewScan',t('Review suggestions','بررسی پیشنهادها')):'')+button('resetScan',t('New scan','اسکن جدید')))+
  note(path(safe(live.root)))+note(safe(live.summary))+
  (live.indexed?note(t('Index snapshot · New files may be missing. Use Windows for a full walk including empty folders.','نمایه ممکن است ناقص باشد. برای بررسی پوشه‌های خالی اسکن ویندوز را انتخاب کنید.')):'')+
  (advanced&&Number.isFinite(live.read)?note(bytes(live.read)+t(' read for duplicate checks',' برای تشخیص تکراری خوانده شد')+' · '+
@@ -44,8 +77,8 @@ function desktopHome(){
  '<footer>'+bytes(live.selected)+button('preview',t('Preview','پیش‌نمایش')+' · '+live.count,'primary')+'</footer>'
 }
 function fileResults(){
- const list=live.rows.map(([id,name,n,group,old,large,folder,locked,picked])=>{
- const why=[group?'#'+group+' '+t('Duplicate','تکراری'):'',old?t('Old','قدیمی'):'',large?t('Large','حجیم'):'',!n?(folder?t('Empty folder','پوشه خالی'):t('Empty file','فایل خالی')):''].filter(Boolean).join(' · ')
+ const list=live.rows.map(([id,name,n,group,old,large,folder,locked,picked,kind])=>{
+ const why=[kindLabel(kind),group?'#'+group+' '+t('Duplicate','تکراری'):'',old?t('Old','قدیمی'):'',large?t('Large','حجیم'):'',!n?(folder?t('Empty folder','پوشه خالی'):t('Empty file','فایل خالی')):''].filter(Boolean).join(' · ')
  return '<div class="candidate"><label><input type="checkbox" id="file'+id+'" '+(picked?'checked ':'')+(locked?'disabled':'')+'><span>'+path(safe(name))+'<span class="hint">'+why+'</span></span><span class="amount">'+bytes(n)+'</span></label>'+
  button('guard'+id,symbol('lock')+(locked?t('Unlock','باز کردن'):t('Lock','قفل')),'link')+'</div>'
  }).join('')
@@ -94,6 +127,15 @@ function desktopChange(el){
  return true
 }
 function desktopClick(id){
+ if(['reviewScan','backAtlas','prevScan','skipScan'].includes(id)){
+   if(id==='reviewScan'){guided=reviewGroups();step=0}
+   if(id==='prevScan')step=Math.max(0,step-1)
+   if(id==='backAtlas'||(id==='skipScan'&&++step>=guided.length))guided=null
+   render()
+   globalThis.scrollTo?.(0,0)
+   document.querySelector('h1')?.focus?.()
+   return true
+ }
  if(id==='runNative')send('run'+kind+engine+ageIndex)
  else if(/^guard\d+$/.test(id)||['chooseNative','pauseNative','stopNative','exportNative','saveHtml','saveCsv','saveDiagnostics','inventory','sortApps','nextNative','prevNative','resetScan','clearHistory'].includes(id))send(id)
  else if(id==='lang'){fa=!fa;savePreferences();send(fa?'fa':'en')}
@@ -117,7 +159,7 @@ function connectDesktop(){
        fa=!!language;advanced=!!mode;theme=appearance;preset=resource
      }
      live=data
-     if(!live.done){explorer=null;buffered=0}
+     if(!live.done){explorer=null;buffered=0;guided=null}
      if(live.done && !explorer)explorer=storageTree(live.root)
      if(data.changed){
        const [id,locked,picked]=data.changed
