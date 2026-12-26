@@ -19,7 +19,7 @@ function desktopDrive(){
  '<div class="bar"><i class="c0" style="flex:'+(d.total-d.free)+'"></i><i class="c3" style="flex:'+d.free+'"></i></div>'+
  '<div class="legend">'+[t('Used','مصرف شده'),t('Available','آزاد')].map((name,i)=>'<div class="key"><span><i class="c'+(i?3:0)+'"></i>'+name+'</span><b>'+bytes(i?d.free:d.total-d.free)+'</b></div>').join('')+'</div>','drive')
 }
-let guided=null,step=0,showGuide=false
+let guided=null,step=0,copyStart=0,showGuide=false
 function scanGuide(){
  return box(split(title(t('Your first scan','اولین اسکن'))+button('dismissGuide',t('Dismiss','بستن'),'link'))+
    note(t('Quick checks file details. Smart also reads files to compare exact copies.','اسکن سریع مشخصات فایل را بررسی می‌کند. اسکن هوشمند محتوا را هم برای تشخیص نسخه‌های یکسان می‌خواند.'))+
@@ -37,14 +37,19 @@ function reviewGroups(){
 }
 function guidedReview(){
  const files=guided[step],first=files[0]
- const last=files.filter(f=>!f.picked).length<=1
+ let remaining=0
+ for(const file of files)if(!file.picked&&++remaining===2)break
+ const last=remaining<=1
+ const end=Math.min(copyStart+pageSize,files.length)
+ const pager=files.length<=pageSize?'':row(button('prevCopies',t('Previous copies','نسخه‌های قبلی'),'link',!copyStart)+
+   path((copyStart+1)+'–'+end+' / '+files.length)+button('nextCopies',t('Next copies','نسخه‌های بعدی'),'link',end===files.length))
  const heading=first.group?t('Exact duplicates','نسخه‌های یکسان'):kindLabel(first.kind)||
    (first.children?t('Empty folder','پوشه خالی'):!first.size?t('Empty file','فایل خالی'):first.large?t('Large file','فایل حجیم'):t('Old file','فایل قدیمی'))
  const explanation=first.group?t('The contents matched byte for byte. Keep at least one independent copy.','محتوا بایت‌به‌بایت یکسان است. حداقل یک نسخه مستقل نگه دارید.'):
    first.kind===1?t('The extension suggests a temporary file. It may still be in use.','پسوند فایل نشان می‌دهد که احتمالاً موقت است. ممکن است هنوز در حال استفاده باشد.'):
    t('Check whether you still need this item. Nothing is selected automatically.','نیاز به این مورد را بررسی کنید. چیزی به‌صورت خودکار انتخاب نمی‌شود.')
  return box(split(title(heading)+button('backAtlas',t('Back to map','بازگشت به نقشه'),'link'))+
-   note(explanation)+files.map(f=>{
+   note(explanation)+pager+files.slice(copyStart,end).map(f=>{
      const disabled=f.locked||(first.group&&last&&!f.picked)
      const name=fullName(f)
      return '<div class="candidate"><label><input type="checkbox" id="file'+f.ref+'" '+(f.picked?'checked ':'')+(disabled?'disabled':'')+'><span>'+
@@ -170,7 +175,10 @@ function desktopClick(id){
  if(id==='deviceView'||id==='sampleView'){deviceView=id==='deviceView';render();return true}
  if(id==='measureNow'){send('measure'+(page==='browser'?browserIndex:4));return true}
  if(id==='cancelMeasurement'){send(id);return true}
- if(['reviewScan','backAtlas','prevScan','skipScan'].includes(id)){
+ if(['reviewScan','backAtlas','prevScan','skipScan','nextCopies','prevCopies'].includes(id)){
+   if(id==='nextCopies')copyStart+=pageSize
+   else if(id==='prevCopies')copyStart-=pageSize
+   else copyStart=0
    if(id==='reviewScan'){guided=reviewGroups();step=0}
    if(id==='prevScan')step=Math.max(0,step-1)
    if(id==='backAtlas'||(id==='skipScan'&&++step>=guided.length))guided=null

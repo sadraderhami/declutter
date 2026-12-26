@@ -20,3 +20,9 @@ Keep physical cold and warm drive tests, Windows 10 and 11 DPI, Narrator and NVD
 ## Native benchmark added
 
 The Windows workflow now compiles tests/scale.cpp and runs tests/scale.py. Verify its notices for Quick, Smart and Repeat, including bytes read, errors and peak working set. The fixture has 12,000 eligible files, one excluded file and one duplicate pair. Timings exclude test data creation. Next, reproduce expensive table and guided review rendering and run accessibility audits.
+
+## UI scale checkpoint
+
+On this Mac, `node tests/large-tree.cjs` built one million synthetic records in 538 ms with 473 MiB peak RSS. Repeat map calculations fell from 122–133 ms to 2–6 ms by retaining per-folder totals. First map was 139 ms. `node tests/scale.cjs visual-results/next.html` reproduced 10,000 rows and 10,000 checkboxes, now 40 rows on the last page and 60 checkboxes. This measures script work without browser painting. Existing model, cleanup, flow, storage, desktop, guided and Chrome layout checks passed.
+
+[Windows baseline](https://github.com/sadraderhami/declutter/actions/runs/52016654147) recorded Quick 210 ms, Smart 2,335 ms, Repeat 2,186 ms. Peak 13,537,280 bytes across the three passes. Next, check repeated directory verification costs and fix missing aria-valuenow on both dividers. The offline accessibility test uses a pinned test-only axe-core dependency.

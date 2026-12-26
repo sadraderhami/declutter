@@ -136,6 +136,9 @@ jobs:
           node prototype/build.cjs || exit /b 1
           git diff --exit-code -- prototype/index.html || exit /b 1
           node tests/flow.cjs || exit /b 1
+          node prototype/build.cjs --desktop desktop.html || exit /b 1
+          node tests/scale.cjs desktop.html || exit /b 1
+          node tests/large-tree.cjs || exit /b 1
       - name: Install pinned test driver
         run: npm ci --prefix tests/visual --ignore-scripts --no-audit --no-fund
       - name: Compare layouts in Edge

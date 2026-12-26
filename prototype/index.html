@@ -1,7 +1,7 @@
 <!doctype html>
 <!-- Generated with node prototype/build.cjs -->
 <html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-DPb0loYZbgTL3mPXo5e+HO3JSAlhUir0EhkxRSWth2I='; style-src 'unsafe-inline'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-7wGOA6F8PfyA5XzkoE9sB1L/MBsgA1D5p79WIKYL0yA='; style-src 'unsafe-inline'">
 <title>Declutter · Prototype</title>
 <style>:root{color-scheme:light;--bg:#f5f6f8;--panel:#fff;--line:#d5d9df;--ink:#181b21;--muted:#515865;--accent:#6742b4;--action:#6742b4;--action-hover:#533494;--action-pressed:#422678;--soft:#ece5ff;--input:#f0f2f5;--warn:#995209;--rail:#1b1929;--shadow:0 3px 5px #192c3f04,0 1px 2px #192c3f05}
 :root.dark{color-scheme:dark;--bg:#101017;--panel:#1b1b27;--line:#363645;--ink:#f1f2f5;--muted:#b1b7c2;--accent:#c7afff;--soft:#383058;--input:#232330;--warn:#ffcb85;--rail:#11111b}
@@ -501,7 +501,7 @@ function storageTree(label){
      if(ref>=0)p.review+=size
    }
  }
- return {base,nodes,suggestions,add,focus:base,active:base,open:new Set(),limits:new Map(),key:'size',direction:-1}
+ return {base,nodes,suggestions,add,focus:base,active:base,open:new Set(),starts:new Map(),key:'size',direction:-1}
 }
 function ordered(tree,node){
  const {key,direction}=tree
@@ -509,6 +509,12 @@ function ordered(tree,node){
    if(key==='allocated' && (a.allocated<0)!==(b.allocated<0))return a.allocated<0?1:-1
    return direction*(key==='name'?a.name.localeCompare(b.name):a[key]-b[key])||a.name.localeCompare(b.name)
  })
+}
+const pageSize=60
+function sortedChildren(tree,folder){
+ const order=tree.key+tree.direction
+ if(folder.order!==order){folder.sorted=ordered(tree,folder);folder.order=order}
+ return folder.sorted
 }
 function breakdown(folder,palette){
  const types=new Map()
@@ -581,10 +587,13 @@ function storageView(mapFirst=true,comparison=false){
  const color=n=>n.children?'#08796e':stats.types.get(n.ext)?.color
  const dot=c=>'<i class="spot" style="background:'+c+'"></i>'
  function rows(folder,depth){
-   const order=e.key+e.direction
-   if(folder.order!==order){folder.sorted=ordered(e,folder);folder.order=order}
-   const list=folder.sorted,limit=e.limits.get(folder.id)||60
-   return list.slice(0,limit).map(n=>{
+   const list=sortedChildren(e,folder),start=e.starts.get(folder.id)||0
+   const end=Math.min(start+pageSize,list.length)
+   const pager=list.length<=pageSize?'':'<tr><td colspan="5"><div class="row">'+
+     button('st-prev-'+folder.id,t('Previous','قبلی'),'link',!start)+
+     path((start+1)+'–'+end+' / '+list.length)+
+     button('st-more-'+folder.id,t('Next','بعدی'),'link',end===list.length)+'</div></td></tr>'
+   return pager+list.slice(start,end).map(n=>{
      const pct=folder.size?100*n.size/folder.size:0
      const itemLabel=' · '+escapeLabel(n.name).replaceAll('"','&quot;')
      const twist=n.children?.length?button('st-fold-'+n.id,e.open.has(n.id)?'▾':'▸','twist').replace('<button','<button aria-expanded="'+e.open.has(n.id)+'" aria-label="'+t('Expand or collapse folder','باز یا بسته کردن پوشه')+itemLabel+'"'):''
@@ -596,7 +605,7 @@ function storageView(mapFirst=true,comparison=false){
        (desktop&&n.ref>=0?button('guard'+n.ref,symbol('lock'),n.locked?'locked':'guardButton').replace('<button','<button aria-label="'+(n.locked?t('Unlock','باز کردن'):t('Lock','قفل'))+itemLabel+'"'):'')+
        '</div></td><td>'+storageSize(n.size)+'<div class="share" title="'+pct.toFixed(2)+'%"><i style="width:'+pct+'%"></i></div></td><td>'+storageSize(n.allocated)+'</td><td>'+n.count.toLocaleString()+'</td><td>'+path(storageDate(n.modified))+'</td></tr>'+
        (e.open.has(n.id)?rows(n,depth+1):'')
-   }).join('')+(list.length>limit?'<tr><td colspan="5">'+button('st-more-'+folder.id,t('Show more','بیشتر')+' · '+(list.length-limit),'link')+'</td></tr>':'')
+   }).join('')
  }
  const pctText=n=>focus.size?(100*n/focus.size).toFixed(1)+'%':'—'
  const types=stats.list.slice(0,e.typeLimit||100).map((a,i)=>{
@@ -628,22 +637,33 @@ function fullName(n){
 // extension and keep their byte weight rather than painting a gray remainder.
 function mapLayout(folder,active,budget=2400){
  const tiles=[]
- const branch=new Set()
- for(let a=active;a;a=a.parent)branch.add(a)
+ const branch=new Map()
+ for(let a=active;a;a=a.parent)branch.set(a.parent,a)
  function group(parent,rect,limit,depth){
    const list=parent.bySize??=parent.children.filter(n=>n.size).sort((a,b)=>b.size-a.size)
    let items=list
    if(list.length>limit){
      const keep=Math.max(0,limit-Math.min(12,Math.ceil(limit/3)))
      items=list.slice(0,keep)
-     const groups=new Map()
-     const collect=n=>{
-       if(n.children){for(const child of n.children)collect(child);return}
-       if(n.size)groups.set(n.ext,(groups.get(n.ext)||0)+n.size)
+     // The scan is immutable. Reuse the small-file totals on selection, resize and sort.
+     const collect=(n,totals,sign)=>{
+       if(n.children){for(const child of n.children)collect(child,totals,sign);return}
+       if(!n.size)return
+       const size=(totals.get(n.ext)||0)+sign*n.size
+       if(size)totals.set(n.ext,size)
+       else totals.delete(n.ext)
      }
-     for(let i=keep;i<list.length;i++){
-       if(branch.has(list[i]))items.push(list[i])
-       else collect(list[i])
+     if(parent.tail?.keep!==keep){
+       const totals=new Map()
+       for(let i=keep;i<list.length;i++)collect(list[i],totals,1)
+       parent.tail={keep,totals}
+     }
+     let groups=parent.tail.totals
+     const reveal=branch.get(parent)
+     if(reveal?.size&&!items.includes(reveal)){
+       items.push(reveal)
+       groups=new Map(groups)
+       collect(reveal,groups,-1)
      }
      const buckets=Array.from(groups,([ext,size])=>({ext,size,aggregate:true,parent})).sort((a,b)=>b.size-a.size)
      const room=Math.max(1,limit-items.length)
@@ -737,7 +757,11 @@ function storageClick(id){
  if(action==='types')e.typeLimit=(e.typeLimit||100)+100
  else if(action==='sort'){
    e.direction=e.key===key?-e.direction:key==='name'?1:-1;e.key=key
- }else if(action==='more')e.limits.set(n.id,(e.limits.get(n.id)||60)+60)
+   e.starts.clear()
+ }else if(action==='more'||action==='prev'){
+   const start=e.starts.get(n.id)||0
+   e.starts.set(n.id,start+(action==='more'?pageSize:-pageSize))
+ }
  else if(action==='fold'){
    if(e.open.has(n.id))e.open.delete(n.id);else e.open.add(n.id)
  }else{
@@ -749,8 +773,8 @@ function storageClick(id){
      for(let p=n.parent;p&&p!==e.focus;p=p.parent)e.open.add(p.id)
      if(action==='tile'){
        for(let a=n;a!==e.focus;a=a.parent){
-         const rank=ordered(e,a.parent).indexOf(a)
-         if(rank>=60)e.limits.set(a.parent.id,rank+1)
+         const rank=sortedChildren(e,a.parent).indexOf(a)
+         e.starts.set(a.parent.id,Math.floor(rank/pageSize)*pageSize)
        }
      }
    }
@@ -759,6 +783,10 @@ function storageClick(id){
  if(action==='go'||action==='sort'){
    const panel=app.querySelector?.('.branches')
    if(panel)panel.scrollTop=0
+ }
+ if(action==='more'||action==='prev'){
+   const next=document.getElementById('st-hit-'+sortedChildren(e,n)[e.starts.get(n.id)].id)
+   next?.focus?.()
  }
  if(action==='tile')app.querySelector?.('.focused')?.scrollIntoView({block:'nearest'})
 }
