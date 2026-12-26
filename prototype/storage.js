@@ -1,6 +1,6 @@
 // Storage navigation is separate from marking a suggestion for simulation.
 const escapeLabel=x=>String(x).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replace(/[\u202a-\u202e\u2066-\u2069]/g,'�')
-const swatches=['#08796e','#5656b7','#2468af','#ac5521','#a23963','#487335','#7546a1','#036d89','#8e6a11','#565f74']
+const swatches=['#e58b29','#5688ed','#1db99c','#ae59df','#df486a','#9bc635','#12abdc','#e1bf26','#ef7041','#56814b','#bd56a3','#417ed0']
 function storageTree(label){
  const nodes=[],suggestions=new Map()
  function make(name,parent,folder){
@@ -55,7 +55,10 @@ function breakdown(folder){
  }
  visit(folder)
  const list=[...types.values()].sort((a,b)=>b.size-a.size)
- list.forEach((type,i)=>type.color=swatches[Math.min(i,swatches.length-1)])
+ list.forEach((type,i)=>{
+   type.index=i
+   type.color=type.ext?(swatches[i]||'hsl('+((i*137.508)%360).toFixed(2)+' 68% 53%)'):'#8995a5'
+ })
  return {list,types}
 }
 // Recursively split the longest edge near half the logical bytes.
@@ -125,44 +128,134 @@ function storageView(){
        (e.open.has(n.id)?rows(n,depth+1):'')
    }).join('')+(list.length>limit?'<tr><td colspan="5">'+button('st-more-'+folder.id,t('Show more','بیشتر')+' · '+(list.length-limit),'link')+'</td></tr>':'')
  }
- const types=stats.list.slice(0,e.typeLimit||100).map(a=>'<div class="typeLine">'+dot(a.color)+path(a.ext?'.'+escapeLabel(a.ext):t('No extension','بدون پسوند'))+'<span>'+a.count.toLocaleString()+'</span><b>'+storageSize(a.size)+'</b></div>').join('')
+ const pctText=n=>focus.size?(100*n/focus.size).toFixed(1)+'%':'—'
+ const types=stats.list.slice(0,e.typeLimit||100).map((a,i)=>{
+   const ext=a.ext?'.'+escapeLabel(a.ext):t('No extension','بدون پسوند')
+   return '<button class="typeLine" data-type="'+i+'" title="'+ext.replaceAll('"','&quot;')+'">'+dot(a.color)+path(ext)+
+     '<span class="typePct" style="--share:'+pctText(a.size)+'">'+pctText(a.size)+'</span>'+storageSize(a.size)+'<span>'+a.count.toLocaleString()+'</span></button>'
+ }).join('')
  const selected=e.active
- const detail=selected===focus?'':split(path(escapeLabel(selected.name))+' · '+storageSize(selected.size)+' · '+(selected.parent.size?100*selected.size/selected.parent.size:0).toFixed(2)+'% '+t('of parent','از پوشه بالاتر')+(selected.children?button('st-go-'+selected.id,t('Open folder','باز کردن پوشه'),'link'):''))
- return '<section class="explorer"><div class="crumbs">'+trail.join(' / ')+'</div>'+
- split(title(storageSize(focus.size)+' · '+focus.count.toLocaleString()+t(' files',' فایل'))+note(t('Flagged for review','برای بررسی')+' · '+storageSize(focus.review)))+
+ const detail=selected===focus?'':split(path(escapeLabel(fullName(selected)))+' · '+storageSize(selected.size)+' · '+(selected.parent.size?100*selected.size/selected.parent.size:0).toFixed(2)+'% '+t('of parent','از پوشه بالاتر')+(selected.children?button('st-go-'+selected.id,t('Open folder','باز کردن پوشه'),'link'):''))
+ const divider=(axis,label)=>'<div role="separator" tabindex="0" aria-label="'+label+'" aria-orientation="'+axis+'" class="divider '+axis+'"></div>'
+ return '<section class="explorer"><div class="explorerTop"><div class="crumbs">'+trail.join(' / ')+'</div>'+
+ '<span>'+storageSize(focus.size)+' · '+focus.count.toLocaleString()+t(' files',' فایل')+'</span><span>'+t('Flagged for review','برای بررسی')+' · '+storageSize(focus.review)+'</span></div>'+
  '<div class="storageGrid"><div class="branches"><table><thead><tr>'+head+'</tr></thead><tbody>'+rows(focus,0)+'</tbody></table></div>'+
- '<div class="types"><b>'+t('File types','نوع فایل')+'</b>'+types+(stats.list.length>(e.typeLimit||100)?button('st-types-0',t('More','بیشتر'),'link'):'')+'</div></div>'+
- '<div class="mapTitle">'+title(t('Storage map','نقشه حافظه'))+note(t('Double-click a folder to explore it. Size bars show share of parent.','برای ورود به پوشه دوبار کلیک کنید. نوارها سهم از پوشه بالاتر را نشان می‌دهند.'))+'</div>'+
+ divider('vertical',t('Folder panel width','عرض پوشه‌ها'))+
+ '<div class="types"><div class="typeHead"><b>'+t('File types','نوع فایل')+'</b><span>%</span><span>'+t('Size','حجم')+'</span><span>'+t('Files','فایل‌ها')+'</span></div>'+types+(stats.list.length>(e.typeLimit||100)?button('st-types-0',t('More','بیشتر'),'link'):'')+'</div></div>'+
+ divider('horizontal',t('Table height','ارتفاع جدول'))+
+ '<div class="mapTitle">'+title(t('Storage map','نقشه حافظه'))+note(t('Double-click a folder to explore · Hover a file type to highlight','برای ورود دوبار کلیک کنید · برای برجسته کردن نشانگر را روی نوع فایل ببرید'))+'</div>'+
  storageMapTiles(e,stats)+detail+
  '<div class="hint">'+t('Scanned files only · Modified shows the latest file date · Flagged bytes are not guaranteed savings.','فقط فایل‌های اسکن‌شده · تاریخ آخرین تغییر فایل · فضای بازیابی قطعی نیست.')+'</div></section>'
 }
-function storageMapTiles(e,stats){
+function fullName(n){
+ const parts=[]
+ while(n.parent){parts.push(n.name);n=n.parent}
+ return n.name+parts.reverse().join('\\')
+}
+// Limit the DOM to a display-sized sample. Combine the smallest siblings by
+// extension and keep their byte weight rather than painting a gray remainder.
+function mapLayout(folder,active,budget=2400){
  const tiles=[]
- function group(folder,rect,budget){
-   const list=folder.bySize??=folder.children.filter(n=>n.size).sort((a,b)=>b.size-a.size)
-   const items=list.slice(0,budget)
-   if(list.length>budget){
-     let chosen=e.active
-     while(chosen && chosen.parent!==folder)chosen=chosen.parent
-     if(chosen?.size && !items.includes(chosen))items[budget-1]=chosen
-     items.push({name:t('Other','سایر'),size:folder.size-items.reduce((v,n)=>v+n.size,0),other:true})
+ const branch=new Set()
+ for(let a=active;a;a=a.parent)branch.add(a)
+ function group(parent,rect,limit,depth){
+   const list=parent.bySize??=parent.children.filter(n=>n.size).sort((a,b)=>b.size-a.size)
+   let items=list
+   if(list.length>limit){
+     const keep=Math.max(0,limit-Math.min(12,Math.ceil(limit/3)))
+     items=list.slice(0,keep)
+     const groups=new Map()
+     const collect=n=>{
+       if(n.children){for(const child of n.children)collect(child);return}
+       if(n.size)groups.set(n.ext,(groups.get(n.ext)||0)+n.size)
+     }
+     for(let i=keep;i<list.length;i++){
+       if(branch.has(list[i]))items.push(list[i])
+       else collect(list[i])
+     }
+     const buckets=Array.from(groups,([ext,size])=>({ext,size,aggregate:true,parent})).sort((a,b)=>b.size-a.size)
+     const room=Math.max(1,limit-items.length)
+     if(buckets.length>room){
+       const rest=buckets.splice(room-1)
+       buckets.push({size:rest.reduce((s,n)=>s+n.size,0),ext:rest[0].ext,mixed:rest,aggregate:true,parent})
+     }
+     items.push(...buckets)
    }
    for(const r of rectangles(items,rect.w,rect.h,rect.x,rect.y)){
      const {item:n,w,h,x,y}=r
-     if(n.children && w*h>170 && w>6 && h>10){
-       tiles.push({n,w,h:Math.min(10,h/3),x,y})
-       const header=Math.min(10,h/3)
-       group(n,{x,y:y+header,w,h:h-header},Math.max(2,Math.floor(w*h/100)))
-     }else tiles.push({n,w,h,x,y})
+     if(!n.children){tiles.push({...r,depth});continue}
+     const header=w>9 && h>12 && depth<4?4:0
+     tiles.push({...r,depth,header})
+     group(n,{x,y:y+header,w,h:h-header},Math.max(1,Math.floor(limit*n.size/parent.size)),depth+1)
    }
  }
- group(e.focus,{x:0,y:0,w:100,h:100},70)
- return !tiles.length?note(t('No nonempty files in this folder','فایل غیرخالی وجود ندارد')):'<div class="mosaic">'+tiles.map(({n,w,h,x,y})=>{
-   const color=n.other?'#576474':n.children?'#123b43':stats.types.get(n.ext).color
-   const name=escapeLabel(n.name).replaceAll('"','&quot;')
-   return '<button '+(n.other?'disabled':'id="st-tile-'+n.id+'"')+' title="'+name+' · '+storageSize(n.size).replace(/<[^>]*>/g,'')+'" class="'+(n===e.active?'outlined':'')+'" style="left:'+x+'%;top:'+y+'%;width:'+w+'%;height:'+h+'%;background:'+color+'">'+
-      (w>5&&h>6?path(name)+(w>14&&h>17?storageSize(n.size):''):'')+'</button>'
+ group(folder,{x:0,y:0,w:100,h:100},budget,0)
+ return tiles
+}
+function storageMapTiles(e,stats){
+ const tiles=mapLayout(e.focus,e.active)
+ return !tiles.length?note(t('No nonempty files in this folder','فایل غیرخالی وجود ندارد')):'<div class="mosaic">'+tiles.map(({item:n,w,h,x,y,header})=>{
+   const pos='left:'+x+'%;top:'+y+'%;width:'+w+'%;height:'+h+'%;'
+   const label=n.aggregate?(n.mixed?t('Other types','انواع دیگر'):n.ext?'*.'+n.ext:t('No extension','بدون پسوند')):n.name
+   const name=escapeLabel(label).replaceAll('"','&quot;')
+   const tooltip=escapeLabel(n.aggregate?fullName(n.parent)+' / '+label:fullName(n)).replaceAll('"','&quot;')+' · '+storageSize(n.size).replace(/<[^>]*>/g,'')
+   const active=n===e.active?' outlined':''
+   const caption=path(name)+(w>17&&h>12?' '+storageSize(n.size):'')
+   if(n.children)return '<div class="frame'+active+'" style="'+pos+'"></div>'+(header?'<button class="caption" id="st-tile-'+n.id+'" title="'+tooltip+'" style="'+pos+'height:'+header+'%">'+caption+'</button>':'')
+   const type=stats.types.get(n.ext)
+   let ids=type.index,paint='background-color:'+type.color
+   if(n.mixed){
+     let sum=0
+     const stops=n.mixed.map(part=>{
+       const start=sum
+       sum+=part.size
+       return stats.types.get(part.ext).color+' '+(100*start/n.size).toFixed(2)+'% '+(100*sum/n.size).toFixed(2)+'%'
+     })
+     ids=n.mixed.map(part=>stats.types.get(part.ext).index).join(' ')
+     paint='background-image:linear-gradient('+(w*2.6>h?'90':'180')+'deg,'+stops.join(',')+')'
+   }
+   return '<button '+(n.aggregate?'data-parent="'+n.parent.id+'"':'id="st-tile-'+n.id+'"')+' title="'+tooltip+'" aria-label="'+tooltip+'" data-type="'+ids+'" class="leaf'+active+'" style="'+pos+paint+'">'+
+     (w>6&&h>6?caption:'')+'</button>'
  }).join('')+'</div>'
+}
+function wireExplorer(){
+ let drag=null
+ function resize(axis,value){
+   const vertical=axis==='vertical'
+   const bounded=vertical?Math.max(32,Math.min(76,value)):Math.max(100,Math.min(innerHeight*.62,value))
+   app.style.setProperty(vertical?'--treeWidth':'--tablesHeight',bounded+(vertical?'%':'px'))
+ }
+ app.addEventListener('pointerdown',event=>{
+   const el=event.target.closest('.divider')
+   if(!el)return
+   event.preventDefault()
+   drag={axis:el.getAttribute('aria-orientation'),rect:app.querySelector('.storageGrid').getBoundingClientRect()}
+   el.setPointerCapture(event.pointerId)
+ })
+ app.addEventListener('pointermove',event=>{
+   if(!drag)return
+   const {axis,rect}=drag
+   resize(axis,axis==='vertical'?100*(fa?rect.right-event.clientX:event.clientX-rect.left)/rect.width:event.clientY-rect.top-(innerWidth<=690?app.querySelector('.types').offsetHeight:0))
+ })
+ app.addEventListener('lostpointercapture',()=>{drag=null})
+ app.addEventListener('keydown',event=>{
+   if(!event.target.matches('.divider')||!event.key.startsWith('Arrow'))return
+   event.preventDefault()
+   const axis=event.target.getAttribute('aria-orientation')
+   const grid=app.querySelector('.storageGrid')
+   const step=['ArrowRight','ArrowDown'].includes(event.key)?1:-1
+   resize(axis,axis==='vertical'?100*grid.firstElementChild.offsetWidth/grid.offsetWidth+step*(fa?-3:3):grid.offsetHeight+step*14)
+ })
+ function highlight(event){
+   const line=event.target.closest('.typeLine')
+   if(!line||line.contains(event.relatedTarget))return
+   const show=event.type==='pointerover'||event.type==='focusin'
+   const map=app.querySelector('.mosaic')
+   if(!map)return
+   map.classList.toggle('highlight',show)
+   for(const b of map.querySelectorAll('.leaf'))b.classList.toggle('match',show&&b.dataset.type.split(' ').includes(line.dataset.type))
+ }
+ for(const event of ['pointerover','pointerout','focusin','focusout'])app.addEventListener(event,highlight)
 }
 function storageClick(id){
  const e=explorer,[,action,key]=id.split('-')
@@ -195,4 +288,4 @@ function storageClick(id){
  }
  if(action==='tile')app.querySelector?.('.focused')?.scrollIntoView({block:'nearest'})
 }
-if(typeof module!=='undefined')module.exports={storageTree,ordered,breakdown,rectangles}
+if(typeof module!=='undefined')module.exports={storageTree,ordered,breakdown,rectangles,mapLayout,fullName}

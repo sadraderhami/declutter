@@ -231,6 +231,8 @@ app.onclick=async e=>{
  const el=e.target.closest('button')
  if(!el)return
  const id=el.id
+ if(el.dataset?.parent)return storageClick('st-go-'+el.dataset.parent)
+ if(el.classList?.contains('typeLine'))return
  if(id.startsWith('st-')){storageClick(id);return}
  if(desktop&&desktopClick(id))return
  if(id==='confirmItem'&&pendingItem!==null)cleanup.choose(pendingItem,true)
@@ -276,6 +278,7 @@ app.onclick=async e=>{
  }
  render()
 }
+if(app.addEventListener)wireExplorer()
 system.onchange=render
 if(desktop) connectDesktop()
 else {setInterval(tick,120);render()}

@@ -30,3 +30,17 @@ for(const list of [[small,large],Array.from({length:80},(_,i)=>({size:1+i**3}))]
  }
 }
 console.log('Storage tests passed')
+const {mapLayout,fullName}=require('../prototype/storage.js')
+const dense=storageTree('X:\\')
+for(let i=0;i<3000;i++)dense.add(['Music\\Collection\\file'+i+'.type'+(i%30),200,-1,20241001,i])
+const colors=breakdown(dense.base).list.map(t=>t.color)
+assert.equal(new Set(colors).size,30)
+const chosen=dense.suggestions.get(2999)
+const layout=mapLayout(dense.base,chosen,40)
+assert.ok(layout.some(tile=>tile.item===chosen))
+assert.equal(fullName(chosen),'X:\\Music\\Collection\\file2999.type29')
+const leaves=layout.filter(x=>!x.item.children)
+assert.equal(leaves.reduce((sum,tile)=>sum+tile.item.size,0),dense.base.size)
+assert.ok(leaves.some(tile=>tile.item.mixed?.length>1))
+for(const {item} of leaves)if(item.mixed)assert.equal(item.size,item.mixed.reduce((sum,part)=>sum+part.size,0))
+console.log('Dense map checks passed')

@@ -29,9 +29,9 @@ function desktopHome(){
  '<div class="coverage">'+symbol('shield')+t('Protected locations are skipped.','مسیرهای محافظت‌شده رد می‌شوند.')+button('rules',t('View exclusions','مشاهده استثناها'),'link')+'</div>')
  if(!live.done)return desktopDrive()+picker
  return box(split(title(t('Scan results','نتایج اسکن'))+button('resetScan',t('New scan','اسکن جدید')))+
- note(path(safe(live.root)))+note(safe(live.summary))+
+ note(safe(live.summary))+
  (live.indexed?note(t('Index snapshot · New files may be missing. Use Windows for a full walk including empty folders.','نمایه ممکن است ناقص باشد. برای بررسی پوشه‌های خالی اسکن ویندوز را انتخاب کنید.')):'')+
- (advanced?button('exportNative',t('Copy masked CSV','کپی گزارش بی‌نام'),'link'):''))+(live.entries===undefined?fileResults():storageView())+
+ (advanced?button('exportNative',t('Copy masked CSV','کپی گزارش بی‌نام'),'link'):''),'summaryStrip')+(live.entries===undefined?fileResults():storageView())+
  '<footer>'+bytes(live.selected)+button('preview',t('Preview','پیش‌نمایش')+' · '+live.count,'primary')+'</footer>'
 }
 function fileResults(){

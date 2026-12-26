@@ -83,3 +83,8 @@ For future entries, record version, date, changes, fixes, safety implications, t
 - Preserve metadata for all eligible files independently of cleanup suggestions. Query allocation from the open metadata handle, retain UTC dates and stream 2,048 rows per request to the local dashboard. Missing allocation stays unknown. No additional file-content reads or deletion actions.
 - Added expandable, size-sorted results with file counts, parent shares, allocation, latest modification, matching extension colors and a linked treemap. Folder navigation is independent of simulation picks. Added accessible controls and retained table scroll positions.
 - [Windows CI](https://github.com/sadraderhami/declutter/actions/runs/51853952344) passed after wiring the storage batch handler. Verified Mac sample drill-down, highlighting and narrow-screen layout. All five Node suites and Clang category and policy checks passed locally. A synthetic 380,000-file tree test verified totals. Real Windows drive memory, performance and layout at high DPI remain to be checked.
+
+### 2026-12-26 • Compact storage view
+
+- Reworked the results screen around resizable folder and extension tables, smaller rows and a larger shaded treemap. Replaced heavy folder fills with outlines and narrow labels. Added full-path tooltips, extension highlighting and proportional color bands for small grouped files. Group highlights never select files for simulation.
+- Local storage, desktop, model, cleanup and flow tests passed. Added dense layout tests for 3,000 files across 30 types. Windows verification pending.
