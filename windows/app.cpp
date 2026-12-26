@@ -30,6 +30,7 @@ Review review;
 std::thread worker;
 std::vector<Path> history;
 portable::Store store;
+portable::CacheStore scanCache;
 constexpr UINT finished=WM_APP+1;
 Path t(const wchar_t* en,const wchar_t* ir) { return fa ? ir : en; }
 void label(int id,const Path& text){ SetWindowTextW(widgets[id],text.c_str()); }
@@ -165,7 +166,7 @@ void start(){
         if(resource=='0') SetThreadPriority(GetCurrentThread(),THREAD_MODE_BACKGROUND_BEGIN);
         else if(resource=='1') SetThreadPriority(GetCurrentThread(),THREAD_PRIORITY_BELOW_NORMAL);
         auto result=std::make_unique<Review>();
-        try { *result=analyze(root,rules,control,smart,months[age],100ULL*1024*1024,automatic); }
+        try { *result=analyze(root,rules,control,smart,months[age],100ULL*1024*1024,automatic,scanCache.writable?&scanCache.state:nullptr); }
         catch (...) { result->errors=1; }
         PostMessageW(window,finished,0,reinterpret_cast<LPARAM>(result.release()));
     });
@@ -322,6 +323,7 @@ LRESULT CALLBACK procedure(HWND hwnd,UINT message,WPARAM wp,LPARAM lp){
             store.state.add({review.indexed?1u:review.fallback?2u:0u,review.scanned,review.skipped,
                              review.errors,review.ms,review.read});
             if(webActive) store.save();
+            if(smart && scanCache.writable && scanCache.state.enabled) scanCache.save();
             rebuildHistory();
         }
         if(webActive){

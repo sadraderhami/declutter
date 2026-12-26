@@ -9,6 +9,8 @@ struct Summary {
     unsigned long long files, skipped, errors, ms, read;
 };
 struct State {
+    static constexpr auto filename=L"preferences-v1.txt";
+    static constexpr size_t maxBytes=2048;
     // Language, mode, theme and resource preset. Never restore a target or selection.
     std::string options="0001";
     std::vector<Summary> history;
@@ -30,7 +32,7 @@ struct State {
         return out.str();
     }
     bool load(const std::string& text) {
-        if(text.size()>2048 || text.find_first_not_of("D0123456789 \n")!=std::string::npos) return false;
+        if(text.size()>maxBytes || text.find_first_not_of("D0123456789 \n")!=std::string::npos) return false;
         State parsed;
         std::istringstream in(text);
         std::string version, settings;

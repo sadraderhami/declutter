@@ -26,6 +26,8 @@ Review also highlights .tmp and .temp files, installers, archives and likely scr
 
 In Settings, Eco requests Windows background scheduling for the next scan, Balanced runs the worker below normal priority and Performance uses normal priority. All three currently use one worker. Advanced results show throughput and bytes read for duplicate checks. The summary includes elapsed time, including pauses.
 
+**Smart scan cache** is off by default. When enabled, DeclutterData holds at most 16,384 fingerprint records with file and volume IDs, dates and sizes. A fingerprint can identify a known file. Do not share your DeclutterData directory. Smart still reopens each candidate and compares matching content byte for byte. Clear the cache to force fresh fingerprints. Clearing history and clearing cache are independent.
+
 ## Scanning a drive
 
 Choose **Drive or folder**, select a fixed NTFS drive under **This PC**, then use **Quick → Start scan**. You can choose the drive containing Declutter. The scanner excludes its executable, DeclutterData and known protected locations. Skipped areas have unknown size. Read the error and skip counts before interpreting results. Smart can read large amounts of file content, so try it on smaller trusted folders first.

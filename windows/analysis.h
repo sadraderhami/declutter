@@ -1,6 +1,7 @@
 #pragma once
 #include "everything.h"
 #include "reports.h"
+#include "cache.h"
 #include <algorithm>
 #include <array>
 #include <sstream>
@@ -30,7 +31,7 @@ struct Review {
     std::vector<Item> items;
     std::map<unsigned, size_t> remaining;
     unsigned skipped = 0, errors = 0;
-    Bytes scanned = 0, read = 0, ms = 0;
+    Bytes scanned = 0, read = 0, ms = 0, reused = 0;
     bool toggle(size_t i) {
         if (i >= items.size()) return false;
         auto& item = items[i];
@@ -109,6 +110,31 @@ inline bool fingerprint(Reader& reader, Bytes length, Digest& digest, Control& c
     return ok;
 }
 
+inline bool cachedFingerprint(Reader& reader, Bytes length, Digest& digest, Control& control, Review& review,
+                              portable::Cache* cache) {
+    FILE_BASIC_INFO before{};
+    if(!cache || !cache->enabled || !reader.file ||
+       !GetFileInformationByHandleEx(reader.file.get(),FileBasicInfo,&before,sizeof(before)) ||
+       !before.ChangeTime.QuadPart)
+        return fingerprint(reader,length,digest,control,review);
+    const auto& r=reader.expected;
+    const portable::Key key{r.volume,r.high,r.low,r.size,static_cast<Bytes>(before.CreationTime.QuadPart),
+        static_cast<Bytes>(before.LastWriteTime.QuadPart),static_cast<Bytes>(before.ChangeTime.QuadPart),length};
+    const auto match=cache->entries.find(key);
+    if(match!=cache->entries.end()){
+        if(!reader.valid())return false;
+        digest=match->second;
+        ++review.reused;
+        return true;
+    }
+    if(!fingerprint(reader,length,digest,control,review))return false;
+    FILE_BASIC_INFO after{};
+    if(!GetFileInformationByHandleEx(reader.file.get(),FileBasicInfo,&after,sizeof(after)) ||
+       before.ChangeTime.QuadPart!=after.ChangeTime.QuadPart)return false;
+    cache->put(key,digest);
+    return true;
+}
+
 inline bool identical(Reader& a, Reader& b, Control& control, Review& review) {
     if (a.expected.volume == b.expected.volume && a.expected.high == b.expected.high &&
         a.expected.low == b.expected.low) return false;
@@ -124,7 +150,8 @@ inline bool identical(Reader& a, Reader& b, Control& control, Review& review) {
 }
 
 inline Review analyze(const Path& root, const std::vector<Rule>& rules, Control& control,
-                      bool smart, unsigned months, Bytes largeLimit = 100ULL*1024*1024, bool automatic=false) {
+                      bool smart, unsigned months, Bytes largeLimit = 100ULL*1024*1024, bool automatic=false,
+                      portable::Cache* cache=nullptr) {
     const auto start = Clock::now();
     SYSTEMTIME now{};
     GetSystemTime(&now);
@@ -165,7 +192,7 @@ inline Review analyze(const Path& root, const std::vector<Rule>& rules, Control&
                 if (control.stop()) break;
                 Reader reader(root+name, report.rows.at(name));
                 Digest digest{};
-                if (fingerprint(reader, length, digest, control, review)) sets[digest].push_back(name);
+                if (cachedFingerprint(reader, length, digest, control, review, cache)) sets[digest].push_back(name);
                 else ++review.errors;
             }
             return sets;

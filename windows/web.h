@@ -61,8 +61,10 @@ void postState(int changed=-1){
         out<<L"["<<id<<L","<<quotedText(i.name)<<L","<<i.size<<L","<<i.group<<L","<<i.old<<L","
            <<i.large<<L","<<i.folder<<L","<<i.locked<<L","<<i.picked<<L","<<i.kind<<L"]";
     }
+    out<<L"],\"cacheAvailable\":"<<scanCache.writable<<L",\"cacheEnabled\":"<<scanCache.state.enabled
+       <<L",\"reused\":"<<review.reused;
     const auto& options=store.state.options;
-    out<<L"],\"preferences\":\""<<Path(options.begin(),options.end())<<L"\",\"portable\":"<<store.writable
+    out<<L",\"preferences\":\""<<Path(options.begin(),options.end())<<L"\",\"portable\":"<<store.writable
        <<L",\"files\":"<<review.scanned<<L",\"ms\":"<<review.ms<<L",\"read\":"<<review.read
        <<L",\"errors\":"<<review.errors<<L",\"skipped\":"<<review.skipped<<L",\"history\":[";
     for(auto i=history.rbegin();i!=history.rend();++i){
@@ -144,6 +146,12 @@ void handleWeb(const Path& action){
     else if(busy){
         if(action==L"stopNative") control.cancel=true;
         if(action==L"pauseNative") control.paused=!control.paused;
+    } else if(action==L"enableCache" || action==L"clearCache"){
+        if(!scanCache.writable) return;
+        if(action==L"enableCache") scanCache.state.enabled=!scanCache.state.enabled;
+        if(!scanCache.state.enabled || action==L"clearCache")scanCache.state.entries.clear();
+        if(!scanCache.save())info(t(L"Could not update the disk cache.",L"ذخیره تغییرات کش ممکن نیست."));
+        else if(action==L"clearCache")info(t(L"Scan cache cleared.",L"کش اسکن پاک شد."));
     } else if(action==L"chooseNative"){choose();offset=0;}
     else if((action.size()==6 && action.compare(0,3,L"run")==0 &&
             (action[3]==L'0'||action[3]==L'1') && (action[4]==L'0'||action[4]==L'1') &&
@@ -247,6 +255,7 @@ void startWeb(){
     if((!CreateDirectoryW(dir.c_str(),nullptr)&&GetLastError()!=ERROR_ALREADY_EXISTS) ||
         (GetFileAttributesW(dir.c_str())&unsafe)){webFallback();return;}
     store.open(dir);
+    scanCache.open(dir);
     fa=store.state.options[0]=='1';
     rebuildHistory();
     auto ready=Callback<ICoreWebView2CreateCoreWebView2EnvironmentCompletedHandler>(

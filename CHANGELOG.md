@@ -141,3 +141,8 @@ For future entries, record version, date, changes, fixes, safety implications, t
 
 - Windows Server [52013714225](https://github.com/sadraderhami/declutter/actions/runs/52013714225) passed the preferences checks. The first export build flagged a ZIP integer width warning. After the correction [52013969453](https://github.com/sadraderhami/declutter/actions/runs/52013969453) passed both Windows jobs, including refusal to overwrite a fixture, stream rejection and independent archive checks.
 - Added manual guided review of real scan suggestions. Group exact copies, show full paths and dates, preserve the last copy, and return to Atlas without losing selections. Added conservative name hints for temporary files, installers, archives and likely screenshots. No active-file or browser detection claims. Local policy, bridge, flow, storage, guided review and 880×650 synthetic English and Persian Chrome checks passed.
+
+### 2026-12-27 • Smart scan cache
+
+- [Guided review Windows run](https://github.com/sadraderhami/declutter/actions/runs/52014184487) passed both jobs. Added a separate opt-in cache under DeclutterData for up to 16,384 fingerprints, with explicit clearing and no stored paths. A cache hit still requires matching handle metadata. Byte comparison remains mandatory. Corrupt data disables reuse.
+- Added portable serialization, corruption and invalidation checks and a Windows cold/warm comparison. Cache settings are available in WebView2. Windows 10/11 validation remains outstanding.

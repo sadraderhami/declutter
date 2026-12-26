@@ -71,7 +71,21 @@ int main() {
     }
     CHECK(!quick.errors && quick.read==0 && quick.scanned==5 && quick.items.size()==6);
     auto review = analyze(root,fixtureRules,control,true,12,60000);
-    CHECK(control.bytes==review.read && control.bytes>0);
+    portable::CacheStore cache;
+    cache.open(data);
+    CHECK(cache.writable && !cache.state.enabled);
+    cache.state.enabled=true;
+    auto cold=analyze(root,fixtureRules,control,true,12,60000,false,&cache.state);
+    CHECK(!cold.reused && !cold.errors && cache.save());
+    portable::CacheStore loaded;
+    loaded.open(data);
+    auto warm=analyze(root,fixtureRules,control,true,12,60000,false,&loaded.state);
+    CHECK(warm.reused>0 && warm.read<cold.read && warm.read>=140000 && warm.remaining==cold.remaining);
+    CHECK(!warm.errors && !warm.selected());
+    loaded.state.entries.clear();
+    CHECK(loaded.save() && fresh.state.options=="1122");
+    CHECK(review.read>0 && review.read==cold.read);
+    CHECK(control.bytes==warm.read && control.bytes>0);
     CHECK(!review.errors && review.remaining.size()==1 && review.items.size()==6);
     CHECK(review.items[0].group && review.items[1].group && !review.items[2].group);
     CHECK(review.items[0].large && review.items.back().folder);

@@ -1,12 +1,13 @@
 #pragma once
 #include "index.h"
 #include "preferences.h"
+#include "cache.h"
 
 namespace portable {
 // Keep the application directory pinned while the WebView and settings store use it.
 // Unknown formats, aliases and linked files always leave the existing data untouched.
-struct Store {
-    State state;
+template<class Data> struct FileStore {
+    Data state;
     scan::Handle directory;
     scan::Path path;
     bool writable=false;
@@ -17,7 +18,7 @@ struct Store {
         if(!directory || !GetFileInformationByHandle(directory.get(),&info) ||
            !(info.dwFileAttributes&FILE_ATTRIBUTE_DIRECTORY) || (info.dwFileAttributes&scan::unsafe) ||
            !scan::canonical(directory.get(),dir)) return;
-        path=dir+L"\\preferences-v1.txt";
+        path=dir+L"\\"+Data::filename;
         auto file=scan::hold(CreateFileW(path.c_str(),GENERIC_READ,FILE_SHARE_READ,nullptr,OPEN_EXISTING,
             FILE_FLAG_OPEN_REPARSE_POINT|FILE_FLAG_OPEN_NO_RECALL,nullptr));
         if(!file){
@@ -26,7 +27,7 @@ struct Store {
         }
         if(!GetFileInformationByHandle(file.get(),&info) || info.nNumberOfLinks!=1 ||
            (info.dwFileAttributes&(scan::unsafe|FILE_ATTRIBUTE_DIRECTORY|FILE_ATTRIBUTE_READONLY)) ||
-           info.nFileSizeHigh || info.nFileSizeLow>2048 || !scan::canonical(file.get(),path)) return;
+           info.nFileSizeHigh || info.nFileSizeLow>Data::maxBytes || !scan::canonical(file.get(),path)) return;
         std::string bytes(info.nFileSizeLow,'\0');
         DWORD got=0;
         writable=ReadFile(file.get(),bytes.data(),info.nFileSizeLow,&got,nullptr) &&
@@ -48,4 +49,6 @@ struct Store {
         return ok;
     }
 };
+using Store=FileStore<State>;
+using CacheStore=FileStore<Cache>;
 }

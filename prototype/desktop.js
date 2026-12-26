@@ -69,6 +69,7 @@ function desktopHome(){
  (live.indexed?note(t('Index snapshot · New files may be missing. Use Windows for a full walk including empty folders.','نمایه ممکن است ناقص باشد. برای بررسی پوشه‌های خالی اسکن ویندوز را انتخاب کنید.')):'')+
  (advanced&&Number.isFinite(live.read)?note(bytes(live.read)+t(' read for duplicate checks',' برای تشخیص تکراری خوانده شد')+' · '+
    (live.ms?Math.round(live.files*1000/live.ms).toLocaleString()+t(' files/s',' فایل در ثانیه'):t('Under 1 ms','کمتر از ۱ میلی‌ثانیه'))):'')+
+ (advanced&&live.reused?note(live.reused+t(' cached fingerprints reused',' اثر انگشت از کش استفاده شد')):'')+
  (advanced?'<details><summary>'+t('Reports and diagnostics','گزارش‌ها و عیب‌یابی')+'</summary>'+
     note(t('Reports use numeric IDs. Diagnostics include scan totals, processor count and settings. Names and paths are omitted.','گزارش‌ها شناسه عددی دارند. فایل عیب‌یابی شامل آمار اسکن، تعداد پردازنده‌ها و تنظیمات است. نام و مسیر ذخیره نمی‌شود.'))+
     row(button('saveHtml',t('Save HTML','ذخیره HTML'))+button('saveCsv',t('Save CSV','ذخیره CSV'))+
@@ -116,7 +117,13 @@ function desktopPages(p){
    note(live.portable?t('Language, mode, theme and scan resources are saved in DeclutterData.','زبان، حالت، پوسته و منابع اسکن در DeclutterData ذخیره می‌شوند.'):
    t('Could not save preferences. Changes last for this session only.','ذخیره تنظیمات ممکن نیست. تغییرات فقط برای این نشست است.')))+
    box(title(t('Scan resources','منابع اسکن'))+select('preset',t('Scan resources','منابع اسکن'),[t('Eco','اقتصادی'),t('Balanced','متعادل'),t('Performance','کارایی بالا')],preset)+
-   note(t('Applies to the next scan. Eco uses background priority. Balanced runs below normal. Performance uses normal priority.','برای اسکن بعدی اعمال می‌شود. حالت اقتصادی در پس‌زمینه، متعادل با اولویت کمتر از عادی و کارایی بالا با اولویت عادی اجرا می‌شود.')))
+   note(t('Applies to the next scan. Eco uses background priority. Balanced runs below normal. Performance uses normal priority.','برای اسکن بعدی اعمال می‌شود. حالت اقتصادی در پس‌زمینه، متعادل با اولویت کمتر از عادی و کارایی بالا با اولویت عادی اجرا می‌شود.')))+
+   box(title(t('Smart scan cache','کش اسکن هوشمند'))+
+     note(t('Optional. Keep file IDs, dates, sizes and fingerprints in DeclutterData to speed up repeat scans. A fingerprint can identify a known file. Copies are still compared byte for byte.',
+       'اختیاری است. شناسه، تاریخ، اندازه و اثر انگشت فایل در DeclutterData ذخیره می‌شود تا اسکن بعدی سریع‌تر باشد. اثر انگشت می‌تواند فایل شناخته‌شده را مشخص کند. نسخه‌ها همچنان بایت‌به‌بایت مقایسه می‌شوند.'))+
+     (!live.cacheAvailable?note(t('Disk cache unavailable.','کش دیسک در دسترس نیست.')):
+       row(button('enableCache',live.cacheEnabled?t('Disable and clear','غیرفعال و پاک کردن'):t('Enable cache','فعال کردن کش'),'',live.busy)+
+         (live.cacheEnabled?button('clearCache',t('Clear cache','پاک کردن کش'),'link',live.busy):''))))
 }
 function desktopChange(el){
  if(el.id==='scanType')kind=el.selectedIndex
@@ -137,7 +144,7 @@ function desktopClick(id){
    return true
  }
  if(id==='runNative')send('run'+kind+engine+ageIndex)
- else if(/^guard\d+$/.test(id)||['chooseNative','pauseNative','stopNative','exportNative','saveHtml','saveCsv','saveDiagnostics','inventory','sortApps','nextNative','prevNative','resetScan','clearHistory'].includes(id))send(id)
+ else if(/^guard\d+$/.test(id)||['chooseNative','pauseNative','stopNative','exportNative','saveHtml','saveCsv','saveDiagnostics','inventory','sortApps','nextNative','prevNative','resetScan','clearHistory','enableCache','clearCache'].includes(id))send(id)
  else if(id==='lang'){fa=!fa;savePreferences();send(fa?'fa':'en')}
  else if(id.startsWith('nav-')||['home','preview'].includes(id)){
    page=id.replace(/^nav-/,'');send(page==='preview'?'selected':'all')

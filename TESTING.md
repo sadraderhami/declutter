@@ -98,3 +98,5 @@ The packaged walkthrough captures all eight tabs in English and Persian for each
 ## Portable state and exports
 
 Run the C++17 tests in tests/preferences.cpp and tests/reports.cpp. The reports test emits a synthetic ZIP on stdout, so redirect it to a temporary file. The Windows analysis fixture checks a settings round trip and history clearing, then verifies that writing to an existing name or alternate stream is refused. Python independently checks the ZIP and compares the input tree. Test the native Save dialog separately on desktop. Use a fresh folder, cancel once, then save each format under a new name and inspect it for personal data.
+
+Run tests/cache.cpp with C++17 for opt-in, identity, bounded format and corruption checks. The Windows analysis fixture also saves and reopens the cache, checks lower bytes read on the second Smart scan, requires at least two full copies read for comparison and verifies that clearing preserves preferences.
