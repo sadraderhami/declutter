@@ -1,32 +1,49 @@
 <!doctype html>
 <!-- Generated with node prototype/build.cjs -->
 <html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-7wGOA6F8PfyA5XzkoE9sB1L/MBsgA1D5p79WIKYL0yA='; style-src 'unsafe-inline'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-I9dXP3j3Oj0+53Pz9w2vctxW00iC2rf0GPBzDEVXG3o='; style-src 'unsafe-inline'">
 <title>Declutter · Prototype</title>
 <style>:root{color-scheme:light;--bg:#f5f6f8;--panel:#fff;--line:#d5d9df;--ink:#181b21;--muted:#515865;--accent:#6742b4;--action:#6742b4;--action-hover:#533494;--action-pressed:#422678;--soft:#ece5ff;--input:#f0f2f5;--warn:#995209;--rail:#1b1929;--shadow:0 3px 5px #192c3f04,0 1px 2px #192c3f05}
 :root.dark{color-scheme:dark;--bg:#101017;--panel:#1b1b27;--line:#363645;--ink:#f1f2f5;--muted:#b1b7c2;--accent:#c7afff;--soft:#383058;--input:#232330;--warn:#ffcb85;--rail:#11111b}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif;font-variant-numeric:tabular-nums}
-#app{display:grid;grid-template-columns:232px minmax(0,1fr);min-height:100vh}
-aside{background:var(--rail);padding:33px 17px;display:flex;flex-direction:column;gap:35px;color:#d4d2e1;position:sticky;top:0;height:100vh;overflow:auto}
+#app{min-height:100vh}
+html{scroll-padding-top:68px}
+aside{display:flex;align-items:center;gap:16px;padding:4px 16px;background:var(--rail);color:#d4d2e1;position:sticky;top:0;z-index:5}
 strong,.offline,nav button,.row,.split,header,footer,label,small,button,.coverage,.key span,.guard,.tabs,.trees{display:flex;align-items:center;gap:10px}
-strong{font-size:22px;letter-spacing:-.7px;color:white;padding-inline:11px}
+strong{flex:none;font-size:18px;letter-spacing:-.5px;color:white;gap:7px}
 svg{stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;fill:none;width:19px;height:19px;flex:none}
-strong svg{width:35px;height:35px;padding:5px;background:#c7afff;color:#1b1929;border-radius:11px;stroke-width:2}
-nav{display:grid;gap:7px}
+strong svg{width:28px;height:28px;padding:4px;background:#c7afff;color:#1b1929;border-radius:7px;stroke-width:2}
+nav{display:flex;flex:auto;gap:3px;padding:4px;overflow-x:auto;scrollbar-width:thin;scrollbar-color:#827b99 transparent;scroll-padding-inline:4px}
 button,select,a{font:inherit;color:var(--ink);border:1px solid var(--line);background:var(--panel);border-radius:4px;padding:6px 12px;cursor:pointer;text-decoration:none;max-width:100%;transition:background-color 83ms,border-color 83ms}
 button{font-weight:550;justify-content:center}
 button:where(:enabled):hover,a:hover,select:hover{border-color:var(--accent);background:var(--input)}
 button:where(:enabled):active{background-color:var(--soft)}
 button:disabled{opacity:.65;cursor:default}
-nav button{background:none;justify-content:flex-start;color:inherit;border:0;gap:14px;padding:13px 15px;text-align:start}
+nav button{flex:none;white-space:nowrap;background:none;color:inherit;border:0;gap:6px;font-size:13px;padding:7px 10px;scroll-margin-inline:4px}
+nav button svg{width:16px;height:16px}
 nav button:hover{background:#ffffff0d}
 nav button:active{background:#ffffff1a}
 nav button.active,nav button.active:hover{position:relative;background:#383058;color:#e2d7ff}
-nav button.active:after{content:"";position:absolute;inset-inline-start:0;top:24%;bottom:24%;width:3px;border-radius:2px;background:#c7afff}
-nav button:last-child{margin-top:17px;position:relative}
-nav button:last-child:before{content:"";position:absolute;top:-12px;height:1px;background:#ffffff1f;width:100%;inset-inline-start:0}
-.offline{margin-top:auto;padding:0 14px;color:#b1b7c2;font-size:13px}
+nav button.active:after{content:"";position:absolute;inset-inline:12%;bottom:0;height:3px;border-radius:2px;background:#c7afff}
+.offline{flex:none;color:#b1b7c2;font-size:12px;gap:6px}
+@media(max-width:1380px){.offline{display:none}}
+@media(max-width:1190px){
+ aside{gap:8px;padding-inline:10px}
+ nav button{padding-inline:8px}
+ nav button svg{display:none}
+}
+@media(max-width:960px){
+ aside{gap:4px;padding-inline:6px}
+ strong{font-size:15px;gap:5px}
+ strong svg{width:25px;height:25px}
+ nav{gap:1px}
+ nav button{font-size:12px;padding-inline:6px}
+}
+@media(max-width:760px){
+ strong{font-size:0;gap:0}
+ nav button{padding-inline:9px;font-size:13px}
+}
 main{width:min(100%,1030px);padding:29px clamp(25px,5vw,72px) 52px;margin-inline:auto}
 header,footer,.row,.split,.coverage,label,.tabs{flex-wrap:wrap}
 header,.split,footer{justify-content:space-between}
@@ -97,13 +114,13 @@ a{display:inline-block}
 :focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 aside :focus-visible{outline-color:#c7afff}
 :is(.typeLine,.branches th button):focus-visible{outline-offset:-2px}
-@media(forced-colors:active){nav button.active{border-inline-start:3px solid Highlight}}
+@media(forced-colors:active){nav button.active{border-bottom:3px solid Highlight}}
 [dir=rtl] :is(h1,h2,strong){letter-spacing:normal}
 [dir=rtl] .key span:after{transform:scaleX(-1)}
 
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
-@media(max-width:1010px){#app{grid-template-columns:200px minmax(0,1fr)}aside{padding-inline:10px}main{padding-inline:23px}.picker{gap:9px}.primary{padding-inline:14px}}
-@media(max-width:850px){#app{display:block}aside{padding:13px 18px;position:static;height:auto;gap:12px}strong{padding:0;font-size:20px}strong svg{width:29px;height:29px}nav{display:flex;flex-wrap:wrap;gap:4px}nav button{gap:7px;padding:8px 11px;font-size:13px}nav button:last-child{margin:0}nav button:last-child:before,.offline{display:none}header{margin-bottom:21px}main{padding-top:18px}}
+@media(max-width:1010px){main{padding-inline:23px}.picker{gap:9px}.primary{padding-inline:14px}}
+@media(max-width:850px){header{margin-bottom:21px}main{padding-top:18px}}
 @media(max-width:640px){main{padding:16px}header{gap:12px}header .row{gap:6px}.picker{grid-template-columns:1fr}.legend{display:grid;grid-template-columns:1fr 1fr;gap:7px}.metric{font-size:30px}.tour .row{flex-basis:100%}.coverage .link{margin:0}.tabs{gap:8px}.tabs button{font-size:13px}.bar{height:17px}section{padding:17px}.row select{width:100%}header .row select{width:auto}.guard{gap:10px}h1{margin-bottom:18px}}
 .candidate{border-top:1px solid var(--line);padding:16px 0}
 .candidate:last-child{padding-bottom:0}
@@ -114,7 +131,6 @@ aside :focus-visible{outline-color:#c7afff}
 .amount{font-weight:600;color:var(--accent)}
 .confirm{background:var(--input);border-inline-start:3px solid var(--warn);margin-top:12px;padding:12px 16px}
 .confirm p{color:var(--warn)}
-@media(min-width:851px){nav button{padding:11px 10px;gap:10px}aside{gap:24px}}
 
 /* Storage explorer */
 #app:has(.explorer){--treeWidth:62%;--tablesHeight:clamp(148px,23vh,310px);--row:26px;--label:12px;--radius:3px;--gridline:color-mix(in srgb,var(--ink) 13%,var(--panel));--map:#242931}
@@ -122,7 +138,6 @@ main:has(.explorer){width:100%;max-width:none;padding:10px 13px 14px}
 main:has(.explorer) header{margin:0 0 8px}
 main:has(.explorer) header :is(button,select){height:30px;font-size:12px;padding:4px 10px}
 main:has(.explorer) h1{font-size:20px;letter-spacing:-.45px;margin:0 0 8px}
-main:has(.summaryStrip) h1{display:none}
 .summaryStrip,.explorer{padding:0;border-radius:6px;margin:6px 0;animation:none;box-shadow:none;overflow:hidden}
 .summaryStrip,.explorerTop,.crumbs,.mapTitle{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
 .summaryStrip{padding:5px 10px;gap:12px}
@@ -183,23 +198,7 @@ main:has(.summaryStrip) h1{display:none}
 .mosaic.highlight .leaf:not(.match){opacity:.19}
 .mosaic.highlight .match{outline:1px solid #fff;outline-offset:-1px}
 .explorer>.split,.explorer>.hint{padding:3px 9px;overflow-wrap:anywhere}
-@media(min-width:851px){
- #app:has(.explorer){grid-template-columns:163px minmax(0,1fr)}
- #app:has(.explorer) aside{gap:17px;padding:14px 7px}
- #app:has(.explorer) strong{padding-inline:6px;font-size:18px}
- #app:has(.explorer) strong svg{width:27px;height:27px;border-radius:7px}
- #app:has(.explorer) nav button{font-size:12px;padding:9px 6px;gap:6px;border-radius:5px}
- #app:has(.explorer) nav svg{width:16px;height:16px}
-}
-@media(max-width:1000px){
- #app:has(.explorer){display:block}
- #app:has(.explorer) aside{height:auto;position:static;flex-direction:row;padding:6px 9px;align-items:center;gap:7px}
- #app:has(.explorer) nav{display:flex;overflow:auto;gap:2px;flex-wrap:nowrap;scrollbar-width:thin}
- #app:has(.explorer) nav button{margin:0;white-space:nowrap;flex:none;font-size:11px;padding:5px 7px}
- #app:has(.explorer) nav svg,#app:has(.explorer) .offline,#app:has(.explorer) nav button:before{display:none}
- #app:has(.explorer) strong{font-size:15px;flex:none;padding:0}
- #app:has(.explorer) strong svg{height:25px;width:25px;border-radius:7px}
-}
+
 @media(max-width:690px){
  .storageGrid{grid-template-columns:100%;height:auto}
  .branches{height:var(--tablesHeight)}
@@ -262,6 +261,15 @@ main:not(:has(.explorer)) :is(button,select){border-radius:4px}
 
 /* Keep the keyboard bypass in the tab order without taking space at rest. */
 .skipMap:not(:focus){position:absolute;width:1px;height:1px;padding:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+
+/* Keep the results heading available to screen readers and keyboard focus. */
+main:has(.summaryStrip) h1:not(:focus){position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.branches,.types{scroll-padding-block-start:30px}
+@media(forced-colors:active){
+ #app :focus-visible{outline:3px solid Highlight;outline-offset:-3px}
+ #app .mosaic button,#app .divider{border:1px solid ButtonText}
+ #app .mosaic .outlined,#app [aria-current="page"]{border:2px solid Highlight}
+}
 
 .compareLink{display:inline-flex;gap:8px;align-items:center;padding:6px 0;color:var(--accent);border:0;background:none}
 #app[data-design]{
@@ -615,7 +623,7 @@ function storageView(mapFirst=true,comparison=false){
  }).join('')
  const selected=e.active
  const detail=selected===focus?'':split(path(escapeLabel(fullName(selected)))+' · '+storageSize(selected.size)+' · '+(selected.parent.size?100*selected.size/selected.parent.size:0).toFixed(2)+'% '+t('of parent','از پوشه بالاتر')+(selected.children?button('st-go-'+selected.id,t('Open folder','باز کردن پوشه'),'link'):''))
- const divider=(axis,label)=>'<div role="separator" tabindex="0" aria-label="'+label+'" aria-orientation="'+axis+'" class="divider '+axis+'"></div>'
+ const divider=(axis,label)=>'<div role="separator" tabindex="0" aria-valuenow="0" aria-label="'+label+'" aria-orientation="'+axis+'" class="divider '+axis+'"></div>'
  const top='<section class="explorer"'+(mapFirst?' data-map-first':'')+'><div class="explorerTop"><div class="crumbs">'+trail.join(' / ')+'</div>'+
  '<span>'+storageSize(focus.size)+' · '+focus.count.toLocaleString()+t(' files',' فایل')+'</span><span>'+t('Flagged for review','برای بررسی')+' · '+storageSize(focus.review)+'</span>'+(comparison?'':densityButton())+'</div>'
  const tables='<div class="storageGrid"><div class="branches"><table><thead><tr>'+head+'</tr></thead><tbody>'+rows(focus,0)+'</tbody></table></div>'+
@@ -686,14 +694,18 @@ function mapLayout(folder,active,budget=2400){
 }
 function storageMapTiles(e,stats){
  const tiles=mapLayout(e.focus,e.active)
- return !tiles.length?note(t('No nonempty files in this folder','فایل غیرخالی وجود ندارد')):'<div class="mosaic">'+tiles.map(({item:n,w,h,x,y,header})=>{
+ const stop=tiles.find(r=>r.item===e.active&&(!r.item.children||r.header))||tiles.find(r=>!r.item.children||r.header)
+ const help=t('Storage map. Use arrow keys to move between tiles.','نقشه حافظه. با کلیدهای جهت‌نما بین خانه‌ها حرکت کنید.')
+ return !tiles.length?note(t('No nonempty files in this folder','فایل غیرخالی وجود ندارد')):'<div class="mosaic" role="group" aria-label="'+help+'">'+tiles.map(tile=>{
+   const {item:n,w,h,x,y,header}=tile
+   const tab=' tabindex="'+(tile===stop?0:-1)+'" '
    const pos='left:'+x+'%;top:'+y+'%;width:'+w+'%;height:'+h+'%;'
    const label=n.aggregate?(n.mixed?t('Other types','انواع دیگر'):n.ext?'*.'+n.ext:t('No extension','بدون پسوند')):n.name
    const name=escapeLabel(label).replaceAll('"','&quot;')
    const tooltip=escapeLabel(n.aggregate?fullName(n.parent)+' / '+label:fullName(n)).replaceAll('"','&quot;')+' · '+storageSize(n.size).replace(/<[^>]*>/g,'')
    const active=n===e.active?' outlined':''
    const caption=path(name)+(w>17&&h>12?' '+storageSize(n.size):'')
-   if(n.children)return '<div class="frame'+active+'" style="'+pos+'"></div>'+(header?'<button class="caption" id="st-tile-'+n.id+'" title="'+tooltip+'" style="'+pos+'height:'+header+'%">'+caption+'</button>':'')
+   if(n.children)return '<div class="frame'+active+'" style="'+pos+'"></div>'+(header?'<button'+tab+'class="caption" id="st-tile-'+n.id+'" title="'+tooltip+'" style="'+pos+'height:'+header+'%">'+caption+'</button>':'')
    const type=stats.types.get(n.ext)
    let ids=type.index,paint='background-color:'+type.color
    if(n.mixed){
@@ -706,22 +718,47 @@ function storageMapTiles(e,stats){
      ids=n.mixed.map(part=>stats.types.get(part.ext).index).join(' ')
      paint='background-image:linear-gradient('+(w*2.6>h?'90':'180')+'deg,'+stops.join(',')+')'
    }
-   return '<button '+(n.aggregate?'data-parent="'+n.parent.id+'"':'id="st-tile-'+n.id+'"')+' title="'+tooltip+'" aria-label="'+tooltip+'" data-type="'+ids+'" class="leaf'+active+'" style="'+pos+paint+'">'+
+   return '<button'+tab+(n.aggregate?'data-parent="'+n.parent.id+'"':'id="st-tile-'+n.id+'"')+' title="'+tooltip+'" aria-label="'+tooltip+'" data-type="'+ids+'" class="leaf'+active+'" style="'+pos+paint+'">'+
      (w>6&&h>6?caption:'')+'</button>'
  }).join('')+'</div>'
 }
+function maxTableHeight(){return Math.max(148,Math.floor(innerHeight*.62))}
+function syncDividers(){
+ const grid=app.querySelector?.('.storageGrid')
+ if(!grid)return
+ const panel=grid.firstElementChild
+ const width=Math.round(100*panel.offsetWidth/grid.offsetWidth)
+ const height=grid.offsetHeight
+ for(const el of app.querySelectorAll('.divider')){
+   const vertical=el.classList.contains('vertical')
+   const value=vertical?Math.max(32,Math.min(76,width)):height
+   el.setAttribute('aria-valuemin',vertical?32:100)
+   el.setAttribute('aria-valuemax',vertical?76:Math.max(height,maxTableHeight()))
+   el.setAttribute('aria-valuenow',value)
+   el.setAttribute('aria-valuetext',value+(vertical?'%':t(' pixels',' پیکسل')))
+ }
+}
 function wireExplorer(){
+ window.addEventListener('resize',syncDividers)
  let drag=null
  function resize(axis,value){
    const vertical=axis==='vertical'
-   const bounded=vertical?Math.max(32,Math.min(76,value)):Math.max(100,Math.min(innerHeight*.62,value))
+   const bounded=vertical?Math.max(32,Math.min(76,value)):Math.max(100,Math.min(maxTableHeight(),value))
    app.style.setProperty(vertical?'--treeWidth':'--tablesHeight',bounded+(vertical?'%':'px'))
+   syncDividers()
  }
+ app.addEventListener('focusin',event=>{
+   if(!event.target.matches('.mosaic button')||event.target.tabIndex===0)return
+   const previous=event.target.parentNode.querySelector('[tabindex="0"]')
+   if(previous)previous.tabIndex=-1
+   event.target.tabIndex=0
+ })
  app.addEventListener('pointerdown',event=>{
    const el=event.target.closest('.divider')
    if(!el)return
    event.preventDefault()
-   drag={axis:el.getAttribute('aria-orientation'),rect:app.querySelector('.storageGrid').getBoundingClientRect(),start:event.clientY,height:app.querySelector('.branches').offsetHeight}
+   const grid=app.querySelector('.storageGrid')
+   drag={axis:el.getAttribute('aria-orientation'),rect:grid.getBoundingClientRect(),start:event.clientY,height:grid.offsetHeight}
    el.setPointerCapture(event.pointerId)
  })
  app.addEventListener('pointermove',event=>{
@@ -731,12 +768,29 @@ function wireExplorer(){
  })
  app.addEventListener('lostpointercapture',()=>{drag=null})
  app.addEventListener('keydown',event=>{
-   if(!event.target.matches('.divider')||!event.key.startsWith('Arrow'))return
-   event.preventDefault()
+   const key=event.key
+   const edge=key==='Home'||key==='End'
+   if(event.target.matches('.mosaic button')&&(key.startsWith('Arrow')||edge)){
+     event.preventDefault()
+     const buttons=Array.from(event.target.parentNode.querySelectorAll('button'))
+     const step=['ArrowRight','ArrowDown'].includes(key)?1:-1
+     const next=key==='Home'?buttons[0]:key==='End'?buttons.at(-1):buttons[buttons.indexOf(event.target)+step]
+     if(next){
+       event.target.tabIndex=-1
+       next.tabIndex=0
+       next.focus()
+     }
+     return
+   }
+   if(!event.target.matches('.divider'))return
    const axis=event.target.getAttribute('aria-orientation')
+   const keys=axis==='vertical'?['ArrowLeft','ArrowRight']:['ArrowUp','ArrowDown']
+   if(!edge&&!keys.includes(key))return
+   event.preventDefault()
+   if(edge)return resize(axis,key==='Home'?0:Infinity)
    const grid=app.querySelector('.storageGrid')
    const step=['ArrowRight','ArrowDown'].includes(event.key)?1:-1
-   resize(axis,axis==='vertical'?100*grid.firstElementChild.offsetWidth/grid.offsetWidth+step*(fa?-3:3):app.querySelector('.branches').offsetHeight+step*(app.querySelector('[data-map-first]')?-14:14))
+   resize(axis,axis==='vertical'?100*grid.firstElementChild.offsetWidth/grid.offsetWidth+step*(fa?-3:3):grid.offsetHeight+step*(app.querySelector('[data-map-first]')?-14:14))
  })
  function highlight(event){
    const line=event.target.closest('.typeLine')
@@ -761,8 +815,7 @@ function storageClick(id){
  }else if(action==='more'||action==='prev'){
    const start=e.starts.get(n.id)||0
    e.starts.set(n.id,start+(action==='more'?pageSize:-pageSize))
- }
- else if(action==='fold'){
+ }else if(action==='fold'){
    if(e.open.has(n.id))e.open.delete(n.id);else e.open.add(n.id)
  }else{
    const now=Date.now()
@@ -877,6 +930,7 @@ function renderDesign(){
  app.innerHTML='<main><div class="reviewBar"><a href="#" class="return">'+symbol('arrow')+'Declutter</a><div class="variants" dir="ltr">'+tabs+'</div><small>'+demo+'</small></div>'+
  '<div class="reviewTitle"><h1>'+symbol('disk')+heading+'</h1><div class="row">'+controls+'</div></div>'+
  '<div class="board">'+ledger+storageView(variant==='atlas',true)+'</div></main>'
+ syncDividers()
  const sec=app.querySelector('.explorer')
  sec.querySelector('.explorerTop>span:last-child').remove()
  sec.querySelector('.hint').textContent=t('Sizes are simulated. Select a tile to locate its file.','حجم‌ها فرضی است. برای یافتن فایل روی خانه کلیک کنید.')
@@ -1058,6 +1112,7 @@ function render(){
  if(desktop) desktopPages(pages)
  app.innerHTML='<aside><strong>'+icon('M21 3L12 12M10 10l4 4-3 7H2l2-7zM5 14l7 3M7 17l-1 4')+'Declutter</strong><nav>'+
  Object.entries(pages).filter(([k])=>!(['diagnostics','map'].includes(k)&&!advanced||!desktop&&k==='preview'&&!advanced&&!combinedCount())).map(([k,[name,d]])=>button('nav-'+k,icon(d)+name,page===k?'active':'',!desktop&&k==='preview'&&phase!=='done'&&!combinedCount())).join('')+'</nav><div class="offline">'+symbol('shield')+t('Local session','نشست محلی')+'</div></aside><main><header><small>'+(desktop?desktopLabel():t('Sample data · Read only','داده نمونه · فقط خواندنی'))+'</small>'+row(select('mode',t('Mode','حالت نمایش'),[t('Simple','ساده'),t('Advanced','پیشرفته')],+advanced)+button('lang',fa?'English':'فارسی')+'<button id="appearance" aria-label="'+t('Toggle theme','تغییر پوسته')+'">'+symbol(darkMode()?'sun':'moon')+'</button>')+'</header><h1 tabindex="-1">'+(page==='home'&&phase==='idle'?t('Storage overview','نمای کلی حافظه'):pages[page][0])+'</h1>'+pages[page][2]()+'</main>'
+ syncDividers()
  if(lastPage!==page)globalThis.scrollTo?.(0,0)
  lastPage=page
  const el=document.getElementById(ruleFocus||focus)
@@ -1065,8 +1120,20 @@ function render(){
  if(el?.closest('details'))el.closest('details').open=true
  if(el&&!el.disabled)el.focus({preventScroll:true})
  else if(focus)document.querySelector('h1').focus({preventScroll:true})
+ revealTab()
  for(const position of positions){
    if(position)app.querySelector(position[0])?.scrollTo(position[1],position[2])
+ }
+}
+function revealTab(){
+ // Reveal the current tab without moving the page back to the top on every update.
+ const active=app.querySelector?.('nav button:focus,nav button.active')
+ if(active){
+   const nav=active.parentElement
+   if(nav.scrollWidth>nav.clientWidth){
+     const bar=nav.getBoundingClientRect(),tab=active.getBoundingClientRect()
+     nav.scrollLeft+=tab.left<bar.left?tab.left-bar.left:Math.max(0,tab.right-bar.right)
+   }
  }
 }
 function rule(key,value){
@@ -1175,7 +1242,10 @@ app.onclick=async e=>{
  }
  render()
 }
-if(app.addEventListener)wireExplorer()
+if(app.addEventListener){
+ wireExplorer()
+ window.addEventListener('resize',revealTab)
+}
 system.onchange=render
 if(desktop) connectDesktop()
 else {initDesign();setInterval(tick,120);render()}

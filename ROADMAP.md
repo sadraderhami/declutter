@@ -29,3 +29,8 @@ At a stopping point, note the current milestone, commands run, test results, art
 - [ ] Validate native Save dialogs and offline upgrades on Windows 10 and 11. Extend diagnostic coverage and verify resource limits.
 - [x] Provide a bilingual first-scan guide, a What’s New summary and separate on-demand measurements for standard cache and temporary file folders.
 - [ ] Confirm Windows 10 and 11 x64 results, review third-party notices and settle original-code license and attribution before a public beta tag.
+
+## Scale and accessibility
+- [x] Add repeatable synthetic Windows scan measurements, a million-file model check, large browser results and keyboard accessibility regression tests.
+- [x] Keep a horizontal top navigation bar across dashboard pages, both languages and narrow windows.
+- [ ] Validate physical SSD and HDD performance, actual desktop scaling, assistive technology and native fallback rendering on Windows 10 and 11. See TESTING.md and docs/VALIDATION.md.

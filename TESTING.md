@@ -100,3 +100,27 @@ The packaged walkthrough captures all eight tabs in English and Persian for each
 Run the C++17 tests in tests/preferences.cpp and tests/reports.cpp. The reports test emits a synthetic ZIP on stdout, so redirect it to a temporary file. The Windows analysis fixture checks a settings round trip and history clearing, then verifies that writing to an existing name or alternate stream is refused. Python independently checks the ZIP and compares the input tree. Test the native Save dialog separately on desktop. Use a fresh folder, cancel once, then save each format under a new name and inspect it for personal data.
 
 Run tests/cache.cpp with C++17 for opt-in, identity, bounded format and corruption checks. The Windows analysis fixture also saves and reopens the cache, checks lower bytes read on the second Smart scan, requires at least two full copies read for comparison and verifies that clearing preserves preferences.
+
+## Large results and accessibility
+
+Run from the repository root with Chrome on Mac or Edge on Windows. Browser checks use the generated desktop dashboard, a synthetic bridge and test-only dependencies. The packaged WebView2 walkthrough separately checks the actual Windows executable.
+
+```sh
+npm ci --prefix tests/visual --ignore-scripts
+node prototype/build.cjs
+node prototype/build.cjs --desktop visual-results/next.html
+node tests/large-tree.cjs
+node tests/scale.cjs visual-results/next.html
+node tests/visual/large-results.cjs visual-results/next.html
+node tests/visual/accessibility.cjs visual-results/next.html
+node tests/visual/top-nav.cjs visual-results/next.html
+node tests/visual/check.cjs
+```
+
+Create the local visual-results directory first if absent. The million-file Node test checks aggregate bytes, selected tile visibility and a 1 GiB process peak ceiling. The browser drives 100,000 entries through the dashboard, including a single very large duplicate group. It measures synthetic batch construction, script and layout. It excludes Windows enumeration, IPC and display painting. The separate 10,000-row script test enforces the 60-item page limit per folder or duplicate set.
+
+On hosted Windows, tests/scale.py creates a disposable NTFS tree with 12,000 eight-byte files and an excluded file. It checks the manifest before and after, one exact pair, last-copy protection, metadata-only Quick, byte verification with and without cached fingerprints, and cancellation while paused. The reported process peak is cumulative. The 60-second per-pass and 256 MiB ceilings catch serious regressions. Neither is a speed target. Fixture creation warms the filesystem. Everything IPC has its own 1,004-file comparison.
+
+The browser audit runs axe-core WCAG 2.0/2.1 A and AA rules on eight tabs, results and guided review in English light and Persian dark. It checks map bypass, arrow keys, keyboard resizing, focus, forced colors and narrow reflow. The navigation test verifies 90 combinations of screen, width and language. Automated rules cannot establish full accessibility.
+
+On disposable Windows 10 and 11 desktops, test real 200% zoom, display scaling, high contrast and Narrator or NVDA with keyboard only. Verify the active top tab, scan progress, divider values, map bypass, table pages, selection and final-copy protection. Repeat first and warm scans on large synthetic SSD and HDD trees. Record file mix, actual engine, elapsed time, peak memory including WebView2, UI response, skipped counts and errors. Keep personal paths and exports private.

@@ -30,3 +30,15 @@ On this Mac, `node tests/large-tree.cjs` built one million synthetic records in 
 ## Native optimization under test
 
 Adjacent sibling fingerprints reuse held directory handles with per-file ancestor attribute checks. Each file still gets independent path, identity and metadata checks. Final byte comparison opens fresh chains. Check Windows CI for handle replacement, failed pins, scanner safeguards and timing. Next, run the accessibility checks and document final results.
+
+## Additional requested fix
+
+All app navigation must stay at the top across pages and sizes. The ui_designer agent owns the navigation CSS and packaged navigation checks. Verify across all eight tabs in English and Persian before signing off. Rebuild the generated prototype after merging the changes.
+
+## Current checkpoint
+
+[Windows run 52017014754](https://github.com/sadraderhami/declutter/actions/runs/52017014754) passed after the native change. On the same synthetic workload, Quick took 299 ms, Smart 1,237 ms and Repeat 1,067 ms with a cumulative peak of 13,410,304 bytes and zero errors. The repeat reused 12,000 fingerprints and read 16 bytes to verify the duplicate pair. The two runs used separate hosts. Quick varied and Smart improved in these observations.
+
+The Mac rerun passed six portable C++ tests, the report ZIP check, JavaScript suites, 18 layout cases, 90 top-bar cases and automated keyboard and accessibility checks. In Chrome the synthetic 100,000-entry load was 198 ms and the five measured interactions took 5–33 ms. This excludes native transfer and painting. No personal drive was scanned.
+
+Resume by checking the latest main workflow for both jobs, including the packaged WebView2 and Win32 top bar tests. Use the matching Declutter-Windows-x64-preview artifact and verify SHA256SUMS.txt. Remaining manual checks are listed in TESTING.md. The executable is an unsigned read-only engineering preview.

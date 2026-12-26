@@ -1,6 +1,7 @@
 // CI only. Connect to a fresh copy of the packaged program on an isolated runner.
 const {chromium}=require('playwright-core')
 const assert=require('node:assert/strict')
+const checkTopNav=require('./top-nav.cjs')
 const {spawn}=require('node:child_process')
 const fs=require('node:fs'),path=require('node:path')
 const wait=ms=>new Promise(r=>setTimeout(r,ms))
@@ -35,6 +36,7 @@ async function run(){
    await click('nav-'+tab)
    await page.waitForSelector('#nav-'+tab+'.active')
    await page.waitForSelector(tabs[tab])
+   await checkTopNav(page,tab)
   }
   const shot=async name=>{
    await page.screenshot({path:out+'/'+name+'.png',animations:'disabled',fullPage:true})

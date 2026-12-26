@@ -223,7 +223,7 @@ function connectDesktop(){
    if(live.done && buffered<live.entries){
      if(!data.batch && !explorer.requested){
        explorer.requested=true
-       app.innerHTML='<main>'+box(title(t('Building folder tree','ساخت درخت پوشه‌ها'))+'<progress id="buildTree" max="'+live.entries+'"></progress>')+'</main>'
+       app.innerHTML='<main>'+box(title(t('Building folder tree','ساخت درخت پوشه‌ها'))+'<progress id="buildTree" aria-label="'+t('Building folder tree','ساخت درخت پوشه‌ها')+'" max="'+live.entries+'"></progress>')+'</main>'
      }
      const progress=document.getElementById('buildTree')
      if(progress)progress.value=buffered

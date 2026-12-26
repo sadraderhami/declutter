@@ -172,6 +172,7 @@ function render(){
  if(desktop) desktopPages(pages)
  app.innerHTML='<aside><strong>'+icon('M21 3L12 12M10 10l4 4-3 7H2l2-7zM5 14l7 3M7 17l-1 4')+'Declutter</strong><nav>'+
  Object.entries(pages).filter(([k])=>!(['diagnostics','map'].includes(k)&&!advanced||!desktop&&k==='preview'&&!advanced&&!combinedCount())).map(([k,[name,d]])=>button('nav-'+k,icon(d)+name,page===k?'active':'',!desktop&&k==='preview'&&phase!=='done'&&!combinedCount())).join('')+'</nav><div class="offline">'+symbol('shield')+t('Local session','نشست محلی')+'</div></aside><main><header><small>'+(desktop?desktopLabel():t('Sample data · Read only','داده نمونه · فقط خواندنی'))+'</small>'+row(select('mode',t('Mode','حالت نمایش'),[t('Simple','ساده'),t('Advanced','پیشرفته')],+advanced)+button('lang',fa?'English':'فارسی')+'<button id="appearance" aria-label="'+t('Toggle theme','تغییر پوسته')+'">'+symbol(darkMode()?'sun':'moon')+'</button>')+'</header><h1 tabindex="-1">'+(page==='home'&&phase==='idle'?t('Storage overview','نمای کلی حافظه'):pages[page][0])+'</h1>'+pages[page][2]()+'</main>'
+ syncDividers()
  if(lastPage!==page)globalThis.scrollTo?.(0,0)
  lastPage=page
  const el=document.getElementById(ruleFocus||focus)
@@ -179,8 +180,20 @@ function render(){
  if(el?.closest('details'))el.closest('details').open=true
  if(el&&!el.disabled)el.focus({preventScroll:true})
  else if(focus)document.querySelector('h1').focus({preventScroll:true})
+ revealTab()
  for(const position of positions){
    if(position)app.querySelector(position[0])?.scrollTo(position[1],position[2])
+ }
+}
+function revealTab(){
+ // Reveal the current tab without moving the page back to the top on every update.
+ const active=app.querySelector?.('nav button:focus,nav button.active')
+ if(active){
+   const nav=active.parentElement
+   if(nav.scrollWidth>nav.clientWidth){
+     const bar=nav.getBoundingClientRect(),tab=active.getBoundingClientRect()
+     nav.scrollLeft+=tab.left<bar.left?tab.left-bar.left:Math.max(0,tab.right-bar.right)
+   }
  }
 }
 function rule(key,value){
@@ -289,7 +302,10 @@ app.onclick=async e=>{
  }
  render()
 }
-if(app.addEventListener)wireExplorer()
+if(app.addEventListener){
+ wireExplorer()
+ window.addEventListener('resize',revealTab)
+}
 system.onchange=render
 if(desktop) connectDesktop()
 else {initDesign();setInterval(tick,120);render()}

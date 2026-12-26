@@ -156,3 +156,9 @@ For future entries, record version, date, changes, fixes, safety implications, t
 
 - Both jobs in [run 52014711633](https://github.com/sadraderhami/declutter/actions/runs/52014711633) passed, including synthetic cache and Temp folder checks. Added a dismissible bilingual first-scan guide and a What’s New section. Updated the walkthrough to distinguish persistent dashboard summaries from the native session.
 - Release gates include desktop validation, outstanding scanner coverage and resource checks, and licensing. No public beta release has been made.
+
+### 2026-12-27 • Large results, accessibility and navigation
+
+- Keep navigation at the top across pages. Reveal the selected tab on narrow screens and mirror the order in Persian.
+- Limit folder pages and duplicate review to 60 entries at a time. Reuse treemap totals between interactions. Add keyboard tile navigation, accessible divider values and visible forced-color focus.
+- Reuse verified ancestor handles for adjacent sibling fingerprints. Retain individual file checks and fresh byte comparison. Add synthetic scan, scale, navigation and accessibility tests. See [validation notes](docs/VALIDATION.md) for measurements and limits.

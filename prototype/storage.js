@@ -150,7 +150,7 @@ function storageView(mapFirst=true,comparison=false){
  }).join('')
  const selected=e.active
  const detail=selected===focus?'':split(path(escapeLabel(fullName(selected)))+' · '+storageSize(selected.size)+' · '+(selected.parent.size?100*selected.size/selected.parent.size:0).toFixed(2)+'% '+t('of parent','از پوشه بالاتر')+(selected.children?button('st-go-'+selected.id,t('Open folder','باز کردن پوشه'),'link'):''))
- const divider=(axis,label)=>'<div role="separator" tabindex="0" aria-label="'+label+'" aria-orientation="'+axis+'" class="divider '+axis+'"></div>'
+ const divider=(axis,label)=>'<div role="separator" tabindex="0" aria-valuenow="0" aria-label="'+label+'" aria-orientation="'+axis+'" class="divider '+axis+'"></div>'
  const top='<section class="explorer"'+(mapFirst?' data-map-first':'')+'><div class="explorerTop"><div class="crumbs">'+trail.join(' / ')+'</div>'+
  '<span>'+storageSize(focus.size)+' · '+focus.count.toLocaleString()+t(' files',' فایل')+'</span><span>'+t('Flagged for review','برای بررسی')+' · '+storageSize(focus.review)+'</span>'+(comparison?'':densityButton())+'</div>'
  const tables='<div class="storageGrid"><div class="branches"><table><thead><tr>'+head+'</tr></thead><tbody>'+rows(focus,0)+'</tbody></table></div>'+
@@ -221,14 +221,18 @@ function mapLayout(folder,active,budget=2400){
 }
 function storageMapTiles(e,stats){
  const tiles=mapLayout(e.focus,e.active)
- return !tiles.length?note(t('No nonempty files in this folder','فایل غیرخالی وجود ندارد')):'<div class="mosaic">'+tiles.map(({item:n,w,h,x,y,header})=>{
+ const stop=tiles.find(r=>r.item===e.active&&(!r.item.children||r.header))||tiles.find(r=>!r.item.children||r.header)
+ const help=t('Storage map. Use arrow keys to move between tiles.','نقشه حافظه. با کلیدهای جهت‌نما بین خانه‌ها حرکت کنید.')
+ return !tiles.length?note(t('No nonempty files in this folder','فایل غیرخالی وجود ندارد')):'<div class="mosaic" role="group" aria-label="'+help+'">'+tiles.map(tile=>{
+   const {item:n,w,h,x,y,header}=tile
+   const tab=' tabindex="'+(tile===stop?0:-1)+'" '
    const pos='left:'+x+'%;top:'+y+'%;width:'+w+'%;height:'+h+'%;'
    const label=n.aggregate?(n.mixed?t('Other types','انواع دیگر'):n.ext?'*.'+n.ext:t('No extension','بدون پسوند')):n.name
    const name=escapeLabel(label).replaceAll('"','&quot;')
    const tooltip=escapeLabel(n.aggregate?fullName(n.parent)+' / '+label:fullName(n)).replaceAll('"','&quot;')+' · '+storageSize(n.size).replace(/<[^>]*>/g,'')
    const active=n===e.active?' outlined':''
    const caption=path(name)+(w>17&&h>12?' '+storageSize(n.size):'')
-   if(n.children)return '<div class="frame'+active+'" style="'+pos+'"></div>'+(header?'<button class="caption" id="st-tile-'+n.id+'" title="'+tooltip+'" style="'+pos+'height:'+header+'%">'+caption+'</button>':'')
+   if(n.children)return '<div class="frame'+active+'" style="'+pos+'"></div>'+(header?'<button'+tab+'class="caption" id="st-tile-'+n.id+'" title="'+tooltip+'" style="'+pos+'height:'+header+'%">'+caption+'</button>':'')
    const type=stats.types.get(n.ext)
    let ids=type.index,paint='background-color:'+type.color
    if(n.mixed){
@@ -241,22 +245,47 @@ function storageMapTiles(e,stats){
      ids=n.mixed.map(part=>stats.types.get(part.ext).index).join(' ')
      paint='background-image:linear-gradient('+(w*2.6>h?'90':'180')+'deg,'+stops.join(',')+')'
    }
-   return '<button '+(n.aggregate?'data-parent="'+n.parent.id+'"':'id="st-tile-'+n.id+'"')+' title="'+tooltip+'" aria-label="'+tooltip+'" data-type="'+ids+'" class="leaf'+active+'" style="'+pos+paint+'">'+
+   return '<button'+tab+(n.aggregate?'data-parent="'+n.parent.id+'"':'id="st-tile-'+n.id+'"')+' title="'+tooltip+'" aria-label="'+tooltip+'" data-type="'+ids+'" class="leaf'+active+'" style="'+pos+paint+'">'+
      (w>6&&h>6?caption:'')+'</button>'
  }).join('')+'</div>'
 }
+function maxTableHeight(){return Math.max(148,Math.floor(innerHeight*.62))}
+function syncDividers(){
+ const grid=app.querySelector?.('.storageGrid')
+ if(!grid)return
+ const panel=grid.firstElementChild
+ const width=Math.round(100*panel.offsetWidth/grid.offsetWidth)
+ const height=grid.offsetHeight
+ for(const el of app.querySelectorAll('.divider')){
+   const vertical=el.classList.contains('vertical')
+   const value=vertical?Math.max(32,Math.min(76,width)):height
+   el.setAttribute('aria-valuemin',vertical?32:100)
+   el.setAttribute('aria-valuemax',vertical?76:Math.max(height,maxTableHeight()))
+   el.setAttribute('aria-valuenow',value)
+   el.setAttribute('aria-valuetext',value+(vertical?'%':t(' pixels',' پیکسل')))
+ }
+}
 function wireExplorer(){
+ window.addEventListener('resize',syncDividers)
  let drag=null
  function resize(axis,value){
    const vertical=axis==='vertical'
-   const bounded=vertical?Math.max(32,Math.min(76,value)):Math.max(100,Math.min(innerHeight*.62,value))
+   const bounded=vertical?Math.max(32,Math.min(76,value)):Math.max(100,Math.min(maxTableHeight(),value))
    app.style.setProperty(vertical?'--treeWidth':'--tablesHeight',bounded+(vertical?'%':'px'))
+   syncDividers()
  }
+ app.addEventListener('focusin',event=>{
+   if(!event.target.matches('.mosaic button')||event.target.tabIndex===0)return
+   const previous=event.target.parentNode.querySelector('[tabindex="0"]')
+   if(previous)previous.tabIndex=-1
+   event.target.tabIndex=0
+ })
  app.addEventListener('pointerdown',event=>{
    const el=event.target.closest('.divider')
    if(!el)return
    event.preventDefault()
-   drag={axis:el.getAttribute('aria-orientation'),rect:app.querySelector('.storageGrid').getBoundingClientRect(),start:event.clientY,height:app.querySelector('.branches').offsetHeight}
+   const grid=app.querySelector('.storageGrid')
+   drag={axis:el.getAttribute('aria-orientation'),rect:grid.getBoundingClientRect(),start:event.clientY,height:grid.offsetHeight}
    el.setPointerCapture(event.pointerId)
  })
  app.addEventListener('pointermove',event=>{
@@ -266,12 +295,29 @@ function wireExplorer(){
  })
  app.addEventListener('lostpointercapture',()=>{drag=null})
  app.addEventListener('keydown',event=>{
-   if(!event.target.matches('.divider')||!event.key.startsWith('Arrow'))return
-   event.preventDefault()
+   const key=event.key
+   const edge=key==='Home'||key==='End'
+   if(event.target.matches('.mosaic button')&&(key.startsWith('Arrow')||edge)){
+     event.preventDefault()
+     const buttons=Array.from(event.target.parentNode.querySelectorAll('button'))
+     const step=['ArrowRight','ArrowDown'].includes(key)?1:-1
+     const next=key==='Home'?buttons[0]:key==='End'?buttons.at(-1):buttons[buttons.indexOf(event.target)+step]
+     if(next){
+       event.target.tabIndex=-1
+       next.tabIndex=0
+       next.focus()
+     }
+     return
+   }
+   if(!event.target.matches('.divider'))return
    const axis=event.target.getAttribute('aria-orientation')
+   const keys=axis==='vertical'?['ArrowLeft','ArrowRight']:['ArrowUp','ArrowDown']
+   if(!edge&&!keys.includes(key))return
+   event.preventDefault()
+   if(edge)return resize(axis,key==='Home'?0:Infinity)
    const grid=app.querySelector('.storageGrid')
    const step=['ArrowRight','ArrowDown'].includes(event.key)?1:-1
-   resize(axis,axis==='vertical'?100*grid.firstElementChild.offsetWidth/grid.offsetWidth+step*(fa?-3:3):app.querySelector('.branches').offsetHeight+step*(app.querySelector('[data-map-first]')?-14:14))
+   resize(axis,axis==='vertical'?100*grid.firstElementChild.offsetWidth/grid.offsetWidth+step*(fa?-3:3):grid.offsetHeight+step*(app.querySelector('[data-map-first]')?-14:14))
  })
  function highlight(event){
    const line=event.target.closest('.typeLine')
@@ -296,8 +342,7 @@ function storageClick(id){
  }else if(action==='more'||action==='prev'){
    const start=e.starts.get(n.id)||0
    e.starts.set(n.id,start+(action==='more'?pageSize:-pageSize))
- }
- else if(action==='fold'){
+ }else if(action==='fold'){
    if(e.open.has(n.id))e.open.delete(n.id);else e.open.add(n.id)
  }else{
    const now=Date.now()

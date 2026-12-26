@@ -83,6 +83,7 @@ function renderDesign(){
  app.innerHTML='<main><div class="reviewBar"><a href="#" class="return">'+symbol('arrow')+'Declutter</a><div class="variants" dir="ltr">'+tabs+'</div><small>'+demo+'</small></div>'+
  '<div class="reviewTitle"><h1>'+symbol('disk')+heading+'</h1><div class="row">'+controls+'</div></div>'+
  '<div class="board">'+ledger+storageView(variant==='atlas',true)+'</div></main>'
+ syncDividers()
  const sec=app.querySelector('.explorer')
  sec.querySelector('.explorerTop>span:last-child').remove()
  sec.querySelector('.hint').textContent=t('Sizes are simulated. Select a tile to locate its file.','حجم‌ها فرضی است. برای یافتن فایل روی خانه کلیک کنید.')

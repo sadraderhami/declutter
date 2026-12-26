@@ -1,1 +1,1 @@
-{"name":"declutter-visual-tests","private":true,"devDependencies":{"playwright-core":"1.66.1"}}
+{"name":"declutter-visual-tests","private":true,"devDependencies":{"axe-core":"4.10.3","playwright-core":"1.66.1"}}

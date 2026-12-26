@@ -2,26 +2,43 @@
 :root.dark{color-scheme:dark;--bg:#101017;--panel:#1b1b27;--line:#363645;--ink:#f1f2f5;--muted:#b1b7c2;--accent:#c7afff;--soft:#383058;--input:#232330;--warn:#ffcb85;--rail:#11111b}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif;font-variant-numeric:tabular-nums}
-#app{display:grid;grid-template-columns:232px minmax(0,1fr);min-height:100vh}
-aside{background:var(--rail);padding:33px 17px;display:flex;flex-direction:column;gap:35px;color:#d4d2e1;position:sticky;top:0;height:100vh;overflow:auto}
+#app{min-height:100vh}
+html{scroll-padding-top:68px}
+aside{display:flex;align-items:center;gap:16px;padding:4px 16px;background:var(--rail);color:#d4d2e1;position:sticky;top:0;z-index:5}
 strong,.offline,nav button,.row,.split,header,footer,label,small,button,.coverage,.key span,.guard,.tabs,.trees{display:flex;align-items:center;gap:10px}
-strong{font-size:22px;letter-spacing:-.7px;color:white;padding-inline:11px}
+strong{flex:none;font-size:18px;letter-spacing:-.5px;color:white;gap:7px}
 svg{stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;fill:none;width:19px;height:19px;flex:none}
-strong svg{width:35px;height:35px;padding:5px;background:#c7afff;color:#1b1929;border-radius:11px;stroke-width:2}
-nav{display:grid;gap:7px}
+strong svg{width:28px;height:28px;padding:4px;background:#c7afff;color:#1b1929;border-radius:7px;stroke-width:2}
+nav{display:flex;flex:auto;gap:3px;padding:4px;overflow-x:auto;scrollbar-width:thin;scrollbar-color:#827b99 transparent;scroll-padding-inline:4px}
 button,select,a{font:inherit;color:var(--ink);border:1px solid var(--line);background:var(--panel);border-radius:4px;padding:6px 12px;cursor:pointer;text-decoration:none;max-width:100%;transition:background-color 83ms,border-color 83ms}
 button{font-weight:550;justify-content:center}
 button:where(:enabled):hover,a:hover,select:hover{border-color:var(--accent);background:var(--input)}
 button:where(:enabled):active{background-color:var(--soft)}
 button:disabled{opacity:.65;cursor:default}
-nav button{background:none;justify-content:flex-start;color:inherit;border:0;gap:14px;padding:13px 15px;text-align:start}
+nav button{flex:none;white-space:nowrap;background:none;color:inherit;border:0;gap:6px;font-size:13px;padding:7px 10px;scroll-margin-inline:4px}
+nav button svg{width:16px;height:16px}
 nav button:hover{background:#ffffff0d}
 nav button:active{background:#ffffff1a}
 nav button.active,nav button.active:hover{position:relative;background:#383058;color:#e2d7ff}
-nav button.active:after{content:"";position:absolute;inset-inline-start:0;top:24%;bottom:24%;width:3px;border-radius:2px;background:#c7afff}
-nav button:last-child{margin-top:17px;position:relative}
-nav button:last-child:before{content:"";position:absolute;top:-12px;height:1px;background:#ffffff1f;width:100%;inset-inline-start:0}
-.offline{margin-top:auto;padding:0 14px;color:#b1b7c2;font-size:13px}
+nav button.active:after{content:"";position:absolute;inset-inline:12%;bottom:0;height:3px;border-radius:2px;background:#c7afff}
+.offline{flex:none;color:#b1b7c2;font-size:12px;gap:6px}
+@media(max-width:1380px){.offline{display:none}}
+@media(max-width:1190px){
+ aside{gap:8px;padding-inline:10px}
+ nav button{padding-inline:8px}
+ nav button svg{display:none}
+}
+@media(max-width:960px){
+ aside{gap:4px;padding-inline:6px}
+ strong{font-size:15px;gap:5px}
+ strong svg{width:25px;height:25px}
+ nav{gap:1px}
+ nav button{font-size:12px;padding-inline:6px}
+}
+@media(max-width:760px){
+ strong{font-size:0;gap:0}
+ nav button{padding-inline:9px;font-size:13px}
+}
 main{width:min(100%,1030px);padding:29px clamp(25px,5vw,72px) 52px;margin-inline:auto}
 header,footer,.row,.split,.coverage,label,.tabs{flex-wrap:wrap}
 header,.split,footer{justify-content:space-between}
@@ -92,13 +109,13 @@ a{display:inline-block}
 :focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 aside :focus-visible{outline-color:#c7afff}
 :is(.typeLine,.branches th button):focus-visible{outline-offset:-2px}
-@media(forced-colors:active){nav button.active{border-inline-start:3px solid Highlight}}
+@media(forced-colors:active){nav button.active{border-bottom:3px solid Highlight}}
 [dir=rtl] :is(h1,h2,strong){letter-spacing:normal}
 [dir=rtl] .key span:after{transform:scaleX(-1)}
 
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
-@media(max-width:1010px){#app{grid-template-columns:200px minmax(0,1fr)}aside{padding-inline:10px}main{padding-inline:23px}.picker{gap:9px}.primary{padding-inline:14px}}
-@media(max-width:850px){#app{display:block}aside{padding:13px 18px;position:static;height:auto;gap:12px}strong{padding:0;font-size:20px}strong svg{width:29px;height:29px}nav{display:flex;flex-wrap:wrap;gap:4px}nav button{gap:7px;padding:8px 11px;font-size:13px}nav button:last-child{margin:0}nav button:last-child:before,.offline{display:none}header{margin-bottom:21px}main{padding-top:18px}}
+@media(max-width:1010px){main{padding-inline:23px}.picker{gap:9px}.primary{padding-inline:14px}}
+@media(max-width:850px){header{margin-bottom:21px}main{padding-top:18px}}
 @media(max-width:640px){main{padding:16px}header{gap:12px}header .row{gap:6px}.picker{grid-template-columns:1fr}.legend{display:grid;grid-template-columns:1fr 1fr;gap:7px}.metric{font-size:30px}.tour .row{flex-basis:100%}.coverage .link{margin:0}.tabs{gap:8px}.tabs button{font-size:13px}.bar{height:17px}section{padding:17px}.row select{width:100%}header .row select{width:auto}.guard{gap:10px}h1{margin-bottom:18px}}
 .candidate{border-top:1px solid var(--line);padding:16px 0}
 .candidate:last-child{padding-bottom:0}
@@ -109,7 +126,6 @@ aside :focus-visible{outline-color:#c7afff}
 .amount{font-weight:600;color:var(--accent)}
 .confirm{background:var(--input);border-inline-start:3px solid var(--warn);margin-top:12px;padding:12px 16px}
 .confirm p{color:var(--warn)}
-@media(min-width:851px){nav button{padding:11px 10px;gap:10px}aside{gap:24px}}
 
 /* Storage explorer */
 #app:has(.explorer){--treeWidth:62%;--tablesHeight:clamp(148px,23vh,310px);--row:26px;--label:12px;--radius:3px;--gridline:color-mix(in srgb,var(--ink) 13%,var(--panel));--map:#242931}
@@ -117,7 +133,6 @@ main:has(.explorer){width:100%;max-width:none;padding:10px 13px 14px}
 main:has(.explorer) header{margin:0 0 8px}
 main:has(.explorer) header :is(button,select){height:30px;font-size:12px;padding:4px 10px}
 main:has(.explorer) h1{font-size:20px;letter-spacing:-.45px;margin:0 0 8px}
-main:has(.summaryStrip) h1{display:none}
 .summaryStrip,.explorer{padding:0;border-radius:6px;margin:6px 0;animation:none;box-shadow:none;overflow:hidden}
 .summaryStrip,.explorerTop,.crumbs,.mapTitle{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
 .summaryStrip{padding:5px 10px;gap:12px}
@@ -178,23 +193,7 @@ main:has(.summaryStrip) h1{display:none}
 .mosaic.highlight .leaf:not(.match){opacity:.19}
 .mosaic.highlight .match{outline:1px solid #fff;outline-offset:-1px}
 .explorer>.split,.explorer>.hint{padding:3px 9px;overflow-wrap:anywhere}
-@media(min-width:851px){
- #app:has(.explorer){grid-template-columns:163px minmax(0,1fr)}
- #app:has(.explorer) aside{gap:17px;padding:14px 7px}
- #app:has(.explorer) strong{padding-inline:6px;font-size:18px}
- #app:has(.explorer) strong svg{width:27px;height:27px;border-radius:7px}
- #app:has(.explorer) nav button{font-size:12px;padding:9px 6px;gap:6px;border-radius:5px}
- #app:has(.explorer) nav svg{width:16px;height:16px}
-}
-@media(max-width:1000px){
- #app:has(.explorer){display:block}
- #app:has(.explorer) aside{height:auto;position:static;flex-direction:row;padding:6px 9px;align-items:center;gap:7px}
- #app:has(.explorer) nav{display:flex;overflow:auto;gap:2px;flex-wrap:nowrap;scrollbar-width:thin}
- #app:has(.explorer) nav button{margin:0;white-space:nowrap;flex:none;font-size:11px;padding:5px 7px}
- #app:has(.explorer) nav svg,#app:has(.explorer) .offline,#app:has(.explorer) nav button:before{display:none}
- #app:has(.explorer) strong{font-size:15px;flex:none;padding:0}
- #app:has(.explorer) strong svg{height:25px;width:25px;border-radius:7px}
-}
+
 @media(max-width:690px){
  .storageGrid{grid-template-columns:100%;height:auto}
  .branches{height:var(--tablesHeight)}
@@ -257,3 +256,12 @@ main:not(:has(.explorer)) :is(button,select){border-radius:4px}
 
 /* Keep the keyboard bypass in the tab order without taking space at rest. */
 .skipMap:not(:focus){position:absolute;width:1px;height:1px;padding:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+
+/* Keep the results heading available to screen readers and keyboard focus. */
+main:has(.summaryStrip) h1:not(:focus){position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.branches,.types{scroll-padding-block-start:30px}
+@media(forced-colors:active){
+ #app :focus-visible{outline:3px solid Highlight;outline-offset:-3px}
+ #app .mosaic button,#app .divider{border:1px solid ButtonText}
+ #app .mosaic .outlined,#app [aria-current="page"]{border:2px solid Highlight}
+}
