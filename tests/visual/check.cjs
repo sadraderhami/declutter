@@ -23,6 +23,8 @@ async function test(){
      const metrics=await view.evaluate(()=>{
       const rect=s=>document.querySelector(s).getBoundingClientRect()
       return {overflow:document.documentElement.scrollWidth-innerWidth,
+       modifiedWidth:rect('.branches th:last-child').width,
+       crowded:[...document.querySelectorAll('.typeLine .typePct,.typeLine bdi:last-of-type')].some(el=>el.scrollWidth>el.clientWidth+1),
        mapFirst:rect('.mosaic').top<rect('.branches').top,
        stacked:rect('.types').top>=rect('.branches').bottom-1,
        row:rect('.branches tbody tr').height,dir:document.documentElement.dir,
@@ -33,6 +35,8 @@ async function test(){
      console.log(layout,width,rtl,metrics)
      await view.screenshot({path:'visual-results/'+layout+'-'+width+'-'+metrics.dir+'.png',fullPage:true})
      assert.equal(metrics.overflow,0)
+     assert.ok(metrics.modifiedWidth>0,'Modified must remain reachable in the folder table')
+     assert.equal(metrics.crowded,false,'File sizes and shares must fit separate columns')
      assert.equal(metrics.mapFirst,layout==='atlas')
      assert.equal(metrics.stacked,width<=690)
      assert.equal(metrics.dir,rtl?'rtl':'ltr')
@@ -61,6 +65,11 @@ async function test(){
   await page.waitForSelector('.explorer[data-map-first] .mosaic')
   const top=async selector=>(await page.locator(selector).boundingBox()).y
   assert.ok(await top('.mosaic')<await top('.storageGrid'))
+  const skip=page.locator('#st-skip-map')
+  assert.equal(await skip.count(),1,'Atlas needs a keyboard shortcut past the tiles')
+  await skip.focus()
+  await skip.press('Enter')
+  assert.equal(await page.evaluate(()=>document.activeElement.id),'st-sort-name')
   await page.click('#density')
   assert.equal(await page.locator('.branches tbody tr').first().evaluate(el=>el.offsetHeight),38)
   await page.locator('.horizontal').press('ArrowDown')

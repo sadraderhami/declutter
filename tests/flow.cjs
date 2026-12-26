@@ -12,6 +12,18 @@ assert.ok(app.innerHTML.includes('Storage overview'))
 const see=x=>assert.ok(app.innerHTML.includes(x),x)
 const change=(id,selectedIndex)=>{see('id="'+id+'"');app.onchange({target:{id,selectedIndex}})}
 const click=async id=>{see('id="'+id+'"');await app.onclick({target:{closest:()=>({id})}})}
+async function dismissPrompt(id,expectedFocus){
+ const doc=context.document
+ const original=doc.getElementById
+ let focused
+ doc.activeElement={id}
+ doc.getElementById=key=>app.innerHTML.includes('id="'+key+'"')?{closest(){},scrollIntoView(){},focus(){focused=key}}:null
+ app.focus=()=>{focused='heading'}
+ await click(id)
+ doc.getElementById=original
+ doc.activeElement={}
+ assert.equal(focused,expectedFocus)
+}
 async function flow(){
  await click('nav-browser')
  see('id="extra2" disabled')
@@ -26,16 +38,16 @@ async function flow(){
  change('browser',0)
  await click('categories')
  change('policy-private',2)
- await click('cancelPolicy')
+ await dismissPrompt('cancelPolicy','policy-private')
  change('policy-private',2)
- await click('confirmPolicy')
+ await dismissPrompt('confirmPolicy','policy-private')
  await click('nav-browser')
  change('extra2')
  see('Include in preview')
- await click('cancelItem')
+ await dismissPrompt('cancelItem','extra2')
  assert.ok(!app.innerHTML.includes('id="extra2" checked'))
  change('extra2')
- await click('confirmItem')
+ await dismissPrompt('confirmItem','extra2')
  await click('nav-temporary')
  change('extra24')
  await click('advanced')

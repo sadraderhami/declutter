@@ -40,7 +40,10 @@ function cleanupBlock(key,owner=''){
  const level=cleanup.policies[key]
  const list=cleanup.entries.filter(x=>x.group===key&&x.owner===owner)
  const labels=descriptions()
- const head=split(title(groupNames()[key])+button('manage-'+key,symbol('shield')+[t('Excluded','مستثنا'),t('Locked','قفل'),t('Review allowed','قابل بررسی')][level]+t(' · Edit rule',' · ویرایش قانون'),'link'))
+ const state=[t('Excluded','مستثنا'),t('Locked','قفل'),t('Review allowed','قابل بررسی')][level]
+ const head=split('<h2 id="group-'+key+'">'+groupNames()[key]+'</h2>'+
+   row('<span class="ruleState">'+symbol(level===1?'lock':'shield')+state+'</span>'+
+   '<button id="manage-'+key+'" class="link" aria-labelledby="manage-'+key+' group-'+key+'">'+t('Edit rule','ویرایش قانون')+'</button>'))
  if(!level)return box(head+note(t('Excluded by your category rules.','طبق قوانین شما مستثنا شده است.')))
  return box(head+(level===1?note(t('Locked by default or by your rule. Choose “Allow review” in Protection rules to enable selection.','انتخاب قفل است. برای فعال کردن آن در قوانین حفاظت «اجازه بررسی» را انتخاب کنید.')):'')+
  list.map(x=>{

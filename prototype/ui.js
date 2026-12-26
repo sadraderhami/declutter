@@ -5,7 +5,7 @@ const t=(en,ir)=>fa?ir:en
 const path=x=>'<bdi>'+x+'</bdi>'
 const size=n=>path(n+' MB')
 const icon=d=>'<svg aria-hidden="true" viewBox="0 0 24 24"><path d="'+d+'"/></svg>'
-const button=(id,label,style='',disabled=false)=>'<button id="'+id+'" class="'+style+'" '+(disabled?'disabled':'')+'>'+label+'</button>'
+const button=(id,label,style='',disabled=false)=>'<button id="'+id+'" class="'+style+'" '+(disabled?'disabled':style==='active'?'aria-current="page"':'')+'>'+label+'</button>'
 const select=(id,name,items,current)=>'<select id="'+id+'" aria-label="'+name+'">'+items.map((v,i)=>'<option '+(i===current?'selected':'')+'>'+v+'</option>').join('')+'</select>'
 const box=(body,style='')=>'<section class="'+style+'">'+body+'</section>'
 const row=body=>'<div class="row">'+body+'</div>'
@@ -243,6 +243,8 @@ app.onclick=async e=>{
  if(!desktop&&designActive())return designAction(id)
  if(id.startsWith('nav-')||id==='home'||id==='preview'){pendingRule=null;pendingItem=null}
  if(desktop&&desktopClick(id))return
+ if((id==='confirmItem'||id==='cancelItem')&&pendingItem!==null)ruleFocus='extra'+pendingItem
+ if((id==='confirmPolicy'||id==='cancelPolicy')&&pendingRule)ruleFocus='policy-'+pendingRule.key
  if(id==='confirmItem'&&pendingItem!==null)cleanup.choose(pendingItem,true)
  if(id==='confirmPolicy'&&pendingRule)cleanup.apply(pendingRule.key,pendingRule.level)
  if(!['appearance','lang'].includes(id)){pendingRule=null;pendingItem=null}

@@ -21,3 +21,4 @@ At a stopping point, note the current milestone, commands run, test results, art
 - [x] Add a repeatable walkthrough for all eight dashboard tabs and a fictional desktop gallery for Mac review.
 - [ ] Review the Windows captures alongside desktop DPI, file picker, keyboard and screen reader tests.
 - [x] Reviewed the first 18 WebView2 screenshots and corrected the sample-only preview.
+- [x] Refine scan actions, protection feedback and keyboard navigation. Keep Modified reachable in compact Atlas tables and check both languages at each dashboard size.

@@ -121,13 +121,14 @@ function storageView(mapFirst=true,comparison=false){
    const list=folder.sorted,limit=e.limits.get(folder.id)||60
    return list.slice(0,limit).map(n=>{
      const pct=folder.size?100*n.size/folder.size:0
-     const twist=n.children?.length?button('st-fold-'+n.id,e.open.has(n.id)?'▾':'▸','twist').replace('<button','<button aria-expanded="'+e.open.has(n.id)+'" aria-label="'+t('Expand or collapse folder','باز یا بسته کردن پوشه')+'"'):''
-     const check=n.ref<0?'':'<input type="checkbox" aria-label="'+t('Include in preview','افزودن به پیش‌نمایش')+'" id="'+(desktop?'file':'pickTree')+n.ref+'" '+(n.picked?'checked ':'')+(n.locked?'disabled':'')+'>'
+     const itemLabel=' · '+escapeLabel(n.name).replaceAll('"','&quot;')
+     const twist=n.children?.length?button('st-fold-'+n.id,e.open.has(n.id)?'▾':'▸','twist').replace('<button','<button aria-expanded="'+e.open.has(n.id)+'" aria-label="'+t('Expand or collapse folder','باز یا بسته کردن پوشه')+itemLabel+'"'):''
+     const check=n.ref<0?'':'<input type="checkbox" aria-label="'+t('Include in preview','افزودن به پیش‌نمایش')+itemLabel+'" id="'+(desktop?'file':'pickTree')+n.ref+'" '+(n.picked?'checked ':'')+(n.locked?'disabled':'')+'>'
      const mark=n.ref<0?'':n.group?'#'+n.group:n.large?t('Large','حجیم'):n.old?t('Old','قدیمی'):t('Empty','خالی')
      return '<tr class="'+(e.active===n?'focused':'')+'"><td><div class="branch" style="padding-inline-start:'+Math.min(130,depth*16)+'px">'+twist+check+
        button('st-hit-'+n.id,(n.children?symbol('folder'):dot(color(n)))+path(escapeLabel(n.name)),'node')+
        (mark?'<span class="tag">'+mark+'</span>':'')+
-       (desktop&&n.ref>=0?button('guard'+n.ref,symbol('lock'),n.locked?'locked':'guardButton').replace('<button','<button aria-label="'+(n.locked?t('Unlock','باز کردن'):t('Lock','قفل'))+'"'):'')+
+       (desktop&&n.ref>=0?button('guard'+n.ref,symbol('lock'),n.locked?'locked':'guardButton').replace('<button','<button aria-label="'+(n.locked?t('Unlock','باز کردن'):t('Lock','قفل'))+itemLabel+'"'):'')+
        '</div></td><td>'+storageSize(n.size)+'<div class="share" title="'+pct.toFixed(2)+'%"><i style="width:'+pct+'%"></i></div></td><td>'+storageSize(n.allocated)+'</td><td>'+n.count.toLocaleString()+'</td><td>'+path(storageDate(n.modified))+'</td></tr>'+
        (e.open.has(n.id)?rows(n,depth+1):'')
    }).join('')+(list.length>limit?'<tr><td colspan="5">'+button('st-more-'+folder.id,t('Show more','بیشتر')+' · '+(list.length-limit),'link')+'</td></tr>':'')
@@ -147,7 +148,8 @@ function storageView(mapFirst=true,comparison=false){
  divider('vertical',t('Folder panel width','عرض پوشه‌ها'))+
  '<div class="types"><div class="typeHead"><b>'+t('File types','نوع فایل')+'</b><span>%</span><span>'+t('Size','حجم')+'</span><span>'+t('Files','فایل‌ها')+'</span></div>'+types+(stats.list.length>(e.typeLimit||100)?button('st-types-0',t('More','بیشتر'),'link'):'')+'</div></div>'
  const handle=divider('horizontal',t('Table height','ارتفاع جدول'))
- const map='<div class="mapTitle">'+title(t('Storage map','نقشه حافظه'))+note(t('Double-click a folder to explore · Hover a file type to highlight','برای ورود دوبار کلیک کنید · برای برجسته کردن نشانگر را روی نوع فایل ببرید'))+'</div>'+
+ const skip=mapFirst?button('st-skip-map',t('Skip to folder table','رفتن به جدول پوشه‌ها'),'skipMap'):''
+ const map='<div class="mapTitle">'+skip+title(t('Storage map','نقشه حافظه'))+note(t('Double-click a folder to explore · Hover a file type to highlight','برای ورود دوبار کلیک کنید · برای برجسته کردن نشانگر را روی نوع فایل ببرید'))+'</div>'+
  storageMapTiles(e,stats)
  return top+(mapFirst?map+handle+tables:tables+handle+map)+detail+
  '<div class="hint">'+t('Scanned files only · Modified shows the latest file date · Flagged bytes are not guaranteed savings.','فقط فایل‌های اسکن‌شده · تاریخ آخرین تغییر فایل · فضای بازیابی قطعی نیست.')+'</div></section>'
@@ -266,6 +268,7 @@ function storageClick(id){
  const e=explorer,[,op,key]=id.split('-')
  const action=op==='rank'?'tile':op
  const n=e.nodes[Number(key)]
+ if(action==='skip'){document.getElementById('st-sort-name').focus();return}
  if(action==='types')e.typeLimit=(e.typeLimit||100)+100
  else if(action==='sort'){
    e.direction=e.key===key?-e.direction:key==='name'?1:-1;e.key=key

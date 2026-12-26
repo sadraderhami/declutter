@@ -20,11 +20,11 @@ function desktopHome(){
  if(live.busy)return box(title(live.paused?t('Scan paused','اسکن متوقف است'):t('Scanning','در حال اسکن'))+'<div class="scanmotion">'+symbol('scan')+'</div>'+title(path(safe(live.root)))+
  (live.paused?'':'<progress aria-label="'+t('Scanning','در حال اسکن')+'"></progress>')+'<p id="progress" role="status">'+safe(live.status)+'</p>'+
  row(button('pauseNative',live.paused?t('Resume','ادامه'):t('Pause','مکث'))+button('stopNative',t('Cancel','لغو'))),'running')
- const picker=box(split(title(t('Scan location','محدوده اسکن'))+button('chooseNative',symbol('folder')+t('Choose drive or folder','انتخاب درایو یا پوشه')))+
- note(path(safe(live.root||t('Choose a fixed NTFS drive or folder','یک پوشه یا درایو ثابت NTFS انتخاب کنید'))))+
+ const picker=box(split(title(t('Scan location','محدوده اسکن'))+button('chooseNative',symbol('folder')+t('Choose drive or folder','انتخاب درایو یا پوشه'),live.root?'':'primary'))+
+ note(path(safe(live.root||t('To start scanning, choose a folder or drive on a fixed NTFS volume.','برای شروع اسکن، یک درایو ثابت با فرمت NTFS یا پوشه‌ای روی آن انتخاب کنید.'))))+
  '<div class="picker"><label>'+t('Scan type','نوع اسکن')+select('scanType',t('Scan type','نوع اسکن'),[t('Quick','سریع'),t('Smart · duplicates','هوشمند · تکراری')],kind)+'</label><label>'+
  t('Scanner','اسکنر')+select('engine',t('Scanner','اسکنر'),[t('Auto · Everything first','خودکار · اول Everything'),t('Windows · include empty folders','ویندوز · شامل پوشه خالی')],engine)+'</label>'+
- button('runNative',symbol('scan')+t('Start scan','شروع اسکن'),'primary',!live.root)+'</div>'+
+ button('runNative',symbol('scan')+t('Start scan','شروع اسکن'),live.root?'primary':'',!live.root)+'</div>'+
  row(t('Flag files older than','علامت‌گذاری فایل‌های قدیمی‌تر از')+select('cutoff',t('Flag files older than','علامت‌گذاری فایل‌های قدیمی‌تر از'),[3,6,12,24,60].map(n=>n+t(' months',' ماه')),ageIndex))+
  '<div class="coverage">'+symbol('shield')+t('Protected locations are skipped.','مسیرهای محافظت‌شده رد می‌شوند.')+button('rules',t('View exclusions','مشاهده استثناها'),'link')+'</div>')
  if(!live.done)return (live.canceled?note(t('Scan canceled. No files changed.','اسکن لغو شد. فایلی تغییر نکرد.')):'')+desktopDrive()+picker

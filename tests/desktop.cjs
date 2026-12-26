@@ -1,4 +1,5 @@
 const vm=require('node:vm'),fs=require('node:fs'),assert=require('node:assert/strict')
+require('./labels.cjs')
 const app={},root={classList:{toggle:(k,v)=>root[k]=v}}
 let receive
 const calls=[]
@@ -17,6 +18,12 @@ async function run(){
  update()
  assert.equal(calls.pop(),'ready')
  see('Storage overview');see('1 KiB')
+ see('id="runNative" class="primary"')
+ state.root='';update()
+ see('id="chooseNative" class="primary"')
+ see('id="runNative" class="" disabled')
+ see('id="nav-home" class="active" aria-current="page"')
+ state.root='F:\\';update()
  await click('nav-preview');update();see('Scan a drive')
  await click('nav-home');update()
  state.canceled=true;update();see('Scan canceled')
@@ -35,6 +42,7 @@ async function run(){
  receive({data:{first:0,batch:[['<img src=x>&.txt',512,4096,20230101,0,0,1,0,0,0]]}})
  assert.equal(calls.pop(),'tree1')
  receive({data:{first:1,batch:[['Photos\\Album\\a.jpg',9000,12288,20260102,-1],['Music\\a.mp3',1200,4096,20200101,-1]]}})
+ see('Include in preview · &lt;img src=x&gt;&amp;.txt');see('Lock · &lt;img src=x&gt;&amp;.txt')
  see('File types');see('Storage map');see('2026-01-02')
  see('data-map-first');see('class="mosaic"');see('class="storageGrid"');see('id="density"')
  assert.ok(app.innerHTML.indexOf('class="mosaic"')<app.innerHTML.indexOf('class="storageGrid"'))
@@ -52,6 +60,10 @@ async function run(){
  app.onchange({target:{id:'file0'}})
  assert.equal(calls.pop(),'file0')
  await click('nav-browser');update();see('Sample data');see('Cached images')
+ see('class="ruleState"');see('Edit rule</button>')
+ see('aria-labelledby="manage-cache group-cache"')
+ see('id="group-cache">Browser cache')
+ see('id="nav-browser" class="active" aria-current="page"')
  app.onchange({target:{id:'extra0'}})
  await click('preview');update();see('Sample selections');see('624 MB')
  assert.ok(!app.innerHTML.includes('Nothing selected'))
