@@ -22,10 +22,10 @@ function desktopHome(){
  row(button('pauseNative',live.paused?t('Resume','ادامه'):t('Pause','مکث'))+button('stopNative',t('Cancel','لغو'))),'running')
  const picker=box(split(title(t('Scan location','محدوده اسکن'))+button('chooseNative',symbol('folder')+t('Choose drive or folder','انتخاب درایو یا پوشه')))+
  note(path(safe(live.root||t('Choose a fixed NTFS drive or folder','یک پوشه یا درایو ثابت NTFS انتخاب کنید'))))+
- '<div class="picker"><label>'+t('Scan type','نوع اسکن')+select('scanType','Scan',[t('Quick','سریع'),t('Smart · duplicates','هوشمند · تکراری')],kind)+'</label><label>'+
- t('Scanner','اسکنر')+select('engine','Scanner',[t('Auto · Everything first','خودکار · اول Everything'),t('Windows · include empty folders','ویندوز · شامل پوشه خالی')],engine)+'</label>'+
+ '<div class="picker"><label>'+t('Scan type','نوع اسکن')+select('scanType',t('Scan type','نوع اسکن'),[t('Quick','سریع'),t('Smart · duplicates','هوشمند · تکراری')],kind)+'</label><label>'+
+ t('Scanner','اسکنر')+select('engine',t('Scanner','اسکنر'),[t('Auto · Everything first','خودکار · اول Everything'),t('Windows · include empty folders','ویندوز · شامل پوشه خالی')],engine)+'</label>'+
  button('runNative',symbol('scan')+t('Start scan','شروع اسکن'),'primary',!live.root)+'</div>'+
- row(t('Flag files older than','علامت‌گذاری فایل‌های قدیمی‌تر از')+select('cutoff','Age',[3,6,12,24,60].map(n=>n+t(' months',' ماه')),ageIndex))+
+ row(t('Flag files older than','علامت‌گذاری فایل‌های قدیمی‌تر از')+select('cutoff',t('Flag files older than','علامت‌گذاری فایل‌های قدیمی‌تر از'),[3,6,12,24,60].map(n=>n+t(' months',' ماه')),ageIndex))+
  '<div class="coverage">'+symbol('shield')+t('Protected locations are skipped.','مسیرهای محافظت‌شده رد می‌شوند.')+button('rules',t('View exclusions','مشاهده استثناها'),'link')+'</div>')
  if(!live.done)return (live.canceled?note(t('Scan canceled. No files changed.','اسکن لغو شد. فایلی تغییر نکرد.')):'')+desktopDrive()+picker
  return box(split(title(t('Scan results','نتایج اسکن'))+button('resetScan',t('New scan','اسکن جدید')))+
@@ -67,7 +67,7 @@ function desktopPages(p){
    return box(title(t('Simulation · No changes','شبیه‌سازی · بدون تغییر'))+
      (live.count?note(live.count+t(' selected · ',' انتخاب شده · ')+bytes(live.selected))+fileResults():note(empty))+back)+sampleList
  }
- p.settings[2]=()=>box(title(t('Appearance','ظاهر'))+select('theme','Theme',[t('System','سیستم'),t('Light','روشن'),t('Dark','تیره')],theme)+note(t('Your theme resets to System when you close Declutter.','با بستن برنامه، پوسته به تنظیم سیستم برمی‌گردد.')))
+ p.settings[2]=()=>box(title(t('Appearance','ظاهر'))+select('theme',t('Theme','پوسته'),[t('System','سیستم'),t('Light','روشن'),t('Dark','تیره')],theme)+note(t('Your theme resets to System when you close Declutter.','با بستن برنامه، پوسته به تنظیم سیستم برمی‌گردد.')))
 }
 function desktopChange(el){
  if(el.id==='scanType')kind=el.selectedIndex

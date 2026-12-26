@@ -1,7 +1,7 @@
 <!doctype html>
 <!-- Generated with node prototype/build.cjs -->
 <html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-p8o6UDg9Rbk5SQOTFxc/2Zu8iqNvm4qCMF6s1EiBI+c='; style-src 'unsafe-inline'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-1GJgtTKh0j4Rdk6oFjQNggwIJvhN/8PoRc5PY7sKB4E='; style-src 'unsafe-inline'">
 <title>Declutter · Prototype</title>
 <style>:root{color-scheme:light;--bg:#f5f6f8;--panel:#fff;--line:#d5d9df;--ink:#181b21;--muted:#515865;--accent:#6742b4;--soft:#ece5ff;--input:#f0f2f5;--warn:#995209;--rail:#1b1929;--shadow:0 3px 5px #192c3f04,0 1px 2px #192c3f05}
 :root.dark{color-scheme:dark;--bg:#101017;--panel:#1b1b27;--line:#363645;--ink:#f1f2f5;--muted:#b1b7c2;--accent:#c7afff;--soft:#383058;--input:#232330;--warn:#ffcb85;--rail:#11111b}
@@ -919,10 +919,10 @@ function drive(){
 }
 function home(){
  return (desktop?'':designLink())+drive()+box(title(t('Start a scan','شروع اسکن'))+
- '<div class="picker"><label>'+t('Location','مسیر')+select('root','Location',roots,roots.indexOf(s.root))+'</label><label>'+t('Scan type','نوع اسکن')+
- select('kind','Scan',[t('Smart · includes duplicates','هوشمند با فایل‌های تکراری'),t('Quick · size only','سریع بر اساس اندازه')],+s.quick)+'</label>'+
+ '<div class="picker"><label>'+t('Location','مسیر')+select('root',t('Location','مسیر'),roots,roots.indexOf(s.root))+'</label><label>'+t('Scan type','نوع اسکن')+
+ select('kind',t('Scan type','نوع اسکن'),[t('Smart · includes duplicates','هوشمند با فایل‌های تکراری'),t('Quick · size only','سریع بر اساس اندازه')],+s.quick)+'</label>'+
  button('start',symbol('scan')+t('Start scan','شروع اسکن'),'primary')+'</div>'+
- (advanced?row(select('preset','Performance',[t('Eco','اقتصادی'),t('Balanced','متعادل'),t('Performance','سریع')],preset)+button('openMap',t('Storage map','نقشه حافظه'),'link')):'')+
+ (advanced?row(select('preset',t('Performance','کارایی'),[t('Eco','اقتصادی'),t('Balanced','متعادل'),t('Performance','سریع')],preset)+button('openMap',t('Storage map','نقشه حافظه'),'link')):'')+
  coverage(),'scanbox')+
  (tour?box(split(row(symbol('info')+'<span>'+t('Review suggestions, then preview your selection. Recovery is planned for a later release.','پیشنهادها را بررسی کنید و پیش‌نمایش انتخاب‌هایتان را ببینید. بازیابی در نسخه‌های بعدی اضافه می‌شود.')+'</span>')+button('dismiss',t('Got it','متوجه شدم'),'link')),'tour'):'')
 }
@@ -962,7 +962,7 @@ function results(){
  const list=groups()
  if(index>=list.length)index=list.length
  const g=list[index],f=g?.[0]
- const tools=advanced?row(select('filter','Category',[t('All','همه'),reason({group:'coast'})],filter)+select('sort','Order',[t('Category order','ترتیب دسته'),t('Largest first','بزرگ‌ترین')],sort)):''
+ const tools=advanced?row(select('filter',t('Category','دسته'),[t('All','همه'),reason({group:'coast'})],filter)+select('sort',t('Order','ترتیب'),[t('Category order','ترتیب دسته'),t('Largest first','بزرگ‌ترین')],sort)):''
  const content=g?title(reason(f)+' · '+(index+1)+' / '+list.length)+note(f.group==='coast'?t('These sample files have identical content. Keep at least one copy.','محتوای این فایل‌های نمونه یکسان است. حداقل یک نسخه نگه دارید.'):f.size?t('Over 800 MB. Size alone does not mean it is unused.','بیش از ۸۰۰ مگابایت. حجم بالا به معنی بلااستفاده بودن نیست.'):t('Zero bytes. Removing this would save no space.','صفر بایت. حذف این فایل فضایی آزاد نمی‌کند.'))+
  (review?g.map(fileRow).join('')+'<hr>':'')+row(button(review?'next':'review',review?t('Next','بعدی'):t('Review','بررسی'),'primary')+button('skip',t('Skip','رد کردن'))+button('hide',t('Never suggest again','دیگر پیشنهاد نده'))):
  title(list.length?t('Review complete','پایان بررسی'):t('No matching suggestions','پیشنهاد منطبق وجود ندارد'))+(list.length?button('again',t('Review again','بررسی دوباره')):'')
@@ -977,7 +977,7 @@ function protectedItems(){
  const tabs=[t('Permanent','دائمی'),t('Your rules','قوانین شما')+' · '+s.rules.size,t('Skipped locations','مسیرهای ردشده'),t('Categories','دسته‌ها')]
  const nav='<div class="tabs">'+tabs.map((name,i)=>button('tab'+i,name,section===i?'chosen':'')).join('')+'</div>'
  const rules=box(title(t('Add a protection rule','افزودن قانون حفاظت'))+note(t('A lock keeps a file visible but prevents selection. Full exclusion hides matching results.','قفل انتخاب فایل را غیرفعال می‌کند. حفاظت کامل نتیجه را پنهان می‌کند.'))+
- row(select('target','Path or extension',targets,target)+select('level','Protection',levels(),level)+button('add',t('Add rule','افزودن قانون'),'primary')))+
+ row(select('target',t('Path or extension','مسیر یا پسوند'),targets,target)+select('level',t('Protection level','سطح حفاظت'),levels(),level)+button('add',t('Add rule','افزودن قانون'),'primary')))+
  box(title(t('Active rules','قوانین فعال'))+([...s.rules].map(([k,v],i)=>'<hr>'+split('<div>'+path(k)+note(levels()[+(v==='full')])+'</div>'+button('remove'+i,t('Remove','برداشتن')))).join('')||note(t('You haven’t added any rules yet.','هنوز قانونی اضافه نکرده‌اید.'))))
  const skipped=box(title(t('Access & coverage','دسترسی و پوشش'))+(phase!=='done'?note(t('Finish a scan to see unavailable locations.','برای مشاهده مسیرهای غیرقابل دسترس، اسکن را کامل کنید.'))+button('home',t('Go to scan','رفتن به اسکن')):s.root===roots[0]?'<hr>'+row(symbol('folder')+path('C:\\Private'))+note(t('Access denied. Contents are unknown and were not counted as empty.','دسترسی ممکن نیست. محتوای پوشه نامشخص است و خالی در نظر گرفته نشده است.')):note(t('No access errors in this sample folder.','خطای دسترسی در این پوشه نمونه وجود ندارد.'))))
  const built=box(split(title(t('Always excluded','همیشه مستثنا'))+symbol('shield'))+note(t('Examples of Windows safeguards. Excluded folders stay closed, so their contents are never listed here.','نمونه‌هایی از حفاظت ویندوز. پوشه‌های مستثنا باز نمی‌شوند و محتوای آن‌ها در اینجا فهرست نمی‌شود.'))+
@@ -991,11 +991,11 @@ function preview(){
  s.groups().flat().filter(f=>s.block(f)).map(f=>note(path(f.path)+' · '+(s.block(f)==='lock'?levels()[0]:t('Last copy','آخرین نسخه')))).join('')+coverage()+button('home',t('Back to scan','بازگشت به اسکن')))
 }
 function settings(){
- return box(title(t('Appearance','ظاهر'))+select('theme','Theme',[t('System','سیستم'),t('Light','روشن'),t('Dark','تیره')],theme)+'<hr>'+button('tour',t('Show tour','نمایش راهنما'))+button('reset',t('Reset hidden suggestions','بازنشانی پیشنهادهای پنهان'))+note(t('Session only. Reload to reset everything.','تنظیمات فقط در این نشست حفظ می‌شوند.'))+title(t('What’s new','تازه‌ها'))+note(t('Interactive sample scans and read-only previews.','اسکن نمونه تعاملی و پیش‌نمایش فقط خواندنی.')))
+ return box(title(t('Appearance','ظاهر'))+select('theme',t('Theme','پوسته'),[t('System','سیستم'),t('Light','روشن'),t('Dark','تیره')],theme)+'<hr>'+button('tour',t('Show tour','نمایش راهنما'))+button('reset',t('Reset hidden suggestions','بازنشانی پیشنهادهای پنهان'))+note(t('Session only. Reload to reset everything.','تنظیمات فقط در این نشست حفظ می‌شوند.'))+title(t('What’s new','تازه‌ها'))+note(t('Interactive sample scans and read-only previews.','اسکن نمونه تعاملی و پیش‌نمایش فقط خواندنی.')))
 }
 function diagnostics(){
  const data='engine,included,excluded,errors\nsample,'+s.visible().length+','+(s.scope().length-s.visible().length)+','+Number(s.root===roots[0])
- return box(title(t('Sample performance preset','تنظیم کارایی نمونه'))+select('preset','Performance',[t('Eco','اقتصادی'),t('Balanced','متعادل'),t('Performance','سریع')],preset)+coverage()+note(t('No device metrics or logs collected. Report contains counts only.','هیچ اطلاعات سیستمی ثبت نمی‌شود. گزارش فقط شامل شمارش است.'))+'<a download="sample.csv" href="data:text/csv,'+encodeURIComponent(data)+'">'+t('Export sample CSV','خروجی نمونه CSV')+'</a>')
+ return box(title(t('Sample performance preset','تنظیم کارایی نمونه'))+select('preset',t('Performance','کارایی'),[t('Eco','اقتصادی'),t('Balanced','متعادل'),t('Performance','سریع')],preset)+coverage()+note(t('No device metrics or logs collected. Report contains counts only.','هیچ اطلاعات سیستمی ثبت نمی‌شود. گزارش فقط شامل شمارش است.'))+'<a download="sample.csv" href="data:text/csv,'+encodeURIComponent(data)+'">'+t('Export sample CSV','خروجی نمونه CSV')+'</a>')
 }
 let lastPage,ruleFocus
 function render(){
@@ -1021,7 +1021,7 @@ function render(){
  settings:[t('Settings','تنظیمات'),'M3 7h6m4 0h8M3 17h10m4 0h4M9 4h4v6H9zM13 14h4v6h-4z',settings]}
  if(desktop) desktopPages(pages)
  app.innerHTML='<aside><strong>'+icon('M21 3L12 12M10 10l4 4-3 7H2l2-7zM5 14l7 3M7 17l-1 4')+'Declutter</strong><nav>'+
- Object.entries(pages).filter(([k])=>!(['diagnostics','map'].includes(k)&&!advanced||!desktop&&k==='preview'&&!advanced&&!combinedCount())).map(([k,[name,d]])=>button('nav-'+k,icon(d)+name,page===k?'active':'',!desktop&&k==='preview'&&phase!=='done'&&!combinedCount())).join('')+'</nav><div class="offline">'+symbol('shield')+t('Local session','نشست محلی')+'</div></aside><main><header><small>'+(desktop?desktopLabel():t('Sample data · Read only','داده نمونه · فقط خواندنی'))+'</small>'+row(select('mode','Mode',[t('Simple','ساده'),t('Advanced','پیشرفته')],+advanced)+button('lang',fa?'English':'فارسی')+'<button id="appearance" aria-label="'+t('Toggle theme','تغییر پوسته')+'">'+symbol(darkMode()?'sun':'moon')+'</button>')+'</header><h1 tabindex="-1">'+(page==='home'&&phase==='idle'?t('Storage overview','نمای کلی حافظه'):pages[page][0])+'</h1>'+pages[page][2]()+'</main>'
+ Object.entries(pages).filter(([k])=>!(['diagnostics','map'].includes(k)&&!advanced||!desktop&&k==='preview'&&!advanced&&!combinedCount())).map(([k,[name,d]])=>button('nav-'+k,icon(d)+name,page===k?'active':'',!desktop&&k==='preview'&&phase!=='done'&&!combinedCount())).join('')+'</nav><div class="offline">'+symbol('shield')+t('Local session','نشست محلی')+'</div></aside><main><header><small>'+(desktop?desktopLabel():t('Sample data · Read only','داده نمونه · فقط خواندنی'))+'</small>'+row(select('mode',t('Mode','حالت نمایش'),[t('Simple','ساده'),t('Advanced','پیشرفته')],+advanced)+button('lang',fa?'English':'فارسی')+'<button id="appearance" aria-label="'+t('Toggle theme','تغییر پوسته')+'">'+symbol(darkMode()?'sun':'moon')+'</button>')+'</header><h1 tabindex="-1">'+(page==='home'&&phase==='idle'?t('Storage overview','نمای کلی حافظه'):pages[page][0])+'</h1>'+pages[page][2]()+'</main>'
  if(lastPage!==page)globalThis.scrollTo?.(0,0)
  lastPage=page
  const el=document.getElementById(ruleFocus||focus)
