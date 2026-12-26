@@ -31,6 +31,7 @@ async function test(){
        side:!!document.querySelector('.ranking'),dark:document.documentElement.classList.contains('dark')}
      })
      console.log(layout,width,rtl,metrics)
+     await view.screenshot({path:'visual-results/'+layout+'-'+width+'-'+metrics.dir+'.png',fullPage:true})
      assert.equal(metrics.overflow,0)
      assert.equal(metrics.mapFirst,layout==='atlas')
      assert.equal(metrics.stacked,width<=690)
@@ -40,7 +41,6 @@ async function test(){
      assert.ok(metrics.colors>=20)
      assert.match(metrics.files.replace(/\D/g,''),/9238$/)
      assert.ok(Math.abs(metrics.row-(rtl?38:layout==='ledger'?31:26))<=1)
-     await view.screenshot({path:'visual-results/'+layout+'-'+width+'-'+metrics.dir+'.png',fullPage:true})
      if(rtl){await view.click('#lang');await view.click('#appearance');await view.click('#density')}
     }
    }
@@ -61,4 +61,4 @@ async function test(){
   assert.deepEqual(errors,[])
  }finally{await browser.close()}
 }
-test().catch(e=>{console.error(e);process.exitCode=1})
+test().catch(e=>{console.error('::error::'+e.stack.replace(/\r?\n/g,' | ').slice(0,1800));process.exitCode=1})

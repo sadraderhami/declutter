@@ -116,8 +116,10 @@ jobs:
           node prototype/build.cjs || exit /b 1
           git diff --exit-code -- prototype/index.html || exit /b 1
           node tests/flow.cjs || exit /b 1
-          call npm ci --prefix tests/visual --ignore-scripts --no-audit --no-fund || exit /b 1
-          node tests/visual/check.cjs || exit /b 1
+      - name: Install pinned test driver
+        run: npm ci --prefix tests/visual --ignore-scripts --no-audit --no-fund
+      - name: Compare layouts in Edge
+        run: node tests/visual/check.cjs
       - name: Retain synthetic layouts for review
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
