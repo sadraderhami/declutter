@@ -107,9 +107,18 @@ For future entries, record version, date, changes, fixes, safety implications, t
 - Added a local gallery and a Windows WebView2 tab walkthrough. Local model, cleanup, storage, flow and bridge checks passed. Real Windows desktop DPI, assistive technology and large scans still need verification.
 - Windows Server 2022 run 51967652372 passed. Reviewed 18 WebView2 captures, including both language sets, a policy prompt and a sample preview. The preview put an unrelated empty file list above sample selections. Fixed the order and source label, added distinct empty states and local tests for mixed selections, pause and cancellation. The bridge tests passed locally.
 
+### 2026-12-26 • UI designer review guide
+
+- Expanded DESIGN.md, which ui_designer reads at startup, with Atlas button hierarchy, color and focus checks, motion guidance and a screen-by-screen evidence checklist. Verified the local agent configuration parses and references this guide. No runtime changes or agent run.
+
 ### 2026-12-26 • Atlas usability review
 
 - Updated scan action emphasis, current-page markers, focus outlines and control spacing. Separated protection state from Edit rule and restored focus after confirmation or cancellation. Removed repeated entrance motion.
 - Localized select names and added file context to Atlas actions. Keyboard users can skip the map. Compact tables keep Modified accessible by scrolling and separate file sizes from percentages.
 - Windows Server baseline [51976173057](https://github.com/sadraderhami/declutter/actions/runs/51976173057) passed with 34 WebView2 captures. Local model, cleanup, storage, flow, localized names and desktop bridge tests passed. Chrome passed 18 layout cases and the keyboard walkthrough. See the UI review branch workflow for the matching post-change Windows run.
 - No scanner or cleanup backend changes. Windows 10/11 desktop scaling, assistive technology and native picker testing remain open.
+- [Windows Server 2022 run 51976887532](https://github.com/sadraderhami/declutter/actions/runs/51976887532) passed both jobs for f358765. Verified both screenshot archive digests and compared 34 pairs. Local synthetic Chrome checks also covered long mixed-language paths, pause, cancellation, partial results and reduced motion. The local comparison gallery is in visual-results/cycle/win-after.html.
+
+### 2026-12-27 • Consolidated preview
+
+- Fast-forwarded main to the reviewed Atlas build f358765. The Windows Server artifact from run 51976887532 contains a 539,136-byte x64 preview. Verified the archive digest and the executable checksum. Desktop verification and beta release remain open.
