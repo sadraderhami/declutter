@@ -129,7 +129,10 @@ void handleWeb(const Path& action){
     }
     else if(action.size()==9 && action.rfind(L"prefs",0)==0){
         const auto value=action.substr(5);
-        if(value.find_first_not_of(L"012")!=Path::npos || !store.state.set(std::string(value.begin(),value.end()))) return;
+        if(value.find_first_not_of(L"012")!=Path::npos) return;
+        std::string digits;
+        for(wchar_t c:value) digits.push_back(static_cast<char>(c));
+        if(!store.state.set(digits)) return;
         fa=value[0]==L'1';
         if(store.save()) return;
     }
