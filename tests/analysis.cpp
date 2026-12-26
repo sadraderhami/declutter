@@ -1,5 +1,6 @@
 #include "../windows/analysis.h"
 #include "../windows/scope.h"
+#include "../windows/portable.h"
 #define CHECK(x) do { if (!(x)) { std::cout << "::error::Analysis assertion line " << __LINE__ << std::endl; return 1; } } while(false)
 int main() {
     using namespace scan;
@@ -7,6 +8,25 @@ int main() {
     CHECK(GetFullPathNameW(L"fixture", 1024, dir, nullptr));
     Path root = Path(dir)+L"\\";
     const Path drive=root.substr(0,3);
+    const Path data=root.substr(0,root.size()-8)+L"DeclutterData";
+    CHECK(CreateDirectoryW(data.c_str(),nullptr));
+    {
+        portable::Store prefs;
+        prefs.open(data);
+        CHECK(prefs.writable && prefs.state.set("1122"));
+        prefs.state.add({1,10,2,0,54,100});
+        CHECK(prefs.save());
+    }
+    {
+        portable::Store prefs;
+        prefs.open(data);
+        CHECK(prefs.writable && prefs.state.options=="1122" && prefs.state.history.size()==1);
+        prefs.state.history.clear();
+        CHECK(prefs.save());
+    }
+    portable::Store fresh;
+    fresh.open(data);
+    CHECK(fresh.writable && fresh.state.history.empty() && fresh.state.options=="1122");
     std::vector<Rule> rules;
     CHECK(supported(drive) && scopeRules(drive,rules));
     CHECK(policy(L"Windows\\system32\\file",rules)==Access::exclude);

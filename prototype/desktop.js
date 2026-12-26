@@ -1,6 +1,9 @@
 // Bundled only into the Windows resource. Native values are data, never markup.
 const desktop=true
 let live,kind=0,engine=0,ageIndex=2
+function savePreferences(){
+ send('prefs'+Number(fa)+Number(advanced)+theme+preset)
+}
 const send=message=>window.chrome.webview.postMessage(message)
 const safe=value=>String(value).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replace(/[\u202a-\u202e\u2066-\u2069]/g,'�')
 function bytes(n){
@@ -31,6 +34,8 @@ function desktopHome(){
  return box(split(title(t('Scan results','نتایج اسکن'))+button('resetScan',t('New scan','اسکن جدید')))+
  note(path(safe(live.root)))+note(safe(live.summary))+
  (live.indexed?note(t('Index snapshot · New files may be missing. Use Windows for a full walk including empty folders.','نمایه ممکن است ناقص باشد. برای بررسی پوشه‌های خالی اسکن ویندوز را انتخاب کنید.')):'')+
+ (advanced&&Number.isFinite(live.read)?note(bytes(live.read)+t(' read for duplicate checks',' برای تشخیص تکراری خوانده شد')+' · '+
+   (live.ms?Math.round(live.files*1000/live.ms).toLocaleString()+t(' files/s',' فایل در ثانیه'):t('Under 1 ms','کمتر از ۱ میلی‌ثانیه'))):'')+
  (advanced?button('exportNative',t('Copy masked CSV','کپی گزارش بی‌نام'),'link'):''),'summaryStrip')+(live.entries===undefined?fileResults():storageView())+
  '<footer>'+bytes(live.selected)+button('preview',t('Preview','پیش‌نمایش')+' · '+live.count,'primary')+'</footer>'
 }
@@ -52,8 +57,11 @@ function desktopPages(p){
  live.apps.map(([name,k])=>'<hr>'+split(path(safe(name))+(k?bytes(k*1024):t('Unknown','نامشخص')))).join(''):''))
  p.protected[2]=()=>box(title(t('Always excluded','همیشه مستثنا'))+safeguards().map(([name,paths,why])=>'<div class="guard">'+symbol('lock')+'<div><b>'+name+'</b>'+note(why)+path(paths)+'</div></div>').join(''))+
  note(t('Sample categories only','فقط دسته‌های نمونه'))+categoryPolicy()
- p.history[2]=()=>box(title(t('This session','این نشست'))+note(t('The last 10 scan summaries disappear when you close Declutter.','۱۰ خلاصه آخر با بستن برنامه پاک می‌شوند.'))+
- (live.history.length?live.history.map(x=>'<hr>'+note(safe(x))).join(''):note(t('No completed scans yet.','هنوز اسکنی کامل نشده است.'))+button('home',t('Go to overview','نمای کلی'),'link')))
+ p.history[2]=()=>box(split(title(t('Recent scans','اسکن‌های اخیر'))+
+   (live.history.length&&live.portable?button('clearHistory',t('Clear history','پاک کردن تاریخچه'),'link'):''))+
+   note(live.portable?t('DeclutterData keeps the last 10 scan summaries without names or paths.','۱۰ خلاصه آخر بدون نام یا مسیر در DeclutterData ذخیره می‌شوند.'):
+     t('Storage unavailable. Changes last for this session only.','ذخیره‌سازی در دسترس نیست. تغییرات فقط برای این نشست است.'))+
+   (live.history.length?live.history.map(x=>'<hr>'+note(safe(x))).join(''):note(t('No completed scans yet.','هنوز اسکنی کامل نشده است.'))+button('home',t('Go to overview','نمای کلی'),'link')))
  p.preview[2]=()=>{
    const samples=cleanup.plan().length
    const back=button('home',live.done?t('Back to results','بازگشت به نتایج'):t('Go to overview','نمای کلی'))
@@ -67,7 +75,11 @@ function desktopPages(p){
    return box(title(t('Simulation · No changes','شبیه‌سازی · بدون تغییر'))+
      (live.count?note(live.count+t(' selected · ',' انتخاب شده · ')+bytes(live.selected))+fileResults():note(empty))+back)+sampleList
  }
- p.settings[2]=()=>box(title(t('Appearance','ظاهر'))+select('theme',t('Theme','پوسته'),[t('System','سیستم'),t('Light','روشن'),t('Dark','تیره')],theme)+note(t('Your theme resets to System when you close Declutter.','با بستن برنامه، پوسته به تنظیم سیستم برمی‌گردد.')))
+ p.settings[2]=()=>box(title(t('Appearance','ظاهر'))+select('theme',t('Theme','پوسته'),[t('System','سیستم'),t('Light','روشن'),t('Dark','تیره')],theme)+
+   note(live.portable?t('Language, mode, theme and scan resources are saved in DeclutterData.','زبان، حالت، پوسته و منابع اسکن در DeclutterData ذخیره می‌شوند.'):
+   t('Could not save preferences. Changes last for this session only.','ذخیره تنظیمات ممکن نیست. تغییرات فقط برای این نشست است.')))+
+   box(title(t('Scan resources','منابع اسکن'))+select('preset',t('Scan resources','منابع اسکن'),[t('Eco','اقتصادی'),t('Balanced','متعادل'),t('Performance','کارایی بالا')],preset)+
+   note(t('Applies to the next scan. Eco uses background priority. Balanced runs below normal. Performance uses normal priority.','برای اسکن بعدی اعمال می‌شود. حالت اقتصادی در پس‌زمینه، متعادل با اولویت کمتر از عادی و کارایی بالا با اولویت عادی اجرا می‌شود.')))
 }
 function desktopChange(el){
  if(el.id==='scanType')kind=el.selectedIndex
@@ -79,8 +91,8 @@ function desktopChange(el){
 }
 function desktopClick(id){
  if(id==='runNative')send('run'+kind+engine+ageIndex)
- else if(/^guard\d+$/.test(id)||['chooseNative','pauseNative','stopNative','exportNative','inventory','sortApps','nextNative','prevNative','resetScan'].includes(id))send(id)
- else if(id==='lang'){fa=!fa;send(fa?'fa':'en')}
+ else if(/^guard\d+$/.test(id)||['chooseNative','pauseNative','stopNative','exportNative','inventory','sortApps','nextNative','prevNative','resetScan','clearHistory'].includes(id))send(id)
+ else if(id==='lang'){fa=!fa;savePreferences();send(fa?'fa':'en')}
  else if(id.startsWith('nav-')||['home','preview'].includes(id)){
    page=id.replace(/^nav-/,'');send(page==='preview'?'selected':'all')
  }else return false
@@ -96,6 +108,10 @@ function connectDesktop(){
      buffered+=data.batch.length
      data=live
    }else{
+     if(!live && /^[01][01][012][012]$/.test(data.preferences)){
+       const [language,mode,appearance,resource]=Array.from(data.preferences,Number)
+       fa=!!language;advanced=!!mode;theme=appearance;preset=resource
+     }
      live=data
      if(!live.done){explorer=null;buffered=0}
      if(live.done && !explorer)explorer=storageTree(live.root)

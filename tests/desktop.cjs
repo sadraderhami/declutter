@@ -10,13 +10,21 @@ const script=html.split('<script>')[1].split('</script>')[0]
 assert.ok(html.includes("script-src 'sha256-"+require('node:crypto').createHash('sha256').update(script).digest('base64')+"'"))
 vm.runInContext(script,context)
 assert.equal(calls.pop(),'init')
-const state={root:'F:\\',disk:{name:'F:\\',free:1024,total:4096},rows:[],history:[],selected:0,count:0,total:0}
+const state={preferences:'0011',portable:true,root:'F:\\',disk:{name:'F:\\',free:1024,total:4096},rows:[],history:[],selected:0,count:0,total:0}
 const update=()=>receive({data:state})
 const see=x=>assert.ok(app.innerHTML.includes(x),x)
 const click=async id=>{see('id="'+id+'"');await app.onclick({target:{closest:()=>({id})}})}
 async function run(){
  update()
  assert.equal(calls.pop(),'ready')
+ assert.equal(vm.runInContext('theme',context),1)
+ await click('nav-settings');update();see('Scan resources');see('DeclutterData')
+ app.onchange({target:{id:'preset',selectedIndex:0}})
+ assert.equal(calls.pop(),'prefs0010')
+ await click('nav-history');state.history=['Sample summary'];update()
+ await click('clearHistory');assert.equal(calls.pop(),'clearHistory')
+ state.history=[]
+ await click('nav-home');update()
  see('Storage overview');see('1 KiB')
  see('id="runNative" class="primary"')
  state.root='';update()

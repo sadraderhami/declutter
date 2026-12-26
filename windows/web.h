@@ -61,7 +61,10 @@ void postState(int changed=-1){
         out<<L"["<<id<<L","<<quotedText(i.name)<<L","<<i.size<<L","<<i.group<<L","<<i.old<<L","
            <<i.large<<L","<<i.folder<<L","<<i.locked<<L","<<i.picked<<L"]";
     }
-    out<<L"],\"history\":[";
+    const auto& options=store.state.options;
+    out<<L"],\"preferences\":\""<<Path(options.begin(),options.end())<<L"\",\"portable\":"<<store.writable
+       <<L",\"files\":"<<review.scanned<<L",\"ms\":"<<review.ms<<L",\"read\":"<<review.read
+       <<L",\"errors\":"<<review.errors<<L",\"skipped\":"<<review.skipped<<L",\"history\":[";
     for(auto i=history.rbegin();i!=history.rend();++i){
         if(i!=history.rbegin()) out<<L",";
         out<<quotedText(*i);
@@ -124,8 +127,17 @@ void handleWeb(const Path& action){
         PostMessageW(window,WM_CLOSE,0,0);
         return;
     }
+    else if(action.size()==9 && action.rfind(L"prefs",0)==0){
+        const auto value=action.substr(5);
+        if(value.find_first_not_of(L"012")!=Path::npos || !store.state.set(std::string(value.begin(),value.end()))) return;
+        fa=value[0]==L'1';
+        if(store.save()) return;
+    }
+    else if(action==L"clearHistory"){
+        store.state.history.clear();history.clear();store.save();
+    }
     else if(action==L"selected" || action==L"all"){selectedOnly=action==L"selected";offset=0;}
-    else if(action==L"fa"||action==L"en") fa=action==L"fa";
+    else if(action==L"fa"||action==L"en"){fa=action==L"fa";rebuildHistory();}
     else if(busy){
         if(action==L"stopNative") control.cancel=true;
         if(action==L"pauseNative") control.paused=!control.paused;
@@ -227,6 +239,9 @@ void startWeb(){
     Path dir=Path(exe).substr(0,Path(exe).find_last_of(L'\\')+1)+L"DeclutterData";
     if((!CreateDirectoryW(dir.c_str(),nullptr)&&GetLastError()!=ERROR_ALREADY_EXISTS) ||
         (GetFileAttributesW(dir.c_str())&unsafe)){webFallback();return;}
+    store.open(dir);
+    fa=store.state.options[0]=='1';
+    rebuildHistory();
     auto ready=Callback<ICoreWebView2CreateCoreWebView2EnvironmentCompletedHandler>(
         [](HRESULT hr,ICoreWebView2Environment* env)->HRESULT{
             if(!loading) return S_OK;

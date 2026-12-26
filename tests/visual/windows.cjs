@@ -84,6 +84,16 @@ async function run(){
   await click('drop0')
   assert.equal(await page.locator('#drop0').count(),0)
   await visit('applications')
+  // Check only the numeric settings file of this isolated runner instance.
+  await visit('settings')
+  await page.selectOption('#preset',{index:0})
+  const settingsPath=path.join(work,'DeclutterData','preferences-v1.txt')
+  for(let i=0;i<50;i++){
+   if(fs.existsSync(settingsPath)&&fs.readFileSync(settingsPath,'utf8')==='D1 0120 0\n')break
+   await wait(50)
+  }
+  assert.equal(fs.readFileSync(settingsPath,'utf8'),'D1 0120 0\n')
+  await visit('applications')
   // Exercise registry read and sort only after screenshots, never capture the inventory.
   await click('inventory')
   await page.waitForSelector('#sortApps')

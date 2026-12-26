@@ -16,9 +16,13 @@ Atlas shows the storage map above the folder and file type tables. Choose Roomy 
 2. Put two identical nonempty files, a zero-byte file and an empty folder in the test folder. Open Declutter.exe. Choose the folder, select Windows and start a Quick scan. Quick uses metadata. Large means at least 100 MiB. Age uses last modification relative to the UTC scan start. The months button changes the next scan's cutoff. Older files may still be useful.
 3. Choose New scan, switch to Smart and scan again. Confirm local content reading. Look for a shared duplicate number. Use the checkbox to select a result. At least one verified copy must remain. Locking clears a selection. Locks only apply to the current result set. Rescanning clears them.
 4. Switch to Persian or Advanced and check that your picks remain. Preview shows a simulation with paged results. No files are moved or deleted. Logical size does not predict free space.
-5. Advanced offers a numeric CSV on the clipboard with no names or paths. Copying replaces clipboard contents. History shows the last ten scans in memory. Closing the window clears this session.
+5. Advanced offers a numeric CSV on the clipboard with no names or paths. Copying replaces clipboard contents. The dashboard keeps ten aggregate scan summaries under DeclutterData. Clear them in History. Language, mode, theme and scan priority persist there too. Scope, individual paths, selections and sample rules reset at launch. The native fallback is session only.
 
 Network shares, removable drives, mapped aliases, reparse points and long paths are unsupported. Known protected folders and multiple hard links are skipped. Automatic detection of arbitrary sync locations and aliases is incomplete. Duplicate verification compares the main data stream only. Scan results are a snapshot. No cleanup or recovery operations are included.
+
+## Resource settings
+
+In Settings, Eco requests Windows background scheduling for the next scan, Balanced runs the worker below normal priority and Performance uses normal priority. All three currently use one worker. Advanced results show throughput and bytes read for duplicate checks. The summary includes elapsed time, including pauses.
 
 ## Scanning a drive
 

@@ -230,6 +230,7 @@ app.onchange=({target:el})=>{
  case 'filter':filter=i;index=0;review=false;break
  default:if(el.id.startsWith('pick'))s.toggle(+el.id.slice(4))
  }
+ if(desktop&&['mode','theme','preset'].includes(el.id))savePreferences()
  render()
 }
 app.onclick=async e=>{
@@ -272,7 +273,7 @@ app.onclick=async e=>{
  case 'skipped':page='protected';section=2;break
  case 'backDisk':category=-1;break
  case 'openMap':page='map';break
- case 'appearance':theme=darkMode()?1:2;break
+ case 'appearance':theme=darkMode()?1:2;if(desktop)savePreferences();break
  case 'dismiss':tour=false;break
  case 'tour':tour=true;page='home';break
  case 'lang':fa=!fa;break

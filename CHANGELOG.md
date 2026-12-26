@@ -126,3 +126,8 @@ For future entries, record version, date, changes, fixes, safety implications, t
 ### 2026-12-27 • Scope safeguards
 
 - Expanded the shared scanner exclusions for Windows device names, control characters, EFI, additional browser profiles and sync folders. Avoid duplicating the final separator on protected roots. The portable policy regression failed before the fix and passed after it. Added a Windows scope fixture for a configured cloud root with a trailing separator.
+
+### 2026-12-27 • Portable preferences and resource controls
+
+- Windows Server [52013346590](https://github.com/sadraderhami/declutter/actions/runs/52013346590) passed the scope checks. Added bounded numeric preferences and ten clearable aggregate summaries to the WebView2 dashboard. No scan target, filename, selection or sample category decision is serialized.
+- Added three single-worker scheduling presets and Advanced throughput and duplicate-read figures. Local portable preferences, policy, model, cleanup, flow, storage and desktop bridge checks passed. New Windows persistence tests require the next CI run.

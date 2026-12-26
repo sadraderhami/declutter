@@ -1,5 +1,6 @@
 #include "analysis.h"
 #include "scope.h"
+#include "portable.h"
 #include <shobjidl.h>
 #include <thread>
 #include <wrl.h>
@@ -27,6 +28,7 @@ Control control;
 Review review;
 std::thread worker;
 std::vector<Path> history;
+portable::Store store;
 constexpr UINT finished=WM_APP+1;
 Path t(const wchar_t* en,const wchar_t* ir) { return fa ? ir : en; }
 void label(int id,const Path& text){ SetWindowTextW(widgets[id],text.c_str()); }
@@ -40,6 +42,16 @@ Path counts(const Review& r){
         L"   /   "+to_wstring(r.skipped)+t(L" skipped",L" مستثنا")+
         L"   /   "+to_wstring(r.errors)+t(L" errors",L" خطا")+
         L"   /   "+to_wstring(r.ms)+L" ms"+(r.errors?t(L"   Partial results",L"   نتایج ناقص"):L"");
+}
+void rebuildHistory(){
+    history.clear();
+    for(const auto& row:store.state.history){
+        Review summary;
+        summary.indexed=row.engine==1; summary.fallback=row.engine==2;
+        summary.scanned=row.files;summary.skipped=static_cast<unsigned>(row.skipped);
+        summary.errors=static_cast<unsigned>(row.errors);summary.ms=row.ms;
+        history.push_back(counts(summary)+L"   /   "+to_wstring(row.read)+t(L" bytes read",L" بایت خوانده شده"));
+    }
 }
 ULONGLONG started=0;
 void activity(){
@@ -147,7 +159,10 @@ void start(){
     started=GetTickCount64();
     control.stage=Control::Listing; control.bytes=0;
     SetTimer(window,1,200,nullptr);
-    worker=std::thread([rules]{
+    const char resource=store.state.options[3];
+    worker=std::thread([rules,resource]{
+        if(resource=='0') SetThreadPriority(GetCurrentThread(),THREAD_MODE_BACKGROUND_BEGIN);
+        else if(resource=='1') SetThreadPriority(GetCurrentThread(),THREAD_PRIORITY_BELOW_NORMAL);
         auto result=std::make_unique<Review>();
         try { *result=analyze(root,rules,control,smart,months[age],100ULL*1024*1024,automatic); }
         catch (...) { result->errors=1; }
@@ -302,8 +317,10 @@ LRESULT CALLBACK procedure(HWND hwnd,UINT message,WPARAM wp,LPARAM lp){
         if(closing){DestroyWindow(hwnd);return 0;}
         if(!control.cancel){
             review=std::move(*result);hasScan=true;
-            history.push_back(counts(review)+L"   /   "+to_wstring(review.read)+t(L" bytes read",L" بایت خوانده شده"));
-            if(history.size()>10) history.erase(history.begin());
+            store.state.add({review.indexed?1u:review.fallback?2u:0u,review.scanned,review.skipped,
+                             review.errors,review.ms,review.read});
+            if(webActive) store.save();
+            rebuildHistory();
         }
         if(webActive){
             postState();

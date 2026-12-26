@@ -53,6 +53,8 @@ jobs:
           categories.exe || exit /b 1
           cl /std:c++17 /EHsc /W4 /WX /MT /O2 tests\policy.cpp /Fe:policy.exe || exit /b 1
           policy.exe || exit /b 1
+          cl /std:c++17 /EHsc /W4 /WX /MT /O2 tests\preferences.cpp /Fe:preferences.exe || exit /b 1
+          preferences.exe || exit /b 1
           cl /std:c++17 /EHsc /W4 /WX /MT /O2 windows\scanner.cpp /Fe:native.exe /link psapi.lib || exit /b 1
       - name: Verify portable Everything and SDK archives for CI
         run: python tests/vendor.py

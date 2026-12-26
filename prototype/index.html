@@ -1,7 +1,7 @@
 <!doctype html>
 <!-- Generated with node prototype/build.cjs -->
 <html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-bb7OQiZIoDX1Qh+qFaD8RZJyPlhB3LpvjjYMocXBdYI='; style-src 'unsafe-inline'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-k+YcfQwJ+pmpzG912mCrHIicWIXCWDJQORlEGy9W7pY='; style-src 'unsafe-inline'">
 <title>Declutter · Prototype</title>
 <style>:root{color-scheme:light;--bg:#f5f6f8;--panel:#fff;--line:#d5d9df;--ink:#181b21;--muted:#515865;--accent:#6742b4;--action:#6742b4;--action-hover:#533494;--action-pressed:#422678;--soft:#ece5ff;--input:#f0f2f5;--warn:#995209;--rail:#1b1929;--shadow:0 3px 5px #192c3f04,0 1px 2px #192c3f05}
 :root.dark{color-scheme:dark;--bg:#101017;--panel:#1b1b27;--line:#363645;--ink:#f1f2f5;--muted:#b1b7c2;--accent:#c7afff;--soft:#383058;--input:#232330;--warn:#ffcb85;--rail:#11111b}
@@ -1088,6 +1088,7 @@ app.onchange=({target:el})=>{
  case 'filter':filter=i;index=0;review=false;break
  default:if(el.id.startsWith('pick'))s.toggle(+el.id.slice(4))
  }
+ if(desktop&&['mode','theme','preset'].includes(el.id))savePreferences()
  render()
 }
 app.onclick=async e=>{
@@ -1130,7 +1131,7 @@ app.onclick=async e=>{
  case 'skipped':page='protected';section=2;break
  case 'backDisk':category=-1;break
  case 'openMap':page='map';break
- case 'appearance':theme=darkMode()?1:2;break
+ case 'appearance':theme=darkMode()?1:2;if(desktop)savePreferences();break
  case 'dismiss':tour=false;break
  case 'tour':tour=true;page='home';break
  case 'lang':fa=!fa;break
