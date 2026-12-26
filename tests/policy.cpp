@@ -6,6 +6,12 @@ int main() {
     for (const auto* path : {L"..\\file", L"\\escape", L"x:ads", L"x. ", L"WINDOWS\\a",
         L"foo\\Onedrive - org\\x", L"PROGRA~1", L"private\\a.key", L"a/b", L"x\\\\y"})
         assert(policy(path, rules) == Access::exclude);
+    for (const auto* path : {L"CON.txt", L"aux", L"folder\\Lpt9.log", L"COM1", L"nul .txt",
+                             L"bad\x0001name", L"EFI\\Microsoft", L"Chrome Beta\\User Data",
+                             L"Edge SxS\\User Data", L"iCloudDrive\\file", L"Dropbox (Personal)\\item"})
+        assert(policy(path, rules) == Access::exclude);
+    for (const auto* path : {L"Console.txt", L"Company", L"com10.txt", L"EFI-backup", L"Chrome notes.txt"})
+        assert(policy(path, rules) == Access::allow);
     assert(policy(L"private2\\a", rules) == Access::allow);
     assert(policy(L"folder\\a.KEY", rules) == Access::locked);
     assert(policy(L"AppData\\ordinary", rules) == Access::allow);

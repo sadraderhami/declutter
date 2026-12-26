@@ -25,7 +25,11 @@ inline bool scopeRules(const Path& root, std::vector<Rule>& rules) {
                       L"ProgramFiles(x86)",L"ProgramData",L"SystemRoot"}) {
         n = GetEnvironmentVariableW(name,buffer,1024);
         if (n>=1024) return false;
-        if (n) denied.push_back(Path(buffer)+L"\\");
+        if (n) {
+            Path path(buffer);
+            if (path.back()!=L'\\') path+=L'\\';
+            denied.push_back(path);
+        }
     }
     for (const auto& path : denied) {
         if (within(path,root)) return false;

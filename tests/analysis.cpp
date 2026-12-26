@@ -22,6 +22,12 @@ int main() {
     CHECK(policy(L"Tools\\Other.txt",rules)==Access::allow);
     CHECK(!scopeRules(drive+L"Windows\\",rules));
     CHECK(!supported(L"C:"));
+    CHECK(SetEnvironmentVariableW(L"OneDriveCommercial",root.c_str()));
+    rules.clear();
+    CHECK(!scopeRules(root,rules));
+    CHECK(scopeRules(drive,rules));
+    CHECK(policy(root.substr(3)+L"a.bin",rules)==Access::exclude);
+    CHECK(SetEnvironmentVariableW(L"OneDriveCommercial",nullptr));
     CHECK(!supported(L"\\\\server\\share\\"));
     SYSTEMTIME date{};
     date.wYear=2024; date.wMonth=5; date.wDay=31;

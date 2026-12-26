@@ -122,3 +122,7 @@ For future entries, record version, date, changes, fixes, safety implications, t
 ### 2026-12-27 • Consolidated preview
 
 - Fast-forwarded main to the reviewed Atlas build f358765. The Windows Server artifact from run 51976887532 contains a 539,136-byte x64 preview. Verified the archive digest and the executable checksum. Desktop verification and beta release remain open.
+
+### 2026-12-27 • Scope safeguards
+
+- Expanded the shared scanner exclusions for Windows device names, control characters, EFI, additional browser profiles and sync folders. Avoid duplicating the final separator on protected roots. The portable policy regression failed before the fix and passed after it. Added a Windows scope fixture for a configured cloud root with a trailing separator.
