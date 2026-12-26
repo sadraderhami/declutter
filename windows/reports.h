@@ -62,7 +62,7 @@ inline std::string archive(const std::vector<std::pair<std::string,std::string>>
         const auto offset=bytes.size();
         std::string fields;
         append(fields,20);append(fields,0);append(fields,0);append(fields,0);append(fields,33);
-        append(fields,~crc,4);append(fields,body.size(),4);append(fields,body.size(),4);
+        crc^=0xffffffffu;append(fields,crc,4);append(fields,body.size(),4);append(fields,body.size(),4);
         append(fields,name.size());append(fields,0);
         bytes+="PK\x03\x04"+fields+name+body;
         catalog+="PK\x01\x02";
