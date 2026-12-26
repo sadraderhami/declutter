@@ -63,6 +63,33 @@ inline FILETIME threshold(SYSTEMTIME now, unsigned months) {
     return result;
 }
 
+// Hold a verified parent chain for adjacent siblings during fingerprinting.
+// No handle permits delete sharing. Recheck attributes before each sibling,
+// and always open and validate the file itself, even for a cache hit.
+struct ReadDirectory {
+    Parents parents;
+    Path pinned;
+    bool prepare(const Path& path) {
+        const auto end=path.find_last_of(L'\\');
+        if(end==Path::npos)return false;
+        const auto folder=path.substr(0,end+1);
+        if(folder==pinned){
+            for(const auto& dir:parents.handles){
+                BY_HANDLE_FILE_INFORMATION info{};
+                if(!GetFileInformationByHandle(dir.get(),&info) ||
+                   (info.dwFileAttributes & unsafe) || !(info.dwFileAttributes & FILE_ATTRIBUTE_DIRECTORY))
+                    return false;
+            }
+            return true;
+        }
+        pinned.clear();
+        parents.handles.clear();
+        if(!parents.pin(folder))return false;
+        pinned=folder;
+        return true;
+    }
+};
+
 struct Reader {
     Parents parents;
     Handle file;
@@ -76,8 +103,11 @@ struct Reader {
             (static_cast<Bytes>(info.nFileSizeHigh)<<32 | info.nFileSizeLow) == expected.size &&
             CompareFileTime(&info.ftLastWriteTime, &expected.modified) == 0;
     }
-    Reader(const Path& path, const Record& record) : expected(record) {
-        if (!parents.pin(path)) return;
+    Reader(const Path& path, const Record& record, ReadDirectory* batch=nullptr) : expected(record) {
+        if (batch) {
+            if(!batch->prepare(path))return;
+            parents=batch->parents;
+        } else if (!parents.pin(path)) return;
         file = hold(CreateFileW(path.c_str(), GENERIC_READ, FILE_SHARE_READ, nullptr, OPEN_EXISTING,
             FILE_FLAG_OPEN_REPARSE_POINT | FILE_FLAG_OPEN_NO_RECALL | FILE_FLAG_SEQUENTIAL_SCAN, nullptr));
         if (!valid() || !canonical(file.get(), path)) file.reset();
@@ -98,7 +128,7 @@ inline bool fingerprint(Reader& reader, Bytes length, Digest& digest, Control& c
     if (!reader.file || BCryptOpenAlgorithmProvider(&algorithm, BCRYPT_SHA256_ALGORITHM, nullptr, 0) < 0)
         return false;
     bool ok = BCryptCreateHash(algorithm, &hash, nullptr, 0, nullptr, 0, 0) >= 0;
-    std::vector<BYTE> buffer(65536);
+    std::vector<BYTE> buffer(static_cast<size_t>(std::min<Bytes>(65536,length)));
     while (ok && length && !control.stop()) {
         const DWORD n = static_cast<DWORD>(std::min<Bytes>(length, buffer.size()));
         ok = reader.block(buffer.data(), n, review, control) && BCryptHashData(hash, buffer.data(), n, 0) >= 0;
@@ -138,7 +168,8 @@ inline bool cachedFingerprint(Reader& reader, Bytes length, Digest& digest, Cont
 inline bool identical(Reader& a, Reader& b, Control& control, Review& review) {
     if (a.expected.volume == b.expected.volume && a.expected.high == b.expected.high &&
         a.expected.low == b.expected.low) return false;
-    std::vector<BYTE> x(65536), y(65536);
+    const auto capacity=static_cast<size_t>(std::min<Bytes>(65536,a.expected.size));
+    std::vector<BYTE> x(capacity), y(capacity);
     for (Bytes left = a.expected.size; left; ) {
         if (control.stop()) return false;
         DWORD n = static_cast<DWORD>(std::min<Bytes>(left, x.size()));
@@ -188,9 +219,10 @@ inline Review analyze(const Path& root, const std::vector<Rule>& rules, Control&
         if (bucket.second.size() < 2) continue;
         auto partition = [&](const std::vector<Path>& paths, Bytes length) {
             std::map<Digest,std::vector<Path>> sets;
+            ReadDirectory directory;
             for (const auto& name : paths) {
                 if (control.stop()) break;
-                Reader reader(root+name, report.rows.at(name));
+                Reader reader(root+name, report.rows.at(name), &directory);
                 Digest digest{};
                 if (cachedFingerprint(reader, length, digest, control, review, cache)) sets[digest].push_back(name);
                 else ++review.errors;

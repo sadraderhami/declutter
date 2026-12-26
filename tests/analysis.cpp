@@ -72,6 +72,17 @@ int main() {
     const auto siblings=enumerate(root,localRules);
     CHECK(!siblings.errors && siblings.rows.size()==4);
     CHECK(!siblings.rows.count(L"a.bin") && siblings.rows.count(L"b.bin"));
+    {
+        // Only adjacent files in the exact same pinned directory may reuse handles.
+        ReadDirectory pins;
+        CHECK(pins.prepare(root+L"a.bin"));
+        const auto held=pins.parents.handles.back();
+        CHECK(pins.prepare(root+L"b.bin") && held==pins.parents.handles.back());
+        CHECK(pins.prepare(root+L"hidden\\item.secret") && held!=pins.parents.handles.back());
+        CHECK(!pins.prepare(root+L"missing\\item.bin"));
+        CHECK(pins.prepare(root+L"a.bin") && held!=pins.parents.handles.back());
+        CHECK(!pins.prepare(root+L"OneDrive\\item.bin"));
+    }
     auto quick = analyze(root,fixtureRules,control,false,12,60000);
     std::cout << "::notice::Quick errors, bytes, rows, results: " << quick.errors << " " << quick.read << " " << quick.scanned << " " << quick.items.size() << std::endl;
     CHECK(control.processed>0 && control.stage==Control::Results && control.bytes==0);

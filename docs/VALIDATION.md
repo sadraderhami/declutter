@@ -26,3 +26,7 @@ The Windows workflow now compiles tests/scale.cpp and runs tests/scale.py. Verif
 On this Mac, `node tests/large-tree.cjs` built one million synthetic records in 538 ms with 473 MiB peak RSS. Repeat map calculations fell from 122–133 ms to 2–6 ms by retaining per-folder totals. First map was 139 ms. `node tests/scale.cjs visual-results/next.html` reproduced 10,000 rows and 10,000 checkboxes, now 40 rows on the last page and 60 checkboxes. This measures script work without browser painting. Existing model, cleanup, flow, storage, desktop, guided and Chrome layout checks passed.
 
 [Windows baseline](https://github.com/sadraderhami/declutter/actions/runs/52016654147) recorded Quick 210 ms, Smart 2,335 ms, Repeat 2,186 ms. Peak 13,537,280 bytes across the three passes. Next, check repeated directory verification costs and fix missing aria-valuenow on both dividers. The offline accessibility test uses a pinned test-only axe-core dependency.
+
+## Native optimization under test
+
+Adjacent sibling fingerprints reuse held directory handles with per-file ancestor attribute checks. Each file still gets independent path, identity and metadata checks. Final byte comparison opens fresh chains. Check Windows CI for handle replacement, failed pins, scanner safeguards and timing. Next, run the accessibility checks and document final results.
