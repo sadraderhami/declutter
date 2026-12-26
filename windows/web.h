@@ -38,7 +38,7 @@ void postState(int changed=-1){
     if(!view) return;
     std::wostringstream out;
     out<<L"{\"root\":"<<quotedText(root)<<L",\"done\":"<<hasScan<<L",\"busy\":"<<busy
-       <<L",\"paused\":"<<control.paused.load()<<L",\"status\":\"…\",\"indexed\":"<<review.indexed
+       <<L",\"canceled\":"<<control.cancel.load()<<L",\"paused\":"<<control.paused.load()<<L",\"status\":\"…\",\"indexed\":"<<review.indexed
        <<L",\"summary\":"<<quotedText(counts(review))<<L",\"selected\":"<<review.selected();
     wchar_t systemDir[MAX_PATH]{};
     GetWindowsDirectoryW(systemDir,MAX_PATH);
@@ -67,7 +67,7 @@ void postState(int changed=-1){
     }
     out<<L"]";
     if(apps.loaded){
-        out<<L",\"appErrors\":"<<apps.errors<<L",\"apps\":[";
+        out<<L",\"bySize\":"<<bySize<<L",\"appErrors\":"<<apps.errors<<L",\"apps\":[";
         bool comma=false;
         for(const auto& app:apps.programs){
             if(comma) out<<L",";

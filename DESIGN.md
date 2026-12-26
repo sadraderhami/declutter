@@ -33,3 +33,6 @@ Review all three with the same task. Find the largest directory and compare its 
 The supplied WizTree example informed the adjacent tables and fine-grained map. Explorer informs folder disclosure and breadcrumbs. The compact panels in VS Code inform resizable work areas. The map-first alternative tests the storage overview approach associated with DaisyDisk. These are design references only.
 
 The local review used Markdown references from pbakaus/impeccable (db52426), jakubkrehel/skills better-colors (2c72762), meodai/skill.color-expert (5bf7c77) and emilkowalski/skills animate (82d613b). Keep third-party design tooling out of the runtime. Desktop validation remains pending.
+
+## Tab review
+At laptop size, check whether the user can identify the source, current state and next action before scrolling. Keep the scan target visible in results. Distinguish passive states from commands, especially when editing a lock. When a rule link opens another page, bring that control into view. Show what is simulated beside the relevant choices. Explain empty states before offering a path forward. Label estimated sizes, missing information and the lifetime of settings and history.

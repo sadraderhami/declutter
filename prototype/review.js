@@ -3,7 +3,7 @@ let browserIndex=0, pendingItem=null, pendingRule=null
 const groupNames=()=>({
  cache:t('Browser cache','حافظه پنهان مرورگر'),
  private:t('Cookies, history & site storage','کوکی‌ها، تاریخچه و داده‌های سایت'),
- temp:t('Temporary files','فایل‌های موقت'),
+ temp:t('System cache and logs','حافظه پنهان و گزارش‌های سیستم'),
  developer:t('Developer caches','حافظه پنهان توسعه')
 })
 const policyNames=()=>[t('Exclude','مستثنا کن'),t('Lock selection','قفل انتخاب'),t('Allow review','اجازه بررسی')]
@@ -40,7 +40,7 @@ function cleanupBlock(key,owner=''){
  const level=cleanup.policies[key]
  const list=cleanup.entries.filter(x=>x.group===key&&x.owner===owner)
  const labels=descriptions()
- const head=split(title(groupNames()[key])+button('manage-'+key,symbol('shield')+policyNames()[level],'link'))
+ const head=split(title(groupNames()[key])+button('manage-'+key,symbol('shield')+[t('Excluded','مستثنا'),t('Locked','قفل'),t('Review allowed','قابل بررسی')][level]+t(' · Edit rule',' · ویرایش قانون'),'link'))
  if(!level)return box(head+note(t('Excluded by your category rules.','طبق قوانین شما مستثنا شده است.')))
  return box(head+(level===1?note(t('Locked by default or by your rule. Choose “Allow review” in Protection rules to enable selection.','انتخاب قفل است. برای فعال کردن آن در قوانین حفاظت «اجازه بررسی» را انتخاب کنید.')):'')+
  list.map(x=>{

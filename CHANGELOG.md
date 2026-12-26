@@ -100,3 +100,8 @@ For future entries, record version, date, changes, fixes, safety implications, t
 
 - Shared the map-first Atlas layout, violet controls and adjustable row height across Mac sample results and Windows WebView2. Comparison fixtures remain browser-only. No scanner or cleanup changes.
 - Rebuilt both bundles. Local model, cleanup, storage, flow and desktop bridge tests passed. Windows desktop scaling and large-drive validation remain pending.
+
+### 2026-12-26 • Windows dashboard audit
+
+- Reviewed all eight tabs with synthetic desktop messages. Clarified preview, inventory, history, theme reset, scan location and cancellation. Rule links now focus their corresponding controls. Reduced vertical spacing on short screens.
+- Added a local gallery and a Windows WebView2 tab walkthrough. Local model, cleanup, storage, flow and bridge checks passed. Real Windows desktop DPI, assistive technology and large scans still need verification.

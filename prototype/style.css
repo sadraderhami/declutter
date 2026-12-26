@@ -239,3 +239,19 @@ main:has(.summaryStrip) h1{display:none}
  #app .typeHead{grid-template-columns:1fr 43px 66px 44px}
  #app .typeLine{grid-template-columns:10px 1fr 43px 66px 44px}
 }
+
+/* Keep paths readable and scan controls within reach on short laptop screens. */
+main :is(p,.split,.candidate,.running,.summaryStrip) bdi{overflow-wrap:anywhere}
+main:not(:has(.explorer)) h1{font-size:24px;letter-spacing:normal}
+main:not(:has(.explorer)) h2{font-size:16px;letter-spacing:normal}
+main:not(:has(.explorer)) section{border-radius:10px;padding:18px 20px}
+main:not(:has(.explorer)) header{margin-bottom:18px}
+main:not(:has(.explorer)) :is(button,select){border-radius:6px}
+@media(max-height:760px){
+ main:not(:has(.explorer)){padding-block:14px}
+ main:not(:has(.explorer)) :is(header,h1){margin-bottom:12px}
+ main:not(:has(.explorer)) section{margin-block:10px;padding:14px 16px}
+ .metric,.picker{margin-block:10px}
+ .legend,.coverage{margin-top:10px}
+ .candidate{padding-block:11px}
+}

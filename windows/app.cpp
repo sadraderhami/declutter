@@ -302,7 +302,7 @@ LRESULT CALLBACK procedure(HWND hwnd,UINT message,WPARAM wp,LPARAM lp){
         if(closing){DestroyWindow(hwnd);return 0;}
         if(!control.cancel){
             review=std::move(*result);hasScan=true;
-            history.push_back(counts(review)+L"   /   "+to_wstring(review.read)+L" B");
+            history.push_back(counts(review)+L"   /   "+to_wstring(review.read)+t(L" bytes read",L" بایت خوانده شده"));
             if(history.size()>10) history.erase(history.begin());
         }
         if(webActive){

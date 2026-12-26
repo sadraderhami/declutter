@@ -17,19 +17,19 @@ function desktopDrive(){
  '<div class="legend">'+[t('Used','مصرف شده'),t('Available','آزاد')].map((name,i)=>'<div class="key"><span><i class="c'+(i?3:0)+'"></i>'+name+'</span><b>'+bytes(i?d.free:d.total-d.free)+'</b></div>').join('')+'</div>','drive')
 }
 function desktopHome(){
- if(live.busy)return box('<div class="scanmotion">'+symbol('scan')+'</div>'+title(path(safe(live.root)))+
- '<progress aria-label="Scan" '+(live.paused?'value="0"':'')+'></progress><p id="progress" role="status">'+safe(live.status)+'</p>'+
+ if(live.busy)return box(title(live.paused?t('Scan paused','اسکن متوقف است'):t('Scanning','در حال اسکن'))+'<div class="scanmotion">'+symbol('scan')+'</div>'+title(path(safe(live.root)))+
+ (live.paused?'':'<progress aria-label="'+t('Scanning','در حال اسکن')+'"></progress>')+'<p id="progress" role="status">'+safe(live.status)+'</p>'+
  row(button('pauseNative',live.paused?t('Resume','ادامه'):t('Pause','مکث'))+button('stopNative',t('Cancel','لغو'))),'running')
- const picker=box(split(title(t('Scan location','محدوده اسکن'))+button('chooseNative',symbol('folder')+t('Drive or folder','درایو یا پوشه')))+
+ const picker=box(split(title(t('Scan location','محدوده اسکن'))+button('chooseNative',symbol('folder')+t('Choose drive or folder','انتخاب درایو یا پوشه')))+
  note(path(safe(live.root||t('Choose a fixed NTFS drive or folder','یک پوشه یا درایو ثابت NTFS انتخاب کنید'))))+
  '<div class="picker"><label>'+t('Scan type','نوع اسکن')+select('scanType','Scan',[t('Quick','سریع'),t('Smart · duplicates','هوشمند · تکراری')],kind)+'</label><label>'+
  t('Scanner','اسکنر')+select('engine','Scanner',[t('Auto · Everything first','خودکار · اول Everything'),t('Windows · include empty folders','ویندوز · شامل پوشه خالی')],engine)+'</label>'+
  button('runNative',symbol('scan')+t('Start scan','شروع اسکن'),'primary',!live.root)+'</div>'+
- row(t('Older than','قدیمی‌تر از')+select('cutoff','Age',[3,6,12,24,60].map(n=>n+t(' months',' ماه')),ageIndex))+
+ row(t('Flag files older than','علامت‌گذاری فایل‌های قدیمی‌تر از')+select('cutoff','Age',[3,6,12,24,60].map(n=>n+t(' months',' ماه')),ageIndex))+
  '<div class="coverage">'+symbol('shield')+t('Protected locations are skipped.','مسیرهای محافظت‌شده رد می‌شوند.')+button('rules',t('View exclusions','مشاهده استثناها'),'link')+'</div>')
- if(!live.done)return desktopDrive()+picker
+ if(!live.done)return (live.canceled?note(t('Scan canceled. No files changed.','اسکن لغو شد. فایلی تغییر نکرد.')):'')+desktopDrive()+picker
  return box(split(title(t('Scan results','نتایج اسکن'))+button('resetScan',t('New scan','اسکن جدید')))+
- note(safe(live.summary))+
+ note(path(safe(live.root)))+note(safe(live.summary))+
  (live.indexed?note(t('Index snapshot · New files may be missing. Use Windows for a full walk including empty folders.','نمایه ممکن است ناقص باشد. برای بررسی پوشه‌های خالی اسکن ویندوز را انتخاب کنید.')):'')+
  (advanced?button('exportNative',t('Copy masked CSV','کپی گزارش بی‌نام'),'link'):''),'summaryStrip')+(live.entries===undefined?fileResults():storageView())+
  '<footer>'+bytes(live.selected)+button('preview',t('Preview','پیش‌نمایش')+' · '+live.count,'primary')+'</footer>'
@@ -46,16 +46,19 @@ function fileResults(){
 function desktopPages(p){
  delete p.map;delete p.diagnostics
  p.home[2]=desktopHome
- p.applications[2]=()=>box(split(title(t('Desktop applications','برنامه‌های دسکتاپ'))+button('inventory',t('List / refresh','نمایش / به‌روزرسانی'),'primary'))+
- note(t('Registry estimates · No uninstall actions','برآورد رجیستری · بدون امکان حذف'))+
- (live.apps?button('sortApps',t('Sort by size / name','مرتب‌سازی اندازه / نام'))+note(live.apps.length+' · '+live.appErrors+t(' unreadable',' غیرقابل خواندن'))+
+ p.applications[2]=()=>box(split(title(t('Desktop applications','برنامه‌های دسکتاپ'))+button('inventory',live.apps?t('Refresh list','به‌روزرسانی فهرست'):t('List installed apps','نمایش برنامه‌های نصب‌شده'),'primary'))+
+ note(t('View estimated sizes from the Windows registry. You can’t uninstall apps here.','اندازه‌های تخمینی از رجیستری ویندوز خوانده می‌شوند. حذف برنامه از اینجا ممکن نیست.'))+
+ (live.apps?button('sortApps',live.bySize?t('Sort by name','مرتب‌سازی بر اساس نام'):t('Largest first','بزرگ‌ترین ابتدا'))+note(live.apps.length+t(' apps',' برنامه')+(live.appErrors?' · '+live.appErrors+t(' unreadable entries',' مورد ناخوانا'):''))+
  live.apps.map(([name,k])=>'<hr>'+split(path(safe(name))+(k?bytes(k*1024):t('Unknown','نامشخص')))).join(''):''))
  p.protected[2]=()=>box(title(t('Always excluded','همیشه مستثنا'))+safeguards().map(([name,paths,why])=>'<div class="guard">'+symbol('lock')+'<div><b>'+name+'</b>'+note(why)+path(paths)+'</div></div>').join(''))+
  note(t('Sample categories only','فقط دسته‌های نمونه'))+categoryPolicy()
- p.history[2]=()=>box(live.history.map(x=>note(safe(x))).join('')||note(t('No completed scans','اسکنی کامل نشده است')))
- p.preview[2]=()=>box(title(t('Simulation · No changes','شبیه‌سازی · بدون تغییر'))+note(live.count+' · '+bytes(live.selected))+fileResults()+button('home',t('Back to scan','بازگشت به اسکن')))+
+ p.history[2]=()=>box(title(t('This session','این نشست'))+note(t('The last 10 scan summaries disappear when you close Declutter.','۱۰ خلاصه آخر با بستن برنامه پاک می‌شوند.'))+
+ (live.history.length?live.history.map(x=>'<hr>'+note(safe(x))).join(''):note(t('No completed scans yet.','هنوز اسکنی کامل نشده است.'))+button('home',t('Go to overview','نمای کلی'),'link')))
+ p.preview[2]=()=>box(title(t('Simulation · No changes','شبیه‌سازی · بدون تغییر'))+(live.count?note(live.count+t(' selected · ',' انتخاب شده · ')+bytes(live.selected))+fileResults():
+ note(live.done?t('Nothing selected. Check files in the folder table to preview them.','چیزی انتخاب نشده است. فایل‌ها را در جدول پوشه‌ها انتخاب کنید.'):live.busy?t('Scan in progress. You can choose files when it finishes.','پس از پایان اسکن می‌توانید فایل‌ها را انتخاب کنید.'):t('Scan a drive or folder to preview your file choices.','برای پیش‌نمایش فایل‌ها ابتدا یک درایو یا پوشه را اسکن کنید.')))+
+ button('home',live.done?t('Back to results','بازگشت به نتایج'):t('Go to overview','نمای کلی')))+
  (cleanup.plan().length?box(title(t('Separate samples','نمونه‌های جداگانه'))+extraPreview()+size(cleanup.total())):'')
- p.settings[2]=()=>box(title(t('Appearance','ظاهر'))+select('theme','Theme',[t('System','سیستم'),t('Light','روشن'),t('Dark','تیره')],theme)+note(t('Session only · Read only','فقط نشست فعلی · فقط خواندنی')))
+ p.settings[2]=()=>box(title(t('Appearance','ظاهر'))+select('theme','Theme',[t('System','سیستم'),t('Light','روشن'),t('Dark','تیره')],theme)+note(t('Your theme resets to System when you close Declutter.','با بستن برنامه، پوسته به تنظیم سیستم برمی‌گردد.')))
 }
 function desktopChange(el){
  if(el.id==='scanType')kind=el.selectedIndex

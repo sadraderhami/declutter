@@ -1,7 +1,7 @@
 <!doctype html>
 <!-- Generated with node prototype/build.cjs -->
 <html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-HyPwZNuz812z6h0Lsb9g3jhYVtm60NMkccLnycFZjS0='; style-src 'unsafe-inline'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-p8o6UDg9Rbk5SQOTFxc/2Zu8iqNvm4qCMF6s1EiBI+c='; style-src 'unsafe-inline'">
 <title>Declutter · Prototype</title>
 <style>:root{color-scheme:light;--bg:#f5f6f8;--panel:#fff;--line:#d5d9df;--ink:#181b21;--muted:#515865;--accent:#6742b4;--soft:#ece5ff;--input:#f0f2f5;--warn:#995209;--rail:#1b1929;--shadow:0 3px 5px #192c3f04,0 1px 2px #192c3f05}
 :root.dark{color-scheme:dark;--bg:#101017;--panel:#1b1b27;--line:#363645;--ink:#f1f2f5;--muted:#b1b7c2;--accent:#c7afff;--soft:#383058;--input:#232330;--warn:#ffcb85;--rail:#11111b}
@@ -245,6 +245,22 @@ main:has(.summaryStrip) h1{display:none}
  #app .typeLine{grid-template-columns:10px 1fr 43px 66px 44px}
 }
 
+/* Keep paths readable and scan controls within reach on short laptop screens. */
+main :is(p,.split,.candidate,.running,.summaryStrip) bdi{overflow-wrap:anywhere}
+main:not(:has(.explorer)) h1{font-size:24px;letter-spacing:normal}
+main:not(:has(.explorer)) h2{font-size:16px;letter-spacing:normal}
+main:not(:has(.explorer)) section{border-radius:10px;padding:18px 20px}
+main:not(:has(.explorer)) header{margin-bottom:18px}
+main:not(:has(.explorer)) :is(button,select){border-radius:6px}
+@media(max-height:760px){
+ main:not(:has(.explorer)){padding-block:14px}
+ main:not(:has(.explorer)) :is(header,h1){margin-bottom:12px}
+ main:not(:has(.explorer)) section{margin-block:10px;padding:14px 16px}
+ .metric,.picker{margin-block:10px}
+ .legend,.coverage{margin-top:10px}
+ .candidate{padding-block:11px}
+}
+
 .compareLink{display:inline-flex;gap:8px;align-items:center;padding:6px 0;color:var(--accent);border:0;background:none}
 #app[data-design]{
  --bg:#f5f6f8;--panel:#fff;--input:#f0f2f5;--ink:#181b21;--muted:#515865;--line:#d5d9df;
@@ -379,7 +395,7 @@ let browserIndex=0, pendingItem=null, pendingRule=null
 const groupNames=()=>({
  cache:t('Browser cache','حافظه پنهان مرورگر'),
  private:t('Cookies, history & site storage','کوکی‌ها، تاریخچه و داده‌های سایت'),
- temp:t('Temporary files','فایل‌های موقت'),
+ temp:t('System cache and logs','حافظه پنهان و گزارش‌های سیستم'),
  developer:t('Developer caches','حافظه پنهان توسعه')
 })
 const policyNames=()=>[t('Exclude','مستثنا کن'),t('Lock selection','قفل انتخاب'),t('Allow review','اجازه بررسی')]
@@ -416,7 +432,7 @@ function cleanupBlock(key,owner=''){
  const level=cleanup.policies[key]
  const list=cleanup.entries.filter(x=>x.group===key&&x.owner===owner)
  const labels=descriptions()
- const head=split(title(groupNames()[key])+button('manage-'+key,symbol('shield')+policyNames()[level],'link'))
+ const head=split(title(groupNames()[key])+button('manage-'+key,symbol('shield')+[t('Excluded','مستثنا'),t('Locked','قفل'),t('Review allowed','قابل بررسی')][level]+t(' · Edit rule',' · ویرایش قانون'),'link'))
  if(!level)return box(head+note(t('Excluded by your category rules.','طبق قوانین شما مستثنا شده است.')))
  return box(head+(level===1?note(t('Locked by default or by your rule. Choose “Allow review” in Protection rules to enable selection.','انتخاب قفل است. برای فعال کردن آن در قوانین حفاظت «اجازه بررسی» را انتخاب کنید.')):'')+
  list.map(x=>{
@@ -981,6 +997,7 @@ function diagnostics(){
  const data='engine,included,excluded,errors\nsample,'+s.visible().length+','+(s.scope().length-s.visible().length)+','+Number(s.root===roots[0])
  return box(title(t('Sample performance preset','تنظیم کارایی نمونه'))+select('preset','Performance',[t('Eco','اقتصادی'),t('Balanced','متعادل'),t('Performance','سریع')],preset)+coverage()+note(t('No device metrics or logs collected. Report contains counts only.','هیچ اطلاعات سیستمی ثبت نمی‌شود. گزارش فقط شامل شمارش است.'))+'<a download="sample.csv" href="data:text/csv,'+encodeURIComponent(data)+'">'+t('Export sample CSV','خروجی نمونه CSV')+'</a>')
 }
+let lastPage,ruleFocus
 function render(){
  if(!desktop&&designActive())return renderDesign()
  const focus=document.activeElement.id
@@ -1005,7 +1022,10 @@ function render(){
  if(desktop) desktopPages(pages)
  app.innerHTML='<aside><strong>'+icon('M21 3L12 12M10 10l4 4-3 7H2l2-7zM5 14l7 3M7 17l-1 4')+'Declutter</strong><nav>'+
  Object.entries(pages).filter(([k])=>!(['diagnostics','map'].includes(k)&&!advanced||!desktop&&k==='preview'&&!advanced&&!combinedCount())).map(([k,[name,d]])=>button('nav-'+k,icon(d)+name,page===k?'active':'',!desktop&&k==='preview'&&phase!=='done'&&!combinedCount())).join('')+'</nav><div class="offline">'+symbol('shield')+t('Local session','نشست محلی')+'</div></aside><main><header><small>'+(desktop?desktopLabel():t('Sample data · Read only','داده نمونه · فقط خواندنی'))+'</small>'+row(select('mode','Mode',[t('Simple','ساده'),t('Advanced','پیشرفته')],+advanced)+button('lang',fa?'English':'فارسی')+'<button id="appearance" aria-label="'+t('Toggle theme','تغییر پوسته')+'">'+symbol(darkMode()?'sun':'moon')+'</button>')+'</header><h1 tabindex="-1">'+(page==='home'&&phase==='idle'?t('Storage overview','نمای کلی حافظه'):pages[page][0])+'</h1>'+pages[page][2]()+'</main>'
- const el=document.getElementById(focus)
+ if(lastPage!==page)globalThis.scrollTo?.(0,0)
+ lastPage=page
+ const el=document.getElementById(ruleFocus||focus)
+ if(ruleFocus){el?.scrollIntoView({block:'center'});ruleFocus=null}
  if(el?.closest('details'))el.closest('details').open=true
  if(el&&!el.disabled)el.focus({preventScroll:true})
  else if(focus)document.querySelector('h1').focus({preventScroll:true})
@@ -1071,6 +1091,7 @@ app.onclick=async e=>{
  if(id.startsWith('st-')){storageClick(id);return}
  if(id==='density'){app.classList.toggle('roomy');render();return}
  if(!desktop&&designActive())return designAction(id)
+ if(id.startsWith('nav-')||id==='home'||id==='preview'){pendingRule=null;pendingItem=null}
  if(desktop&&desktopClick(id))return
  if(id==='confirmItem'&&pendingItem!==null)cleanup.choose(pendingItem,true)
  if(id==='confirmPolicy'&&pendingRule)cleanup.apply(pendingRule.key,pendingRule.level)
@@ -1079,7 +1100,7 @@ app.onclick=async e=>{
  const f=s.visible().find(x=>x.id===n)
  if(id.startsWith('nav-'))page=id.slice(4)
  else if(id.startsWith('drop')){if(cleanup.has(n))cleanup.choose(n)}
- else if(id==='categories'||id.startsWith('manage-')){page='protected';section=3}
+ else if(id==='categories'||id.startsWith('manage-')){page='protected';section=3;ruleFocus='policy-'+(id==='categories'?'cache':id.slice(7))}
  else if(id.startsWith('tab'))section=n
  else if(id==='disk1'){page='applications';appFilter=0}
  else if(id.startsWith('disk'))category=n

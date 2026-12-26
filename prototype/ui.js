@@ -147,6 +147,7 @@ function diagnostics(){
  const data='engine,included,excluded,errors\nsample,'+s.visible().length+','+(s.scope().length-s.visible().length)+','+Number(s.root===roots[0])
  return box(title(t('Sample performance preset','تنظیم کارایی نمونه'))+select('preset','Performance',[t('Eco','اقتصادی'),t('Balanced','متعادل'),t('Performance','سریع')],preset)+coverage()+note(t('No device metrics or logs collected. Report contains counts only.','هیچ اطلاعات سیستمی ثبت نمی‌شود. گزارش فقط شامل شمارش است.'))+'<a download="sample.csv" href="data:text/csv,'+encodeURIComponent(data)+'">'+t('Export sample CSV','خروجی نمونه CSV')+'</a>')
 }
+let lastPage,ruleFocus
 function render(){
  if(!desktop&&designActive())return renderDesign()
  const focus=document.activeElement.id
@@ -171,7 +172,10 @@ function render(){
  if(desktop) desktopPages(pages)
  app.innerHTML='<aside><strong>'+icon('M21 3L12 12M10 10l4 4-3 7H2l2-7zM5 14l7 3M7 17l-1 4')+'Declutter</strong><nav>'+
  Object.entries(pages).filter(([k])=>!(['diagnostics','map'].includes(k)&&!advanced||!desktop&&k==='preview'&&!advanced&&!combinedCount())).map(([k,[name,d]])=>button('nav-'+k,icon(d)+name,page===k?'active':'',!desktop&&k==='preview'&&phase!=='done'&&!combinedCount())).join('')+'</nav><div class="offline">'+symbol('shield')+t('Local session','نشست محلی')+'</div></aside><main><header><small>'+(desktop?desktopLabel():t('Sample data · Read only','داده نمونه · فقط خواندنی'))+'</small>'+row(select('mode','Mode',[t('Simple','ساده'),t('Advanced','پیشرفته')],+advanced)+button('lang',fa?'English':'فارسی')+'<button id="appearance" aria-label="'+t('Toggle theme','تغییر پوسته')+'">'+symbol(darkMode()?'sun':'moon')+'</button>')+'</header><h1 tabindex="-1">'+(page==='home'&&phase==='idle'?t('Storage overview','نمای کلی حافظه'):pages[page][0])+'</h1>'+pages[page][2]()+'</main>'
- const el=document.getElementById(focus)
+ if(lastPage!==page)globalThis.scrollTo?.(0,0)
+ lastPage=page
+ const el=document.getElementById(ruleFocus||focus)
+ if(ruleFocus){el?.scrollIntoView({block:'center'});ruleFocus=null}
  if(el?.closest('details'))el.closest('details').open=true
  if(el&&!el.disabled)el.focus({preventScroll:true})
  else if(focus)document.querySelector('h1').focus({preventScroll:true})
@@ -237,6 +241,7 @@ app.onclick=async e=>{
  if(id.startsWith('st-')){storageClick(id);return}
  if(id==='density'){app.classList.toggle('roomy');render();return}
  if(!desktop&&designActive())return designAction(id)
+ if(id.startsWith('nav-')||id==='home'||id==='preview'){pendingRule=null;pendingItem=null}
  if(desktop&&desktopClick(id))return
  if(id==='confirmItem'&&pendingItem!==null)cleanup.choose(pendingItem,true)
  if(id==='confirmPolicy'&&pendingRule)cleanup.apply(pendingRule.key,pendingRule.level)
@@ -245,7 +250,7 @@ app.onclick=async e=>{
  const f=s.visible().find(x=>x.id===n)
  if(id.startsWith('nav-'))page=id.slice(4)
  else if(id.startsWith('drop')){if(cleanup.has(n))cleanup.choose(n)}
- else if(id==='categories'||id.startsWith('manage-')){page='protected';section=3}
+ else if(id==='categories'||id.startsWith('manage-')){page='protected';section=3;ruleFocus='policy-'+(id==='categories'?'cache':id.slice(7))}
  else if(id.startsWith('tab'))section=n
  else if(id==='disk1'){page='applications';appFilter=0}
  else if(id.startsWith('disk'))category=n

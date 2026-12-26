@@ -45,7 +45,7 @@ async function run(){
  app.onchange({target:{id:'file0'}})
  assert.equal(calls.pop(),'file0')
  await click('nav-browser');update();see('Sample data');see('Cached images')
- await click('nav-applications');update();see('List / refresh')
+ await click('nav-applications');update();see('List installed apps')
  await click('nav-home');update();see('Scan results')
  await click('lang');update();assert.equal(root.dir,'rtl')
  console.log('Desktop bridge checks passed')
