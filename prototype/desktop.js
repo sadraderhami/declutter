@@ -36,7 +36,11 @@ function desktopHome(){
  (live.indexed?note(t('Index snapshot · New files may be missing. Use Windows for a full walk including empty folders.','نمایه ممکن است ناقص باشد. برای بررسی پوشه‌های خالی اسکن ویندوز را انتخاب کنید.')):'')+
  (advanced&&Number.isFinite(live.read)?note(bytes(live.read)+t(' read for duplicate checks',' برای تشخیص تکراری خوانده شد')+' · '+
    (live.ms?Math.round(live.files*1000/live.ms).toLocaleString()+t(' files/s',' فایل در ثانیه'):t('Under 1 ms','کمتر از ۱ میلی‌ثانیه'))):'')+
- (advanced?button('exportNative',t('Copy masked CSV','کپی گزارش بی‌نام'),'link'):''),'summaryStrip')+(live.entries===undefined?fileResults():storageView())+
+ (advanced?'<details><summary>'+t('Reports and diagnostics','گزارش‌ها و عیب‌یابی')+'</summary>'+
+    note(t('Reports use numeric IDs. Diagnostics include scan totals, processor count and settings. Names and paths are omitted.','گزارش‌ها شناسه عددی دارند. فایل عیب‌یابی شامل آمار اسکن، تعداد پردازنده‌ها و تنظیمات است. نام و مسیر ذخیره نمی‌شود.'))+
+    row(button('saveHtml',t('Save HTML','ذخیره HTML'))+button('saveCsv',t('Save CSV','ذخیره CSV'))+
+        button('saveDiagnostics',t('Save diagnostics ZIP','ذخیره ZIP عیب‌یابی'))+
+        button('exportNative',t('Copy masked CSV','کپی گزارش بی‌نام'),'link'))+'</details>':''),'summaryStrip')+(live.entries===undefined?fileResults():storageView())+
  '<footer>'+bytes(live.selected)+button('preview',t('Preview','پیش‌نمایش')+' · '+live.count,'primary')+'</footer>'
 }
 function fileResults(){
@@ -91,7 +95,7 @@ function desktopChange(el){
 }
 function desktopClick(id){
  if(id==='runNative')send('run'+kind+engine+ageIndex)
- else if(/^guard\d+$/.test(id)||['chooseNative','pauseNative','stopNative','exportNative','inventory','sortApps','nextNative','prevNative','resetScan','clearHistory'].includes(id))send(id)
+ else if(/^guard\d+$/.test(id)||['chooseNative','pauseNative','stopNative','exportNative','saveHtml','saveCsv','saveDiagnostics','inventory','sortApps','nextNative','prevNative','resetScan','clearHistory'].includes(id))send(id)
  else if(id==='lang'){fa=!fa;savePreferences();send(fa?'fa':'en')}
  else if(id.startsWith('nav-')||['home','preview'].includes(id)){
    page=id.replace(/^nav-/,'');send(page==='preview'?'selected':'all')

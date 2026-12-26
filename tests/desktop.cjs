@@ -51,6 +51,11 @@ async function run(){
  assert.equal(calls.pop(),'tree1')
  receive({data:{first:1,batch:[['Photos\\Album\\a.jpg',9000,12288,20260102,-1],['Music\\a.mp3',1200,4096,20200101,-1]]}})
  see('Include in preview · &lt;img src=x&gt;&amp;.txt');see('Lock · &lt;img src=x&gt;&amp;.txt')
+ assert.ok(!app.innerHTML.includes('id="saveCsv"'))
+ app.onchange({target:{id:'mode',selectedIndex:1}})
+ for(const action of ['saveCsv','saveHtml','saveDiagnostics']){
+   await click(action);assert.equal(calls.pop(),action)
+ }
  see('File types');see('Storage map');see('2026-01-02')
  see('data-map-first');see('class="mosaic"');see('class="storageGrid"');see('id="density"')
  assert.ok(app.innerHTML.indexOf('class="mosaic"')<app.innerHTML.indexOf('class="storageGrid"'))

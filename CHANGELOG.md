@@ -131,3 +131,8 @@ For future entries, record version, date, changes, fixes, safety implications, t
 
 - Windows Server [52013346590](https://github.com/sadraderhami/declutter/actions/runs/52013346590) passed the scope checks. Added bounded numeric preferences and ten clearable aggregate summaries to the WebView2 dashboard. No scan target, filename, selection or sample category decision is serialized.
 - Added three single-worker scheduling presets and Advanced throughput and duplicate-read figures. Local portable preferences, policy, model, cleanup, flow, storage and desktop bridge checks passed. New Windows persistence tests require the next CI run.
+
+### 2026-12-27 • Masked exports
+
+- The initial MSVC build rejected implicit narrowing in the validated settings command. Converted the four validated digits explicitly.
+- Added user-initiated HTML, CSV and diagnostics ZIP exports using new files only. Synthetic local render and ZIP integrity checks passed. No names or paths enter these formats. The ZIP is an aggregate preview without event logs or crash records. Windows save-dialog validation remains pending.

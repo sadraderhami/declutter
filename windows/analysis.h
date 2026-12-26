@@ -1,5 +1,6 @@
 #pragma once
 #include "everything.h"
+#include "reports.h"
 #include <algorithm>
 #include <array>
 #include <sstream>
@@ -46,13 +47,8 @@ struct Review {
         return sum;
     }
     Path csv() const {
-        std::wostringstream text;
-        text << L"ID,Bytes,Group,Old,Large,EmptyFolder,Locked,Selected\r\n";
-        size_t id = 0;
-        for (const auto& i : items)
-            text << ++id << ',' << i.size << ',' << i.group << ',' << i.old << ',' << i.large
-                 << ',' << i.folder << ',' << i.locked << ',' << i.picked << L"\r\n";
-        return text.str();
+        const auto text=reports::csv(*this);
+        return Path(text.begin(),text.end());
     }
 };
 

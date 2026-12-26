@@ -22,3 +22,8 @@ At a stopping point, note the current milestone, commands run, test results, art
 - [ ] Review the Windows captures alongside desktop DPI, file picker, keyboard and screen reader tests.
 - [x] Reviewed the first 18 WebView2 screenshots and corrected the sample-only preview.
 - [x] Refine scan actions, protection feedback and keyboard navigation. Keep Modified reachable in compact Atlas tables and check both languages at each dashboard size.
+
+## Portable dashboard
+- [x] Add display preferences, clearable count-only history and single-worker priority settings.
+- [x] Add masked HTML and CSV reports and an aggregate diagnostics ZIP.
+- [ ] Validate native Save dialogs and offline upgrades on Windows 10 and 11. Extend diagnostic coverage and verify resource limits.

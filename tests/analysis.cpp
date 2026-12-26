@@ -1,6 +1,7 @@
 #include "../windows/analysis.h"
 #include "../windows/scope.h"
 #include "../windows/portable.h"
+#include "../windows/save_new.h"
 #define CHECK(x) do { if (!(x)) { std::cout << "::error::Analysis assertion line " << __LINE__ << std::endl; return 1; } } while(false)
 int main() {
     using namespace scan;
@@ -82,6 +83,13 @@ int main() {
         if (item.name==L"old.txt") CHECK(item.old);
         CHECK(review.csv().find(item.name)==Path::npos);
     }
+    CHECK(reports::html(review).find("protected.key")==std::string::npos);
+    CHECK(reports::diagnostics(review,"0001",2).find("protected.key")==std::string::npos);
+    const Path output=data.substr(0,data.find_last_of(L'\\')+1)+L"summary.zip";
+    CHECK(createExport(output,reports::diagnostics(review,"0001",2)));
+    CHECK(!createExport(output,"replace"));
+    CHECK(!createExport(output+L":data","alternate"));
+    CHECK(!createExport(root+L"a.bin","replace"));
     control.cancel=true;
     CHECK(analyze(root,fixtureRules,control,true,12).items.empty());
     return 0;

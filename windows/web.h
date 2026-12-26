@@ -155,6 +155,10 @@ void handleWeb(const Path& action){
         postStorage(wcstoul(action.c_str()+4,nullptr,10));
         return;
     } else if(action==L"resetScan"){review={};hasScan=false;offset=0;}
+    else if(hasScan && (action==L"saveCsv" || action==L"saveHtml" || action==L"saveDiagnostics")){
+        exportReport(action);
+        return;
+    }
     else if(action==L"exportNative") copyCsv();
     else if(action==L"inventory"){apps.load();apps.sort(bySize);}
     else if(action==L"sortApps"){bySize=!bySize;apps.sort(bySize);}

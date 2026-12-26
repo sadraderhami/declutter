@@ -1,6 +1,7 @@
 #include "analysis.h"
 #include "scope.h"
 #include "portable.h"
+#include "save_new.h"
 #include <shobjidl.h>
 #include <thread>
 #include <wrl.h>
@@ -250,6 +251,7 @@ void command(int id){
     refresh();
 }
 
+#include "export.h"
 #include "web.h"
 
 LRESULT CALLBACK procedure(HWND hwnd,UINT message,WPARAM wp,LPARAM lp){
