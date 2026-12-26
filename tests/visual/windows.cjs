@@ -42,17 +42,21 @@ async function run(){
    assert.ok(await page.locator('main h1').innerText(),name)
    assert.equal(await page.locator('button:not([aria-label])').evaluateAll(nodes=>nodes.filter(n=>!n.textContent.trim()).length),0,name)
   }
-  for(const [lang,width,height,mode] of [['en',880,650,0],['fa',1120,730,1]]){
+  for(const [lang,width,height,mode,prefix] of [
+   ['en',880,650,0,'en'],['fa',880,650,0,'fa-light'],
+   ['en',1120,730,1,'en-dark'],['fa',1120,730,1,'fa']
+  ]){
    await page.setViewportSize({width,height})
    await visit('settings')
    await page.selectOption('#theme',{index:mode+1})
    await page.selectOption('#mode',{index:mode})
-   if(mode)await click('lang')
+   if(await page.locator('html').getAttribute('lang')!==lang)await click('lang')
    await page.waitForSelector('html[lang='+lang+']')
    assert.equal(await page.evaluate(()=>document.documentElement.classList.contains('dark')),!!mode)
    for(const tab of Object.keys(tabs)){
     await visit(tab)
-    await shot(lang+'-'+tab)
+    assert.equal(await page.locator('html').getAttribute('dir'),lang==='fa'?'rtl':'ltr')
+    await shot(prefix+'-'+tab)
     assert.equal(await page.locator('input:checked').count(),0)
     if(tab==='home')assert.ok(await page.locator('#runNative').isDisabled())
     if(tab==='browser')assert.ok(await page.locator('#extra2').isDisabled())
