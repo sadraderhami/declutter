@@ -34,3 +34,7 @@ At a stopping point, note the current milestone, commands run, test results, art
 - [x] Add repeatable synthetic Windows scan measurements, a million-file model check, large browser results and keyboard accessibility regression tests.
 - [x] Keep a horizontal top navigation bar across dashboard pages, both languages and narrow windows.
 - [ ] Validate physical SSD and HDD performance, actual desktop scaling, assistive technology and native fallback rendering on Windows 10 and 11. See TESTING.md and docs/VALIDATION.md.
+
+## Index freshness
+- [x] Reject indexed candidates with unverifiable parents and retry through Windows.
+- [ ] Verify the new engine regression on Windows and test omissions during live index changes.

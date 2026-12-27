@@ -162,3 +162,9 @@ For future entries, record version, date, changes, fixes, safety implications, t
 - Keep navigation at the top across pages. Reveal the selected tab on narrow screens and mirror the order in Persian.
 - Limit folder pages and duplicate review to 60 entries at a time. Reuse treemap totals between interactions. Add keyboard tile navigation, accessible divider values and visible forced-color focus.
 - Reuse verified ancestor handles for adjacent sibling fingerprints. Retain individual file checks and fresh byte comparison. Add synthetic scan, scale, navigation and accessibility tests. See [validation notes](docs/VALIDATION.md) for measurements and limits.
+
+### 2026-12-27 • Stale indexed folders
+
+- [Windows CI](https://github.com/sadraderhami/declutter/actions/runs/52017476770) passed for 19fae7a before this change.
+- Reject the indexed pass when a candidate parent cannot be verified. Windows enumeration retries from scratch. This cannot detect a file omitted entirely by the index.
+- Added a missing-parent regression and fallback flag checks to tests/engine.cpp. Windows execution pending. Mac model, flow, storage, desktop, guided, scale and million-file tests passed.

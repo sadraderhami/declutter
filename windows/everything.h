@@ -74,6 +74,31 @@ struct Receiver {
         return true;
     }
 };
+// A stale parent invalidates the whole indexed pass, just like a missing file.
+// The caller discards accumulated rows before starting Windows enumeration.
+struct CandidateCursor {
+    Parents parents;
+    Path pinned;
+    bool accept(const Path& root,const std::vector<Rule>& rules,Control& control,
+                Report& out,Path& folder,const Path& name){
+        if(folder.back()!=L'\\') folder+=L'\\';
+        if(!within(root,folder)) return false;
+        ++control.processed;
+        const Path rel=folder.substr(root.size())+name;
+        if(!safeComponent(name) || folder.size()+name.size()>=MAX_PATH-2 || policy(rel,rules)==Access::exclude){
+            ++out.skipped;return true;
+        }
+        if(folder!=pinned){
+            parents.handles.clear();
+            pinned.clear();
+            if(!parents.pin(folder)) return false;
+            pinned=folder;
+        }
+        const auto errors=out.errors;
+        if(inspect(root,rel,out,rules,true) || out.errors!=errors) return false;
+        return true;
+    }
+};
 inline bool query(const Path& root,const std::vector<Rule>& rules,Control& control,Report& out){
     HWND server=FindWindowW(L"EVERYTHING_TASKBAR_NOTIFICATION",nullptr);
     DWORD pid=0;
@@ -86,8 +111,7 @@ inline bool query(const Path& root,const std::vector<Rule>& rules,Control& contr
     const Path search=L"file: path:\""+root+L"\"";
     constexpr DWORD batch=1024;
     DWORD total=0;
-    Parents parents;
-    Path pinned;
+    CandidateCursor cursor;
     for(DWORD offset=0;;offset+=batch){
         if(control.stop()) return false;
         DWORD owner=0;
@@ -118,20 +142,7 @@ inline bool query(const Path& root,const std::vector<Rule>& rules,Control& contr
             const DWORD j=7+3*i;
             Path folder,name;
             if(data[j]&1 || !reply.field(data[j+1],name) || !reply.field(data[j+2],folder)) return false;
-            if(folder.back()!=L'\\') folder+=L'\\';
-            if(!within(root,folder)) return false;
-            ++control.processed;
-            const Path rel=folder.substr(root.size())+name;
-            if(!safeComponent(name) || folder.size()+name.size()>=MAX_PATH-2 || policy(rel,rules)==Access::exclude){
-                ++out.skipped;continue;
-            }
-            if(folder!=pinned){
-                parents.handles.clear();
-                if(!parents.pin(folder)){++out.errors; pinned.clear(); continue;}
-                pinned=folder;
-            }
-            const auto errors=out.errors;
-            if(inspect(root,rel,out,rules,true) || out.errors!=errors) return false;
+            if(!cursor.accept(root,rules,control,out,folder,name)) return false;
         }
         if(offset+data[5]==total) return !out.rows.empty();
     }
